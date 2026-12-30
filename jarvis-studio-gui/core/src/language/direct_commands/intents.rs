@@ -44,12 +44,12 @@ pub const SWITCHES: [(&[&str], &str, &str); 5] = [
             "flashlight",
             "flash light",
             "torchlight",
-            "torch light",
+            "torch light", "фонарь", "фонарик",
         ],
         "flashlight_on",
         "flashlight_off",
     ),
-    (&["dnd", "do not disturb"], "dnd_on", "dnd_off"),
+    (&["dnd", "do not disturb", "не беспокоить", "режим не беспокоить"], "dnd_on", "dnd_off"),
     (
         &[
             "auto rotate",
@@ -57,19 +57,19 @@ pub const SWITCHES: [(&[&str], &str, &str); 5] = [
             "auto rotation",
             "autorotation",
             "screen rotation",
-            "rotation",
+            "rotation", "автоповорот", "поворот экрана",
         ],
         "auto_rotate_on",
         "auto_rotate_off",
     ),
     (
-        &["silent mode", "silent", "silence mode"],
+        &["silent mode", "silent", "silence mode", "беззвучный режим", "без звука"],
         "ringer_silent",
         "ringer_normal",
     ),
     // "Vibration" alone may mean touch feedback.
     (
-        &["vibrate mode", "vibration mode"],
+        &["vibrate mode", "vibration mode", "режим вибрации", "вибрация"],
         "ringer_vibrate",
         "ringer_normal",
     ),
@@ -83,10 +83,10 @@ enum Sw {
     Glue,
 }
 
-const ON_WORDS: &[&str] = &["on", "enable", "activate", "start"];
-const OFF_WORDS: &[&str] = &["off", "disable", "deactivate", "stop"];
+const ON_WORDS: &[&str] = &["on", "enable", "activate", "start", "включи", "включить", "включён", "включен"];
+const OFF_WORDS: &[&str] = &["off", "disable", "deactivate", "stop", "выключи", "выключить", "отключи", "отключить"];
 const SWITCH_GLUE: &[&str] = &[
-    "turn", "switch", "put", "set", "get", "keep", "mode", "phone", "screen", "back",
+    "turn", "switch", "put", "set", "get", "keep", "mode", "phone", "screen", "back", "телефон", "экран", "режим",
 ];
 
 fn switch_lexicon(states: bool, extra_glue: &[&'static str]) -> Vec<(&'static str, Sw)> {
@@ -229,9 +229,9 @@ enum Lk {
 /// "Lock my phone", "lock the screen": "lock" first ("screen lock" is a setting).
 fn lock(words: &[&str]) -> Option<DirectCommand> {
     let lex = [
-        ("lock", Lk::Lock),
+        ("lock", Lk::Lock), ("заблокируй", Lk::Lock), ("заблокировать", Lk::Lock),
         ("phone", Lk::Object),
-        ("screen", Lk::Object),
+        ("screen", Lk::Object), ("экран", Lk::Object), ("телефон", Lk::Object),
         ("device", Lk::Object),
         ("mobile", Lk::Object),
     ];
@@ -256,7 +256,7 @@ enum Md {
 /// "pause" or "next" may mean anything.
 fn media(words: &[&str]) -> Option<DirectCommand> {
     let lex = [
-        ("pause", Md::Action("media_pause")),
+        ("pause", Md::Action("media_pause")), ("пауза", Md::Action("media_pause")),
         ("stop", Md::Action("media_pause")),
         ("resume", Md::Action("media_play")),
         ("unpause", Md::Action("media_play")),
@@ -265,7 +265,7 @@ fn media(words: &[&str]) -> Option<DirectCommand> {
         ("skip", Md::Action("media_next")),
         ("previous", Md::Action("media_previous")),
         ("go back", Md::Action("media_previous")),
-        ("music", Md::Object),
+        ("music", Md::Object), ("музыку", Md::Object), ("музыка", Md::Object), ("песню", Md::Object),
         ("song", Md::Object),
         ("track", Md::Object),
         ("playback", Md::Object),
@@ -314,14 +314,14 @@ fn volume_step(words: &[&str]) -> Option<DirectCommand> {
         ("decrease", Vs::Down),
         ("lower", Vs::Down),
         ("reduce", Vs::Down),
-        ("louder", Vs::Louder),
-        ("quieter", Vs::Softer),
+        ("louder", Vs::Louder), ("громче", Vs::Louder),
+        ("quieter", Vs::Softer), ("тише", Vs::Softer),
         ("softer", Vs::Softer),
-        ("volume", Vs::Volume),
+        ("volume", Vs::Volume), ("громкость", Vs::Volume), ("звук", Vs::Volume),
         ("sound", Vs::Volume),
         ("media volume", Vs::Volume),
         ("it", Vs::It),
-        ("turn", Vs::Glue),
+        ("turn", Vs::Glue), ("сделай", Vs::Glue), ("поставь", Vs::Glue),
         ("make", Vs::Glue),
         ("bit", Vs::Glue),
         ("little", Vs::Glue),
@@ -355,10 +355,10 @@ enum Lv {
 fn set_volume(words: &[&str]) -> Option<DirectCommand> {
     let (level, taken) = level(words)?;
     let lex = [
-        ("volume", Lv::Volume),
+        ("volume", Lv::Volume), ("громкость", Lv::Volume), ("звук", Lv::Volume),
         ("media volume", Lv::Volume),
         ("sound", Lv::Volume),
-        ("set", Lv::Glue),
+        ("set", Lv::Glue), ("поставь", Lv::Glue), ("сделай", Lv::Glue), ("установи", Lv::Glue),
         ("change", Lv::Glue),
         ("put", Lv::Glue),
         ("turn", Lv::Glue),
@@ -366,7 +366,7 @@ fn set_volume(words: &[&str]) -> Option<DirectCommand> {
         ("bring", Lv::Glue),
         ("down", Lv::Glue),
         ("at", Lv::Glue),
-        ("percent", Lv::Glue),
+        ("percent", Lv::Glue), ("процентов", Lv::Glue), ("процента", Lv::Glue),
         ("level", Lv::Glue),
     ];
     let found = scan(words, &taken, &lex)?;
@@ -414,9 +414,9 @@ enum Tm {
 fn timer(words: &[&str]) -> Option<DirectCommand> {
     let (seconds, taken) = duration(words)?;
     let lex = [
-        ("timer", Tm::Timer),
+        ("timer", Tm::Timer), ("таймер", Tm::Timer),
         ("countdown", Tm::Timer),
-        ("set", Tm::Glue),
+        ("set", Tm::Glue), ("поставь", Tm::Glue), ("запусти", Tm::Glue), ("включи", Tm::Glue),
         ("start", Tm::Glue),
         ("put", Tm::Glue),
         ("create", Tm::Glue),
@@ -437,9 +437,9 @@ fn timer(words: &[&str]) -> Option<DirectCommand> {
 /// Seconds in one of a length's units (the one list of them: learned phrasings read it too).
 pub(super) fn unit(w: &str) -> Option<f64> {
     match w {
-        "second" | "seconds" | "sec" | "secs" => Some(1.0),
-        "minute" | "minutes" | "min" | "mins" => Some(60.0),
-        "hour" | "hours" | "hr" | "hrs" => Some(3600.0),
+        "second" | "seconds" | "sec" | "secs" | "секунд" | "секунды" | "секунду" => Some(1.0),
+        "minute" | "minutes" | "min" | "mins" | "минут" | "минуты" | "минуту" => Some(60.0),
+        "hour" | "hours" | "hr" | "hrs" | "часов" | "часа" | "час" => Some(3600.0),
         _ => None,
     }
 }
@@ -691,14 +691,14 @@ fn asked(words: &[&str], topics: &[&'static str], glue: &[&'static str]) -> bool
 
 /// "What time is it?", "tell me the time", "time please".
 fn time(words: &[&str]) -> Option<DirectCommand> {
-    asked(words, &["time", "the time"], &[]).then_some(DirectCommand::GetTime {})
+    asked(words, &["time", "the time", "время", "который час", "сколько времени"], &["сколько", "который", "час", "сейчас"]).then_some(DirectCommand::GetTime {})
 }
 
 /// "What's the date?", "what day is it today", "today's date".
 fn date(words: &[&str]) -> Option<DirectCommand> {
     asked(
         words,
-        &["date", "day", "today's date", "todays date"],
+        &["date", "day", "today's date", "todays date", "дата", "день", "какое число", "какой день"],
         &["today's", "todays", "of the week"],
     )
     .then_some(DirectCommand::GetDay {})
@@ -732,7 +732,7 @@ const APPS: [&str; 26] = [
     "contacts",
     "phone",
     "messages",
-    "play store",
+    "play store", "ватсап", "телеграм", "ютуб", "карты", "камера", "настройки", "фото", "галерея", "часы", "календарь", "калькулятор", "контакты", "сообщения",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -746,10 +746,10 @@ enum Op {
 fn open_app(said: &Said) -> Option<DirectCommand> {
     let words = said.texts();
     let lex: Vec<(&str, Op)> = [
-        ("open", Op::Open),
+        ("open", Op::Open), ("открой", Op::Open), ("открыть", Op::Open), ("запусти", Op::Open),
         ("launch", Op::Open),
         ("start", Op::Open),
-        ("app", Op::Glue),
+        ("app", Op::Glue), ("приложение", Op::Glue),
         ("application", Op::Glue),
     ]
     .into_iter()

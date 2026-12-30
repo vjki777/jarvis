@@ -50,6 +50,11 @@ const MOBILE_FALLBACK_GROUPS = [
 // speechOptions). The values are SPEECH_LANGUAGES there.
 const SPEECH_LANGUAGE_OPTS = [
   {
+    value: "ru",
+    label: "Русский",
+    hint: "Речь распознаётся по-русски.",
+  },
+  {
     value: "en",
     label: "English",
     hint: "Speech is written as English, even when a word isn't.",
@@ -402,7 +407,7 @@ export default function Settings({
   );
   const [wakeWordOn, setWakeWordOn] = useState(sysInfo.wake_word !== false);
   const [ttsVoice, setTtsVoice] = useState(sysInfo.tts_voice ?? "");
-  const [speechLanguages, setSpeechLanguages] = useState(sysInfo.speech_languages || "en");
+  const [speechLanguages, setSpeechLanguages] = useState(sysInfo.speech_languages || "ru");
   const [handsFreeOn, setHandsFreeOn] = useState(sysInfo.hands_free === true);
   const [wakeSensitivity, setWakeSensitivity] = useState(
     normalizeWakeSensitivity(sysInfo.wake_sensitivity),
@@ -1052,10 +1057,10 @@ export default function Settings({
                 Default: 60. Applies when you save changes.
               </p>
             </Field>
-            <Field label="Languages I speak">
+            <Field label="Язык речи">
               <select
                 className="sp-input"
-                aria-label="Languages I speak"
+                aria-label="Язык речи"
                 value={speechLanguages}
                 onChange={(e) => setSpeechLanguages(e.target.value)}
               >

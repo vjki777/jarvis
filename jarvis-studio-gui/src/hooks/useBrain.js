@@ -363,7 +363,7 @@ export function useBrain() {
       wake_word: stored.wakeWord !== false,
       wake_sensitivity: normalizeWakeSensitivity(stored.wakeSensitivity),
       tts_voice: stored.ttsVoice || "",
-      speech_languages: stored.speechLanguages || "en",
+      speech_languages: stored.speechLanguages || "ru",
       hands_free: stored.handsFree === true,
       auto_switch_models: stored.autoSwitchModels !== false,
       tts: "android",

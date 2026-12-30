@@ -54,7 +54,7 @@ impl Said {
 const FILLER: &[&str] = &[
     "please", "pls", "plz", "kindly", "now", "just", "quickly", "quick", "jarvis", "hey", "hi",
     "ok", "okay", "thanks", "thank", "you", "can", "could", "would", "will", "sir", "the", "a",
-    "an", "my", "me", "for", "to", "up", "again",
+    "an", "my", "me", "for", "to", "up", "again", "пожалуйста", "сейчас", "быстро", "джарвис", "привет", "спасибо", "давай", "мне", "мой", "моя", "моё", "на", "в", "у", "и",
 ];
 
 /// Runs of words that never change what a command does. "On my phone" would otherwise read

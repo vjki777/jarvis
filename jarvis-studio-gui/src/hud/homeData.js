@@ -113,12 +113,12 @@ export async function runRoutine(runAction, onSend, name) {
 
 export function greeting(h) {
   return h < 5
-    ? "Good evening"
+    ? "Добрый вечер"
     : h < 12
-      ? "Good morning"
+      ? "Доброе утро"
       : h < 17
-        ? "Good afternoon"
-        : "Good evening";
+        ? "Добрый день"
+        : "Добрый вечер";
 }
 
 /** The weather as one sentence: "It's 25° and overcast in Mumbai." */

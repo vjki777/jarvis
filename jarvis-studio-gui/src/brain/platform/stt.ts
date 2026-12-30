@@ -28,8 +28,9 @@ const HINGLISH_PROMPT = "Hey JARVIS, yeh phone assistant ke liye ek voice comman
  * any language, detected. Kept here with the transcript screens, not in the Rust core:
  * it is what the recogniser is told, before anything reaches the brain.
  */
-export type SpeechLanguages = "en" | "en-hi" | "auto";
-export const SPEECH_LANGUAGES: SpeechLanguages[] = ["en", "en-hi", "auto"];
+export type SpeechLanguages = "ru" | "en" | "en-hi" | "auto";
+export const SPEECH_LANGUAGES: SpeechLanguages[] = ["ru", "en", "en-hi", "auto"];
+const RUSSIAN_PROMPT = "Привет, Jarvis, голосовая команда для помощника в телефоне.";
 
 /** What each recogniser is told for a setting: Whisper's `language` (none: it detects),
  *  its prompt for a command and for a "Hey Jarvis" clip, and Chirp's language codes. The
@@ -40,6 +41,13 @@ export function speechOptions(languages: string | undefined): {
   wakePrompt: string;
   chirpLanguages: string[];
 } {
+  if (languages === "ru" || languages === undefined)
+    return {
+      whisperLanguage: "ru",
+      prompt: RUSSIAN_PROMPT,
+      wakePrompt: "Jarvis, голосовая команда.",
+      chirpLanguages: ["ru-RU"],
+    };
   if (languages === "en-hi")
     return {
       whisperLanguage: null,
@@ -74,7 +82,7 @@ function pickRecordMime(): string {
 }
 
 const TICK_MS = 100;
-const SILENT_TICKS = 14; // 1.4 s of quiet after speech
+const SILENT_TICKS = 11; // 1.1 s of quiet after speech (MASTER LAB: faster reply)
 // Speech again after this much quiet (400 ms) means the speaker went on to another part
 // ("turn on the torch … and set an alarm"), and from then on it takes LONG_SILENT_TICKS
 // (2 s) of quiet to end: a 1.2 s pause between parts plus a word's fade reached the old

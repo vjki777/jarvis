@@ -24,6 +24,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { isMobileViewport } from "./utils/isMobileViewport";
 import { initCore } from "./brain/core";
 import { bootTimes } from "./boot/bootTimes";
+import { installRussianUi } from "./ruUi";
 import "./index.css";
 import "./hud/chat.css";
 import "./ui.css";
@@ -74,6 +75,7 @@ initCore()
   })
   .catch((err) => console.error("[jarvis-core] failed to load", err))
   .finally(() => {
+    installRussianUi();
     ReactDOM.createRoot(document.getElementById("root")).render(
       <React.StrictMode>
         <ErrorBoundary>{root}</ErrorBoundary>
