@@ -330,7 +330,7 @@ export function formatEta(ms: number | null): string {
 
 /** The only rate-limit sentence the user should ever see — and only once every
  *  route is genuinely spent, with a real time rather than "give me a moment". */
-export function exhaustedMessage(what = "every model I can reach"): string {
+export function exhaustedMessage(what = "всех доступных моделях"): string {
   return coreCall("routing.quota_exhausted_message", book, `${what}`, Date.now());
 }
 

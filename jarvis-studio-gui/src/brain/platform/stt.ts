@@ -314,11 +314,11 @@ export class SttError extends Error {
 /** A failed transcription in a few words: never the provider's raw JSON. */
 function sttReason(provider: string, status: number, detail: string): string {
   if (status === 401 || status === 403)
-    return `${provider} rejected the API key — check it in Settings.`;
-  if (status === 429) return `${provider}'s speech limit is used up for now — try again shortly.`;
-  if (status >= 500) return `${provider}'s speech service is having trouble (HTTP ${status}).`;
+    return `ключ ${provider} отклонили, проверь его в настройках.`;
+  if (status === 429) return `лимит голоса ${provider} кончился, все запасные ключи тоже. Повтори чуть позже или добавь ещё ключ.`;
+  if (status >= 500) return `голосовой сервис ${provider} сейчас недоступен.`;
   const why = detail.match(/"message"\s*:\s*"([^"]{1,80})/)?.[1]?.replace(/\s+/g, " ");
-  return `${provider} couldn't read the recording (HTTP ${status}${why ? `: ${why}` : ""}).`;
+  return `${provider} не разобрал запись, повтори ещё раз.`;
 }
 
 /** What a transcription failure says to the user: the plain reason, never raw transport
@@ -328,7 +328,7 @@ export function sttErrorText(err: unknown): string {
   const msg = String((err as Error)?.message ?? err ?? "");
   if (/^You're offline/.test(msg)) return msg;
   if (/^Network request|failed to fetch|timed? ?out|abort/i.test(msg))
-    return "I couldn't reach the speech service — check the connection and try again.";
+    return "не достучался до голосового сервиса, проверь связь и повтори.";
   return msg.length > 160 ? `${msg.slice(0, 157)}…` : msg;
 }
 
@@ -450,7 +450,7 @@ export async function transcribe(
   const saJson = (keys.vertexSaJson || "").trim();
   if (!groqKeys.length && !saJson) {
     throw new Error(
-      "Voice needs either a Vertex AI service account (recommended) or a Groq API key. Add one in Settings.",
+      "Босс, для голоса нужен ключ Groq. Добавь его в настройках.",
     );
   }
   let failure: unknown;

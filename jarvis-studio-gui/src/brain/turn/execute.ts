@@ -61,7 +61,7 @@ export async function executeCall(
   const key = hasSideEffect(spec) ? await operationKey(spec) : undefined;
   if (deps.shouldStopPhoneTask?.()) {
     run.state = "suspended";
-    return { end: { reply: "Stopped.", toolResults, calledTools } };
+    return { end: { reply: "Остановлено, босс.", toolResults, calledTools } };
   }
   const previous = key && earlierOperation(run, spec, key);
   if (previous) {

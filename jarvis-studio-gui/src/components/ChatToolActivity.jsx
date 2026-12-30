@@ -3,14 +3,14 @@ import { LIVE_TOOL_STATES } from "../hooks/chatToolActivity";
 import "./chat-tool-activity.css";
 
 const LABELS = {
-  queued: "Queued",
-  running: "Running",
-  waiting_for_approval: "Waiting for approval",
-  completed: "Completed",
-  failed: "Failed",
-  stopped: "Stopped",
-  unconfirmed: "Unconfirmed",
-  not_run: "Not run",
+  queued: "В очереди",
+  running: "Делаю",
+  waiting_for_approval: "Жду одобрения",
+  completed: "Готово",
+  failed: "Не вышло",
+  stopped: "Остановлено",
+  unconfirmed: "Не подтверждено",
+  not_run: "Не запускалось",
 };
 const ICONS = {
   queued: "○",
@@ -50,7 +50,7 @@ export default function ChatToolActivity({ rows = [], finished = false, onOpenTa
       );
   const completed = rows.filter((row) => row.state === "completed").length;
   return (
-    <section className="chat-tools" aria-label="Tools used">
+    <section className="chat-tools" aria-label="Сделано">
       <button
         type="button"
         className="chat-tools-toggle"
@@ -58,11 +58,11 @@ export default function ChatToolActivity({ rows = [], finished = false, onOpenTa
         onClick={() => setChoice(!expanded)}
       >
         <span>
-          Tools used <span className="chat-tools-count">{rows.length}</span>
+          Сделано <span className="chat-tools-count">{rows.length}</span>
         </span>
         <span className="chat-tools-overview">
-          {!finished ? "Working…" : `${completed} completed`}
-          {attention ? " · Needs attention" : ""} {expanded ? "⌃" : "⌄"}
+          {!finished ? "Работаю…" : `готово: ${completed}`}
+          {attention ? " · нужно внимание" : ""} {expanded ? "⌃" : "⌄"}
         </span>
       </button>
       {visible.length > 0 && (
@@ -78,19 +78,19 @@ export default function ChatToolActivity({ rows = [], finished = false, onOpenTa
                     <span>{row.title}</span>
                     <code>{row.tool}</code>
                   </span>
-                  <span className="chat-tool-state">{LABELS[row.state] || "Unconfirmed"}</span>
+                  <span className="chat-tool-state">{LABELS[row.state] || "Не подтверждено"}</span>
                 </summary>
                 <dl className="chat-tool-details">
-                  <dt>Input</dt>
+                  <dt>Задача</dt>
                   <dd>{row.input}</dd>
-                  <dt>Result</dt>
+                  <dt>Результат</dt>
                   <dd>
                     {row.summary ||
                       (row.state === "waiting_for_approval"
-                        ? "Waiting for your decision."
-                        : "No result yet.")}
+                        ? "Жду твоего решения, босс."
+                        : "Результата пока нет.")}
                   </dd>
-                  <dt>Elapsed</dt>
+                  <dt>Время</dt>
                   <dd>{duration(row.elapsedMs ?? Math.max(0, now - row.startedAt))}</dd>
                 </dl>
                 {row.steps?.length > 0 && (

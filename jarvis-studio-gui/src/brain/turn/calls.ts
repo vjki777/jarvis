@@ -112,7 +112,7 @@ export async function runToolCalls(
     // STOP may arrive during a model call or the preceding tool in this batch.
     if (deps.shouldStopPhoneTask?.()) {
       run.state = "suspended";
-      return { reply: "Stopped.", toolResults, calledTools };
+      return { reply: "Остановлено, босс.", toolResults, calledTools };
     }
     if (++turn.attempted > TOOL_CALL_LIMIT) {
       run.state = "suspended";

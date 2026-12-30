@@ -37,10 +37,10 @@ import { isOffline } from "./tools/httpClient";
 
 /** The ladder's answer when the phone has no connection: every route fails as a network
  *  error, which is no reason to quote a quota wait. Same words as httpClient's. */
-export const OFFLINE_REPLY = "You're offline — I can't reach the internet right now.";
+export const OFFLINE_REPLY = "Босс, нет интернета, до мозга не достучался.";
 /** Every route left is parked because its provider rejected the key (`isKeyRejected`). */
 export const KEY_REJECTED_REPLY =
-  "Your AI provider rejected the API key, sir. Check or replace it in Settings, then ask again.";
+  "Босс, ключ мозга отклонили. Проверь или замени его в настройках и повтори.";
 
 /** Routes whose key the provider rejected. A rejected route is benched for a day, so the
  *  next turn finds it unusable without asking it; this is how that turn still knows why.
@@ -206,8 +206,7 @@ function exhausted(
   );
   if (cfg.autoSwitchModels === false && attemptedModel) {
     return new ExhaustedError(
-      `${quota.exhaustedMessage(attemptedModel)} Automatic model switching is off, so I didn't ` +
-        `try any other model — turn it on in Settings if you'd rather I fall back.`,
+      `${quota.exhaustedMessage(attemptedModel)} Автопереключение моделей выключено, запасные не пробовал — включи его в настройках.`,
       lastError,
     );
   }
@@ -235,7 +234,7 @@ export async function chatOverLadder(
   );
   if (hasPhoto && !allRoutes.length) {
     throw new Error(
-      "Looking at photos, PDFs or tool screenshots needs a Gemini or Vertex AI route. Check your provider selection and keys in Settings.",
+      "Босс, для фото и PDF нужен ключ Gemini. Проверь ключи в настройках.",
     );
   }
   let lastError: unknown = null;

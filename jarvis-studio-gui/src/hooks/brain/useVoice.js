@@ -38,7 +38,7 @@ const CHAIN_NO_SPEECH_MS = 4_000;
 // (`handsFree.followUpMs`: longer with earbuds in); this is for when it isn't given.
 const FOLLOW_UP_NO_SPEECH_MS = 5_000;
 /** Said and shown when the mic was opened and nothing came of it. */
-export const NOT_HEARD = "Didn't catch that.";
+export const NOT_HEARD = "Не расслышал, босс. Повтори.";
 /** The warning's button for a refused microphone: JARVIS's own page in Android settings. */
 const OPEN_PERMISSIONS = {
   label: "Open permissions",
@@ -194,7 +194,7 @@ export function useVoice({
         }, MAX_LISTEN_MS);
         return true;
       } catch (e) {
-        pushWarning("Couldn't access the microphone: " + (e?.message || e), OPEN_PERMISSIONS);
+        pushWarning("Нет доступа к микрофону. Разреши микрофон для Jarvis в настройках телефона.", OPEN_PERMISSIONS);
         listeningRef.current = false;
         setStatus("idle");
         return false;
@@ -304,7 +304,7 @@ export function useVoice({
           });
         } catch (e) {
           failed = true;
-          pushWarning("Transcription failed: " + sttErrorText(e));
+          pushWarning("Не разобрал голос: " + sttErrorText(e));
         }
       }
       // An auto-send may have heard nothing: don't send what Whisper invents for silence.
@@ -566,11 +566,11 @@ export function useVoice({
               setWakeTriggered((n) => n + 1);
               void wakeHandlersRef.current?.sendHeard(text, heard, true);
             },
-            onError: (msg) => pushWarning(`Wake word: ${msg}`),
-            onFatal: (msg) => pushWarning(`“Hey Jarvis” stopped: ${msg}`),
+            onError: () => pushWarning("Пробуждение голосом споткнулось, слушаю дальше."),
+            onFatal: () => pushWarning("«Hey Jarvis» остановился. Проверь микрофон в настройках телефона.", OPEN_PERMISSIONS),
             onMicDenied: () =>
               pushWarning(
-                "“Hey Jarvis” needs the microphone. Allow it in JARVIS's permissions.",
+                "«Hey Jarvis» нужен микрофон. Разреши его для Jarvis в настройках телефона — один раз, дальше сам.",
                 OPEN_PERMISSIONS,
               ),
             // "Hey Jarvis" and a pause: open the mic for the command, as a tap would.

@@ -57,7 +57,7 @@ pub struct Reply {
     pub fix: Option<Fix>,
 }
 
-const MAY_HAVE_RUN: &str = " Part of it may have run: check Tasks before trying again.";
+const MAY_HAVE_RUN: &str = " Часть могла выполниться: проверь «Задачи», прежде чем повторять.";
 
 /// The reply for a request that ended on `f`, and its fix.
 pub fn chat_failure(f: &Failure) -> Reply {
@@ -74,17 +74,17 @@ pub fn chat_failure(f: &Failure) -> Reply {
             };
         }
         _ if !f.online => (
-            "You're offline, so I couldn't reach an AI model. Try again once you're connected."
+            "Босс, нет интернета, до мозга не достучался. Повтори, когда связь вернётся."
                 .to_owned(),
             Some(Fix::Retry),
         ),
         "exhausted" => exhausted(f),
         _ if f.acted => (
-            "Something went wrong before I could confirm this finished.".to_owned(),
+            "Босс, что-то пошло не так, завершение не подтверждено.".to_owned(),
             Some(Fix::Tasks),
         ),
         _ => (
-            "Something went wrong before I could answer.".to_owned(),
+            "Босс, что-то пошло не так, ответить не смог. Повтори ещё раз.".to_owned(),
             Some(Fix::Retry),
         ),
     };
@@ -107,13 +107,12 @@ pub fn chat_failure(f: &Failure) -> Reply {
 fn exhausted(f: &Failure) -> (String, Option<Fix>) {
     match &f.last {
         Some(last) if is_model_gone(last) => (
-            "The AI model I'd use is no longer offered, so I couldn't answer. Pick another in \
-             Routing & Quota."
+            "Босс, эту модель больше не дают, ответить не смог. Выбери другую в «Маршруты и лимиты»."
                 .to_owned(),
             Some(Fix::Routing),
         ),
         Some(last) if is_fatal_for_route(last) => (
-            "An API key was refused, so no AI model could answer. Check your keys.".to_owned(),
+            "Босс, ключ мозга отклонили, ответить некому. Проверь ключи в настройках.".to_owned(),
             Some(Fix::Keys),
         ),
         // Spent, or every route was already resting: the ladder's own sentence, which
@@ -121,13 +120,13 @@ fn exhausted(f: &Failure) -> (String, Option<Fix>) {
         Some(last) if is_rate_limit_signal(last) => (f.message.clone(), Some(Fix::Keys)),
         None => (f.message.clone(), Some(Fix::Keys)),
         Some(last) if is_retryable(last) => (
-            "The AI models didn't answer just now. Try again in a moment.".to_owned(),
+            "Босс, мозг сейчас не ответил. Повтори через минуту.".to_owned(),
             Some(Fix::Retry),
         ),
         // A request they all refused (a 400 after the unforced retry): asking the same
         // way again won't help.
         Some(_) => (
-            "The AI models couldn't take this request. Try saying it another way.".to_owned(),
+            "Босс, мозг не принял эту задачу. Скажи её другими словами.".to_owned(),
             None,
         ),
     }
@@ -207,7 +206,7 @@ mod tests {
         assert_eq!(
             chat_failure(&failure("exhausted", last(503.0, "groq 503"))),
             reply(
-                "The AI models didn't answer just now. Try again in a moment.",
+                "Босс, мозг сейчас не ответил. Повтори через минуту.",
                 Some(Fix::Retry)
             )
         );
@@ -232,7 +231,7 @@ mod tests {
         assert_eq!(
             chat_failure(&other),
             reply(
-                "Something went wrong before I could answer.",
+                "Босс, что-то пошло не так, ответить не смог. Повтори ещё раз.",
                 Some(Fix::Retry)
             )
         );

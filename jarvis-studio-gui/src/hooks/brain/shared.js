@@ -10,7 +10,7 @@ export const PC_COMMAND_WAIT_MS = 30_000;
 // What a request that comes while JARVIS is still working on the last one is told, typed
 // or spoken: it is dropped, never queued. A switch that leaves the screen alone runs
 // alongside instead (brain runsAlongside, useChatTurns).
-export const BUSY_WARNING = "Still working on your last request — STOP cancels it.";
+export const BUSY_WARNING = "Ещё работаю над прошлой задачей, босс. Кнопка «Стоп» её отменит.";
 
 // How long a new request waits for the turn whose reply it cut short (by stopping the
 // reading of it) to let go. Stopping speech resolves at once; this only bounds a native

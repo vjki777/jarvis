@@ -74,17 +74,17 @@ const usable = (c) => c.state === "ok" || c.state === "unverified" || c.state ==
 function lampText({ state, total, bad }, okText) {
   switch (state) {
     case "empty":
-      return "Not added";
+      return "Не задан";
     case "checking":
-      return "Checking…";
+      return "Проверяю…";
     case "ok":
-      return okText || (total > 1 ? `${total} keys working` : "Working");
+      return okText || (total > 1 ? `ключей работает: ${total}` : "Работает");
     case "unverified":
-      return "Couldn't check";
+      return "Не проверил";
     case "partial":
-      return `${bad} of ${total} not accepted`;
+      return `не приняли: ${bad} из ${total}`;
     default:
-      return "Not accepted";
+      return "Не приняли";
   }
 }
 
@@ -92,12 +92,12 @@ function fieldNote(provider, { state, total }) {
   const p = PROVIDERS[provider];
   if (state === "rejected" || state === "partial") {
     if (provider === "vertex") {
-      return "Google Cloud didn't accept this. Use the service account's JSON key file exactly as downloaded.";
+      return "Google Cloud это не принял. Вставь JSON-файл ключа как скачал.";
     }
-    return `${p.name} didn't accept ${total > 1 ? "one of these keys" : "this key"}. Copy it again from ${p.host}.`;
+    return `${p.name} не принял ключ. Скопируй его заново с ${p.host}.`;
   }
   if (state === "unverified") {
-    return `Couldn't reach ${p.name} to check. It will be tried when you start.`;
+    return `Не достучался до ${p.name} проверить. Попробую при старте.`;
   }
   return "";
 }
@@ -116,7 +116,7 @@ function KeyField({ provider, label, purpose, optional, value, onChange, check, 
         <div className="ob-field-title">
           <span className="ob-field-name">
             {label}
-            {optional && <span className="ob-opt">Optional</span>}
+            {optional && <span className="ob-opt">Необязательно</span>}
           </span>
           <span className="ob-field-purpose">{purpose}</span>
         </div>
@@ -126,7 +126,7 @@ function KeyField({ provider, label, purpose, optional, value, onChange, check, 
         className={`ob-input${json ? " ob-input--json" : ""}`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={json ? '{ "type": "service_account", … }' : "Paste your key"}
+        placeholder={json ? '{ "type": "service_account", … }' : "Вставь ключ сюда"}
         rows={json ? 4 : 1}
         autoComplete="off"
         autoCapitalize="off"
@@ -147,12 +147,12 @@ function KeyField({ provider, label, purpose, optional, value, onChange, check, 
           rel="noreferrer"
           onClick={(e) => openExternal(e, p.url)}
         >
-          {json ? "Open Google Cloud" : "Get a free key"}
+          {json ? "Открыть Google Cloud" : "Взять бесплатный ключ"}
           <Icon name="external" size={14} />
         </a>
         {json && (
           <label className="ob-link">
-            Choose file
+            Выбрать файл
             <Icon name="folder" size={14} />
             <input type="file" className="ob-file" onChange={readFile} />
           </label>
@@ -166,7 +166,7 @@ function Privacy() {
   return (
     <p className="ob-privacy">
       <Icon name="lock" size={14} />
-      Keys are encrypted on this phone and only ever sent to the provider they belong to.
+      Ключи зашифрованы на телефоне и уходят только своему провайдеру.
     </p>
   );
 }
@@ -204,16 +204,16 @@ export default function MobileOnboarding({ onSave, onExplore }) {
   const canStart = ready && !checking && !blocked && !saving;
 
   const startLabel = saving
-    ? "Starting…"
+    ? "Запускаю…"
     : checking
       ? "Checking keys…"
       : blocked
-        ? "Fix the key marked above"
+        ? "Исправь ключ выше"
         : !ready
           ? isVertex
-            ? "Add your service account"
-            : "Add a key to continue"
-          : "Start JARVIS";
+            ? "Добавь аккаунт сервиса"
+            : "Добавь ключ, чтобы продолжить"
+          : "Запустить Jarvis";
 
   const petMood =
     saveFailed || blocked
@@ -253,11 +253,10 @@ export default function MobileOnboarding({ onSave, onExplore }) {
             </div>
             <div className="ob-word">J.A.R.V.I.S</div>
             <h1 id="ob-title" className="ob-title">
-              Let&apos;s get you set up
+              Настроим Jarvis
             </h1>
             <p className="ob-lede">
-              JARVIS thinks with a cloud AI model. Connect one and it can talk with you, use your
-              apps, and run your PC and TV.
+              Jarvis думает облачным мозгом. Подключи его — и он говорит с тобой и работает в приложениях.
             </p>
           </header>
 
@@ -268,10 +267,10 @@ export default function MobileOnboarding({ onSave, onExplore }) {
               </span>
               <span className="ob-choice-body">
                 <span className="ob-choice-name">
-                  Free API keys <span className="ob-tag">Recommended</span>
+                  Бесплатные ключи <span className="ob-tag">Рекомендую</span>
                 </span>
                 <span className="ob-choice-desc">
-                  Groq and Google AI Studio. No card needed, about two minutes.
+                  Groq и Google AI Studio. Карта не нужна, пара минут.
                 </span>
               </span>
               <Icon name="chevronRight" size={18} className="ob-choice-go" />
@@ -283,15 +282,15 @@ export default function MobileOnboarding({ onSave, onExplore }) {
               <span className="ob-choice-body">
                 <span className="ob-choice-name">Google Cloud</span>
                 <span className="ob-choice-desc">
-                  Vertex AI on your Google Cloud credit. Needs a service account key file.
+                  Vertex AI на кредите Google Cloud. Нужен файл ключа.
                 </span>
               </span>
               <Icon name="chevronRight" size={18} className="ob-choice-go" />
             </button>
           </div>
 
-          <button type="button" className="ob-choice" onClick={onExplore}>Explore without an AI key</button>
-          <p className="ob-lede">Read text and follow steps now. Connect an AI provider later in Settings.</p>
+          <button type="button" className="ob-choice" onClick={onExplore}>Посмотреть без ключа</button>
+          <p className="ob-lede">Мозг подключишь позже в настройках.</p>
           <Privacy />
         </div>
       </div>
@@ -304,27 +303,27 @@ export default function MobileOnboarding({ onSave, onExplore }) {
         <nav className="ob-nav">
           <button type="button" className="ob-back" onClick={() => setPath(null)}>
             <Icon name="chevronLeft" size={18} />
-            Back
+            Назад
           </button>
-          <span className="ob-crumb">{isVertex ? "Google Cloud" : "Free API keys"}</span>
+          <span className="ob-crumb">{isVertex ? "Google Cloud" : "Бесплатные ключи"}</span>
         </nav>
 
         <h1 id="ob-title" className="ob-title ob-title--pet">
-          {isVertex ? "Connect Google Cloud" : "Add your keys"}
+          {isVertex ? "Подключить Google Cloud" : "Добавь ключи, босс"}
           <SetupPet mood={petMood} className="ob-title-pet" />
         </h1>
         <p className="ob-lede">
           {isVertex
-            ? "Paste or pick the JSON key of a service account that has the Vertex AI User role."
-            : "One is enough to start. With both, JARVIS gets voice, chat and web search."}
+            ? "Вставь или выбери JSON-ключ аккаунта сервиса."
+            : "Одного хватит для старта. С обоими Jarvis получит голос, чат и поиск."}
         </p>
 
         {isVertex ? (
           <>
             <KeyField
               provider="vertex"
-              label="Service account"
-              purpose="Gemini chat and voice on Vertex AI"
+              label="Аккаунт сервиса"
+              purpose="Чат и голос Gemini"
               value={vertex}
               onChange={setVertex}
               check={vertexCheck}
@@ -332,18 +331,18 @@ export default function MobileOnboarding({ onSave, onExplore }) {
               json
             />
             <details className="ob-how">
-              <summary>How do I get this file?</summary>
+              <summary>Как взять этот файл?</summary>
               <ol>
                 <li>In Google Cloud, open IAM &amp; Admin → Service accounts.</li>
                 <li>Create a service account and give it the Vertex AI User role.</li>
                 <li>Open it, then Keys → Add key → Create new key → JSON.</li>
-                <li>Pick the downloaded file here with Choose file.</li>
+                <li>Pick the downloaded file here with Выбрать файл.</li>
               </ol>
             </details>
             <KeyField
               provider="groq"
               label="Groq"
-              purpose="Faster voice recognition with Whisper"
+              purpose="Быстрое распознавание голоса"
               optional
               value={groq}
               onChange={setGroq}
@@ -355,7 +354,7 @@ export default function MobileOnboarding({ onSave, onExplore }) {
             <KeyField
               provider="groq"
               label="Groq"
-              purpose="Voice, “Hey Jarvis” and fast chat"
+              purpose="Голос, «Hey Jarvis» и быстрый чат"
               value={groq}
               onChange={setGroq}
               check={groqCheck}
@@ -363,7 +362,7 @@ export default function MobileOnboarding({ onSave, onExplore }) {
             <KeyField
               provider="gemini"
               label="Google AI Studio"
-              purpose="Gemini chat, web search and images"
+              purpose="Чат Gemini, поиск и картинки"
               value={gemini}
               onChange={setGemini}
               check={geminiCheck}
@@ -371,14 +370,12 @@ export default function MobileOnboarding({ onSave, onExplore }) {
             {groqCheck.state === "empty" && usable(geminiCheck) && (
               <p className="ob-hint">
                 <Icon name="mic" size={15} />
-                Without a Groq key JARVIS can&apos;t hear you, so you&apos;ll type instead. You can
-                add one later in Settings.
+                Без ключа Groq Jarvis тебя не услышит, будешь писать. Добавишь позже в настройках.
               </p>
             )}
             <p className="ob-hint">
               <Icon name="info" size={15} />
-              Got several keys? Put one per line. Free limits count per key, so JARVIS moves to the
-              next when one runs out.
+              Ключей несколько? По одному в строку. Лимит считается на ключ, Jarvis сам перейдёт на следующий, когда один кончится.
             </p>
           </>
         )}

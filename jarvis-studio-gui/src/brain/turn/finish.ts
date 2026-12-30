@@ -195,6 +195,6 @@ export function settleTurn(
     run.outcome = "cancelled";
     run.reason = "Stopped by the user. Already-started actions must be checked before retrying.";
     output.status = "unverified";
-    if (!output.toolResults.some((r) => r.error === "cancelled")) output.reply = "Stopped.";
+    if (!output.toolResults.some((r) => r.error === "cancelled")) output.reply = "Остановлено, босс.";
   }
 }

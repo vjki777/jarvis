@@ -150,7 +150,7 @@ async function runTurnSteps(turn: TurnState): Promise<TurnResult> {
     if (deps.shouldStopPhoneTask?.()) {
       run.state = "suspended";
       run.reason = "Stopped by the user.";
-      return { reply: "Stopped.", toolResults, calledTools };
+      return { reply: "Остановлено, босс.", toolResults, calledTools };
     }
     if (run.metrics) run.metrics.model_decisions++;
     let reply: Awaited<ReturnType<typeof askModel>>;
@@ -161,12 +161,12 @@ async function runTurnSteps(turn: TurnState): Promise<TurnResult> {
       if (!deps.shouldStopPhoneTask?.()) throw error;
       run.state = "suspended";
       run.reason = "Stopped by the user.";
-      return { reply: "Stopped.", toolResults, calledTools };
+      return { reply: "Остановлено, босс.", toolResults, calledTools };
     }
     const resultsBefore = toolResults.length;
     if (deps.shouldStopPhoneTask?.()) {
       run.state = "suspended";
-      return { reply: "Stopped.", toolResults, calledTools };
+      return { reply: "Остановлено, босс.", toolResults, calledTools };
     }
 
     if (!reply.toolCalls.length) {

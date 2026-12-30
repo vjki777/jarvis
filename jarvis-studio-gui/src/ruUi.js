@@ -59,6 +59,16 @@ const RU = {
   "Chat model": "Модель чата",
   "Wake word sensitivity": "Чувствительность пробуждения",
   "Choose skill file": "Выбрать файл навыка",
+  "Tools used": "Сделано",
+  "Open chat": "Открыть чат",
+  "Ask, or say it": "Спроси или скажи",
+  "EXTRA FREE PROVIDERS": "ЗАПАСНЫЕ БЕСПЛАТНЫЕ МОЗГИ",
+  "WEB SEARCH BACKUP": "ЗАПАСНОЙ ПОИСК",
+  "Paste your key": "Вставь ключ сюда",
+  "Get a free key": "Взять бесплатный ключ",
+  "Add a key to continue": "Добавь ключ, чтобы продолжить",
+  "Open permissions": "Открыть разрешения",
+  "Routing & Quota": "Маршруты и лимиты",
 };
 
 function translateNode(node) {

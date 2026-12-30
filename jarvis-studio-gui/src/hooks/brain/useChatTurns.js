@@ -196,12 +196,12 @@ export function useChatTurns({
             );
         const out = await settleOrStop(work, stop.signal);
         if (out.stopped) work.catch(() => {}); // still winding down; its answer is dropped
-        spoken = out.stopped ? "Stopped." : out.value;
+        spoken = out.stopped ? "Остановлено, босс." : out.value;
         answered = !out.stopped;
         await chat.finish(spoken);
       } catch (err) {
         if (stop.signal.aborted) {
-          spoken = "Stopped.";
+          spoken = "Остановлено, босс.";
           await chat.finish(spoken);
         } else {
           // In plain words, with the one button that fixes it (brain/chatFailure.ts).

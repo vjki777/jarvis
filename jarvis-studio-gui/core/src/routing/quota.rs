@@ -760,31 +760,31 @@ pub fn parse_limit(message: Option<&str>) -> Option<Limit> {
 /// A spoken-language ETA. JARVIS talks, so "4 minutes" beats "243000ms".
 pub fn format_eta(ms: Option<f64>) -> String {
     let Some(ms) = ms.filter(|ms| ms.is_nan() || *ms > 0.0) else {
-        return "shortly".into();
+        return "скоро".into();
     };
     if ms < 90_000.0 {
-        return "under a minute".into();
+        return "меньше чем через минуту".into();
     }
     if ms < HOUR {
         let minutes = wire::number_to_string(wire::round(ms / MINUTE));
-        return format!("about {minutes} minutes");
+        return format!("примерно через {minutes} мин.");
     }
     if ms < DAY {
         let hours = wire::round(ms / HOUR);
         return if hours <= 1.0 {
-            "about an hour".into()
+            "примерно через час".into()
         } else {
-            format!("about {} hours", wire::number_to_string(hours))
+            format!("примерно через {} ч.", wire::number_to_string(hours))
         };
     }
-    "tomorrow".into()
+    "завтра".into()
 }
 
 /// The only rate-limit sentence the user should ever see — and only once every
 /// route is genuinely spent, with a real time rather than "give me a moment".
 pub fn exhausted_message(what: &str, soonest: Option<f64>) -> String {
     format!(
-        "I've used up the free quota on {what}, sir. It should free up {}.",
+        "Босс, бесплатный лимит на {what} кончился, все запасные ключи тоже на пределе. Освободится {}. Добавь ещё ключ в настройках — и пойду дальше.",
         format_eta(soonest)
     )
 }
