@@ -195,8 +195,10 @@ mod imp {
             .model
             .new_context(&loaded.backend, ctx_params)
             .map_err(|e| format!("llama context: {e}"))?;
-        let vocab = loaded.model.vocab();
-        let tokens = vocab.tokenize(prompt.as_bytes(), false, true);
+        let tokens = loaded
+            .model
+            .str_to_token(&prompt, llama_cpp_2::model::AddBos::Never)
+            .map_err(|e| format!("tokenize prompt: {e}"))?;
         if tokens.is_empty() || tokens.len() > 3500 {
             return Err("Запрос слишком длинный для локального мозга.".into());
         }
@@ -225,7 +227,7 @@ mod imp {
         for _ in 0..max_tokens.max(16).min(1024) {
             let token = sampler.sample(&ctx, -1);
             sampler.accept(token);
-            if vocab.is_eog(token) {
+            if loaded.model.is_eog_token(token) {
                 break;
             }
             out_tokens.push(token);
@@ -236,7 +238,27 @@ mod imp {
             pos += 1;
             ctx.decode(&mut batch).map_err(|e| format!("decode: {e}"))?;
         }
-        let bytes = vocab.detokenize(&out_tokens, true, false);
+        let mut bytes = Vec::new();
+        for token in out_tokens {
+            let mut capacity = 8;
+            loop {
+                match loaded
+                    .model
+                    .token_to_piece_bytes(token, capacity, true, None)
+                {
+                    Ok(piece) => {
+                        bytes.extend_from_slice(&piece);
+                        break;
+                    }
+                    Err(llama_cpp_2::TokenToStringError::InsufficientBufferSpace(size)) => {
+                        let required = size.checked_neg().ok_or("invalid token piece size")?;
+                        capacity = usize::try_from(required)
+                            .map_err(|e| format!("token piece size: {e}"))?;
+                    }
+                    Err(e) => return Err(format!("detokenize response: {e}")),
+                }
+            }
+        }
         Ok(String::from_utf8_lossy(&bytes).trim().to_string())
     }
 }
