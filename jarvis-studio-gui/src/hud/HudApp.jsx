@@ -215,6 +215,8 @@ export function JarvisHUD({
   onConversationMode,
   searchNext,
   onSearchNext,
+  phoneMode,
+  onPhoneMode,
   activeAgent,
   onPickAgent,
   onToggleAgents,
@@ -602,6 +604,8 @@ export function JarvisHUD({
             onPhoto: onUpload,
             searchNext,
             onSearchNext,
+            phoneMode,
+            onPhoneMode,
             onOpenIdeas: () => setCapsOpen(true),
           }}
         />

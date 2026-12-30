@@ -292,7 +292,9 @@ export function Composer({
         ? BUSY_LINE.working
         : more?.searchNext
           ? "Search the web for…"
-          : placeholder || (wakeOn ? "Ask, or say “Hey Jarvis”" : "Ask JARVIS");
+          : more?.phoneMode
+            ? "Задача для телефона…"
+            : placeholder || (wakeOn ? "Ask, or say “Hey Jarvis”" : "Ask JARVIS");
   return (
     <div className={`ph-bar ph-bar--${busy && status === "idle" ? "working" : status}`}>
       <span className="ph-glow" aria-hidden="true" />
@@ -323,8 +325,21 @@ export function Composer({
             <Icon name="close" size={13} />
           </button>
         )}
-        {/* Where JARVIS's voice goes, while hands-free with earbuds is on. */}
-        {!typed && <RouteChip />}
+        {more?.phoneMode && (
+          <button
+            type="button"
+            className="ph-chip"
+            aria-label="Управление телефоном включено. Выключить"
+            onClick={() => more.onPhoneMode?.(false)}
+          >
+            <Icon name="phone" size={15} />
+            Телефон
+            <Icon name="close" size={13} />
+          </button>
+        )}
+        {/* Where JARVIS's voice goes, while hands-free with earbuds is on. Hidden
+            while the Телефон mode chip shows, so two «Телефон» never sit together. */}
+        {!typed && !more?.phoneMode && <RouteChip />}
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -423,6 +438,20 @@ export function Composer({
                   <span className="mobile-tools-item__text">
                     <span>Search the web</span>
                     <small>For your next request, then it turns off</small>
+                  </span>
+                  <span className="mobile-tools-switch" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="mobile-tools-item"
+                  role="switch"
+                  aria-checked={Boolean(more.phoneMode)}
+                  onClick={then(() => more.onPhoneMode?.(!more.phoneMode))}
+                >
+                  <Icon name="phone" size={20} />
+                  <span className="mobile-tools-item__text">
+                    <span>Управление телефоном</span>
+                    <small>Задачи выполняются на этом телефоне, пока не выключишь</small>
                   </span>
                   <span className="mobile-tools-switch" aria-hidden="true" />
                 </button>

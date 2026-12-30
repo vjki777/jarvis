@@ -29,3 +29,22 @@
 .as-card > .route-chip {
   align-self: flex-start;
 }
+/* A button now: no native chrome, and tapped open it wraps to the full line. */
+button.route-chip {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.route-chip.is-open {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  white-space: normal;
+  text-align: left;
+}
+.route-chip.is-open .route-chip__text {
+  overflow: visible;
+  text-overflow: clip;
+}

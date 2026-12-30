@@ -82,6 +82,22 @@ export function useChatTurns({
     searchNextRef.current = Boolean(on);
     setSearchNextState(Boolean(on));
   }, []);
+  // The home bar's «Телефон» chip: phone-control mode. Unlike web search it stays on
+  // until switched off: every plain request is handed to the brain as a phone job
+  // (one-step phone tools first, phone_task for the rest), the bubble shows only what
+  // the user said. Turning it on cancels a pending web search, and vice versa the
+  // search prefix wins a single request (2026-12-30: the owner kept tapping the
+  // RouteChip «Phone …» speaker label expecting this mode).
+  const [phoneMode, setPhoneModeState] = useState(false);
+  const phoneModeRef = useRef(false);
+  const setPhoneMode = useCallback(
+    (on) => {
+      phoneModeRef.current = Boolean(on);
+      setPhoneModeState(Boolean(on));
+      if (on) setSearchNext(false);
+    },
+    [setSearchNext],
+  );
   // True while a turn's reply is being read out: the one part of a busy turn a new request
   // may cut short, as a spoken one does (useVoice freeToListen). Typed on the home bar it
   // used to be dropped without a word, and a long reply is read for minutes.
@@ -115,7 +131,8 @@ export function useChatTurns({
         (!file || file.kind === "screen") &&
         !targetPc &&
         !pcCommandModeRef.current &&
-        !searchNextRef.current;
+        !searchNextRef.current &&
+        !phoneModeRef.current;
       if (busyRef.current && plain && brainRef.current.runsAlongside?.(t)) {
         const chat = await beginChat(t);
         let reply;
@@ -148,6 +165,13 @@ export function useChatTurns({
         display = t;
         t = `Search the web for this: ${t}`;
         setSearchNext(false);
+      } else if (phoneModeRef.current && !display && !action && !targetPc) {
+        display = t;
+        t =
+          "Phone control mode is ON: do this on this phone. Use the one-step phone " +
+          "tools first (device_control, send_message, call_contact, navigate_to, " +
+          "play_media, read_notifications) and phone_task for everything else " +
+          `(other apps, switches, what a screen shows). Task: ${t}`;
       }
       const sentAt = Date.now();
       // In the car (hands-free with earbuds on, useHandsFree) every reply is kept short and
@@ -486,5 +510,7 @@ export function useChatTurns({
     turnTimings,
     searchNext,
     setSearchNext,
+    phoneMode,
+    setPhoneMode,
   };
 }

@@ -536,6 +536,8 @@ export function useBrain() {
     sendUpload: chat.sendUpload,
     searchNext: chat.searchNext,
     setSearchNext: chat.setSearchNext,
+    phoneMode: chat.phoneMode,
+    setPhoneMode: chat.setPhoneMode,
     sendScreen: hud.sendScreen,
     setAlwaysOnMode: voice.setAlwaysOnMode,
     setConversationModeOn,

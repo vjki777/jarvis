@@ -181,6 +181,8 @@ export default function App() {
     setConversationModeOn,
     searchNext,
     setSearchNext,
+    phoneMode,
+    setPhoneMode,
     wsSend,
     pcConfig,
     pcState,
@@ -1150,6 +1152,8 @@ export default function App() {
             onConversationMode={setConversationModeOn}
             searchNext={searchNext}
             onSearchNext={setSearchNext}
+            phoneMode={phoneMode}
+            onPhoneMode={setPhoneMode}
             activeAgent={activeAgent}
             onPickAgent={pickAgent}
             onToggleAgents={toggleAgents}
