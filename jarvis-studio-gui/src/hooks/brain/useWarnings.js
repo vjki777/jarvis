@@ -5,6 +5,9 @@ import { coreLoadFailure } from "../../brain/core";
 
 /** A warning with nothing to tap goes by itself after this long. */
 export const WARNING_EXPIRE_MS = 8_000;
+/** One with a button waits longer, but still goes: a toast that never expires hangs
+ *  on screen for the whole session and reads as a permanent fault. */
+export const ACTION_WARNING_EXPIRE_MS = 60_000;
 /** At most this many toasts on screen; the newest win. */
 export const MAX_VISIBLE_WARNINGS = 3;
 
@@ -18,8 +21,8 @@ function startupWarnings() {
   if (!coreLoadFailure()) return [];
   return [
     {
-      text: "JARVIS core failed to load, so I can't answer requests. Reload to try again.",
-      action: { label: "Reload", run: () => window.location.reload() },
+      text: "Jarvis не загрузился полностью, босс, отвечать не могу. Перезагрузи.",
+      action: { label: "Перезагрузить", run: () => window.location.reload() },
       id: uid(),
       count: 1,
     },
@@ -51,14 +54,15 @@ export function useWarnings() {
         };
         return [...prev.filter((w) => w !== same), entry];
       });
-      // One with a button waits for it; the rest read and go.
-      if (!action) {
-        const timer = setTimeout(() => {
+      // One with a button waits longer for it; both read and go.
+      const timer = setTimeout(
+        () => {
           timers.current.delete(timer);
           dismissWarning(id);
-        }, WARNING_EXPIRE_MS);
-        timers.current.add(timer);
-      }
+        },
+        action ? ACTION_WARNING_EXPIRE_MS : WARNING_EXPIRE_MS,
+      );
+      timers.current.add(timer);
     },
     [dismissWarning],
   );

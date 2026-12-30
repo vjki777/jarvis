@@ -39,7 +39,18 @@ const POLL_STUCK_MS = 3000; // a poll unanswered this long is presumed dropped
 const MIC_RECHECK_MS = 2000;
 /** What a wake heard while offline says, once per offline spell. */
 export const WAKE_OFFLINE =
-  "You're offline, so I can't understand commands right now. I'll listen again once you're back online.";
+  "Нет сети, босс, команды сейчас не разберу. Сеть вернётся — снова слушаю.";
+// A microphone warning is said at most once per this long, across listener restarts:
+// the toast has a button, so it never expires by itself, and repeating it reads as
+// "the microphone is broken" even when the permission is already granted.
+const MIC_WARNING_QUIET_MS = 10 * 60_000;
+let lastMicWarningAt = 0;
+function micWarningDue(): boolean {
+  const now = Date.now();
+  if (now - lastMicWarningAt < MIC_WARNING_QUIET_MS) return false;
+  lastMicWarningAt = now;
+  return true;
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -288,11 +299,7 @@ export class WakeWordListener {
       // (~6s), which points at a genuine mic/asset failure rather than a startup blip.
       this.notListeningStreak += 1;
       this.kick();
-      if (this.notListeningStreak === 20) {
-        this.opts.onFatal?.(
-          "Could not start on-device wake word — check that JARVIS has microphone access.",
-        );
-      }
+      if (this.notListeningStreak === 20) void this.reportEngineDown();
     }
   }
 
@@ -311,10 +318,36 @@ export class WakeWordListener {
         if (!/permission/i.test(res.summary ?? "")) return;
         this.micDenied = true;
         this.micCheckedAt = Date.now();
-        this.opts.onMicDenied?.();
+        if (micWarningDue()) this.opts.onMicDenied?.();
       },
       () => {},
     );
+  }
+
+  /** The engine stayed down for a sustained stretch. That is not proof the microphone
+   *  permission is missing — Android also refuses a microphone foreground-service start
+   *  from the background, and another app can hold the mic. Ask health_status first:
+   *  permission granted means stay quiet and keep retrying; only a real refusal earns
+   *  the microphone warning, and even that at most once per MIC_WARNING_QUIET_MS. */
+  private async reportEngineDown(): Promise<void> {
+    let granted: boolean | null = null;
+    try {
+      const h = (await withTimeout(
+        invoke("plugin:phone|health_status"),
+        POLL_STUCK_MS,
+        "health status",
+      )) as { permissions?: { microphone?: boolean } } | null;
+      if (typeof h?.permissions?.microphone === "boolean") granted = h.permissions.microphone;
+    } catch {
+      granted = null;
+    }
+    if (!this.on || granted === true) {
+      this.notListeningStreak = 0; // quiet retry; look again after another stretch
+      return;
+    }
+    if (!micWarningDue()) return;
+    if (granted === false) this.opts.onMicDenied?.();
+    else this.opts.onFatal?.("«Hey Jarvis» не запустился. Проверь микрофон в настройках телефона.");
   }
 
   /** While refused: every MIC_RECHECK_MS (or now), read the permission without asking for

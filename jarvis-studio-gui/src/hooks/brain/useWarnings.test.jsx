@@ -1,6 +1,6 @@
 import { act, create } from "react-test-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useWarnings, WARNING_EXPIRE_MS } from "./useWarnings";
+import { useWarnings, WARNING_EXPIRE_MS, ACTION_WARNING_EXPIRE_MS } from "./useWarnings";
 
 let view;
 /** The hook's current value, read through a getter: each render replaces it. */
@@ -39,7 +39,7 @@ it("counts a repeat instead of stacking it, newest last, under a new id", async 
   expect(h.api.warnings[1].id).not.toBe(firstId);
 });
 
-it("lets a plain warning go by itself, but keeps one with a button until it's used", async () => {
+it("lets a plain warning go by itself, and one with a button after longer", async () => {
   const h = mount();
   await act(async () => {
     view = create(<h.Harness />);
@@ -51,8 +51,8 @@ it("lets a plain warning go by itself, but keeps one with a button until it's us
   expect(h.api.warnings).toHaveLength(2);
   await act(async () => vi.advanceTimersByTime(1));
   expect(h.api.warnings.map((w) => w.text)).toEqual(["Update ready"]);
-  await act(async () => vi.advanceTimersByTime(WARNING_EXPIRE_MS * 10));
-  expect(h.api.warnings).toHaveLength(1);
+  await act(async () => vi.advanceTimersByTime(ACTION_WARNING_EXPIRE_MS));
+  expect(h.api.warnings).toHaveLength(0);
 });
 
 it("a repeat restarts the clock: the count stays up for a full spell", async () => {
@@ -82,10 +82,12 @@ it("says the core failed to load, with a Reload, when it did", async () => {
     view = create(<Startup />);
   });
   expect(got.warnings).toHaveLength(1);
-  expect(got.warnings[0].text).toMatch(/JARVIS core failed to load/);
-  expect(got.warnings[0].action.label).toBe("Reload");
-  // Has a button, so it doesn't expire.
+  expect(got.warnings[0].text).toMatch(/не загрузился/);
+  expect(got.warnings[0].action.label).toBe("Перезагрузить");
+  // Has a button, so it waits longer — but still goes by itself.
   await act(async () => vi.advanceTimersByTime(WARNING_EXPIRE_MS * 2));
   expect(got.warnings).toHaveLength(1);
+  await act(async () => vi.advanceTimersByTime(ACTION_WARNING_EXPIRE_MS));
+  expect(got.warnings).toHaveLength(0);
   vi.doUnmock("../../brain/core");
 });

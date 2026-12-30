@@ -41,7 +41,7 @@ const FOLLOW_UP_NO_SPEECH_MS = 5_000;
 export const NOT_HEARD = "Не расслышал, босс. Повтори.";
 /** The warning's button for a refused microphone: JARVIS's own page in Android settings. */
 const OPEN_PERMISSIONS = {
-  label: "Open permissions",
+  label: "Открыть разрешения",
   run: () => void androidPlatform.system.control("app_permissions"),
 };
 
@@ -155,9 +155,7 @@ export function useVoice({
     async ({ autoSend, chain, followUp } = {}) => {
       if (busyRef.current || listeningRef.current || listenStartingRef.current) return false;
       if (!stored.groqKey && !stored.vertexSaJson) {
-        pushWarning(
-          "Voice input needs either a Vertex AI Service Account or Groq API key. Add one in Settings.",
-        );
+        pushWarning("Для голоса нужен ключ Groq, босс. Добавь его в настройках.");
         return false;
       }
       const generation = ++listenGenerationRef.current;
