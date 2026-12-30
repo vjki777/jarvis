@@ -706,7 +706,7 @@ fn date(words: &[&str]) -> Option<DirectCommand> {
 
 /// Apps on practically every phone. Anything else ("open my emails", "open youtube.com")
 /// needs the model, or a learned phrasing.
-const APPS: [&str; 26] = [
+const APPS: [&str; 39] = [
     "whatsapp",
     "youtube music",
     "youtube",
