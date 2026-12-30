@@ -33,6 +33,7 @@ import GestureControls from "./GestureControls";
 import VoicePicker from "./VoicePicker";
 import { ActionRow, Field, Group, More, Toggle, WIDE_QUERY, Warn } from "./Sheet";
 import { useAndroidBack } from "../hooks/useAndroidBack";
+import { localBrainStatus, downloadLocalModel } from "../brain/localBrain";
 
 // Fallback model groups — used only until the backend's per-key discovery arrives
 // via sysInfo.available_models (Phase 3), which lists ONLY models the active keys
@@ -884,6 +885,52 @@ export default function Settings({
     </>
   );
 
+
+// Local brain (llama.cpp + Qwen3-1.7B): model downloads once, ~1.28 GB, then
+// plain chat works offline with no keys. Cloud stays backup / tool driver.
+function LocalBrainGroup() {
+  const [st, setSt] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let live = true;
+    const tick = async () => {
+      const s = await localBrainStatus(true);
+      if (live) setSt(s);
+    };
+    tick();
+    const id = setInterval(tick, 3000);
+    return () => { live = false; clearInterval(id); };
+  }, []);
+  if (!st?.available) return null;
+  const pct = st.downloadTotal ? Math.round((st.downloadDone / st.downloadTotal) * 100) : 0;
+  return (
+    <Group title="Локальный мозг">
+      <div className="sp-field">
+        <div className="sp-desc">
+          {st.modelPresent
+            ? "Модель Qwen3 на телефоне. Обычный чат работает без ключей и интернета, облако — запасное."
+            : "Скачай модель Qwen3 один раз (1,3 ГБ, лучше по Wi-Fi). Потом обычный чат работает без ключей, лимитов и интернета."}
+        </div>
+        {st.downloading && <div className="sp-desc">Скачивание: {pct}%</div>}
+        {err && <Warn>{err}</Warn>}
+        {!st.modelPresent && (
+          <button
+            type="button"
+            disabled={st.downloading}
+            onClick={async () => {
+              setErr("");
+              try { setSt(await downloadLocalModel()); }
+              catch (e) { setErr(String(e?.message ?? e)); }
+            }}
+          >
+            {st.downloading ? "Скачивается…" : "Скачать локальный мозг"}
+          </button>
+        )}
+      </div>
+    </Group>
+  );
+}
+
   const multiKeyHint =
     "Free-tier limits count per key. Paste several, one per line, and JARVIS rotates through them.";
   const keysPage = (
@@ -893,6 +940,7 @@ export default function Settings({
           ? "Keys stay on this device. A saved key is never shown again; paste a new one to replace it."
           : "Keys are stored in app data, outside the project folder. A saved key is never shown again."}
       </p>
+      {IS_MOBILE && <LocalBrainGroup />}
       {IS_MOBILE && providerMode === "vertex" ? (
         <Group title="Vertex AI">
           <KeyField

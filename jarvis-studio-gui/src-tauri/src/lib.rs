@@ -14,6 +14,7 @@
 // The Rust core over JNI for native code that runs with the WebView asleep (F2's spike).
 #[cfg(target_os = "android")]
 mod core_jni;
+mod local_brain;
 
 use std::process::Child;
 use std::sync::Mutex;
@@ -372,7 +373,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_ws_token])
+        .invoke_handler(tauri::generate_handler![get_ws_token, local_brain::local_brain_status, local_brain::local_brain_download, local_brain::local_brain_chat])
         .on_window_event(|window, event| {
             // "Hide to tray on close" is desktop-only. On Android the single Activity
             // owns its own lifecycle, so we let the platform handle the window event.

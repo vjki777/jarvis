@@ -34,6 +34,7 @@ import { markNoTools } from "./modelRanker";
 import { markWarm, warmRoutes } from "./providers/preconnect";
 import { coreCall } from "./core";
 import { isOffline } from "./tools/httpClient";
+import { localChat } from "./localBrain";
 
 /** The ladder's answer when the phone has no connection: every route fails as a network
  *  error, which is no reason to quote a quota wait. Same words as httpClient's. */
@@ -229,6 +230,13 @@ export async function chatOverLadder(
   // Both user attachments and tool screenshots must reach a client that sends pixels.
   // Keep the restriction for every round, fallback and hedge carrying those images.
   const hasPhoto = convo.some((m) => Boolean(m.images?.length || m.docs?.length));
+  // Hybrid: plain chat (no tools, no photo) goes to the on-phone llama.cpp
+  // brain first — no keys, no quota, works offline. Cloud is the backup.
+  // Tool turns stay cloud-first; local is only the last resort below.
+  if (!tools.length && !hasPhoto) {
+    const local = await localChat(convo);
+    if (local) return local;
+  }
   const allRoutes = fastFirst(routesFor(cfg, requestedClass, tools.length > 0)).filter(
     (r) => !hasPhoto || !isCompatProvider(r.provider),
   );
@@ -269,6 +277,12 @@ export async function chatOverLadder(
     if (!routes.length) break;
     const reply = await tryRoutes(quota.tokensFirst(routes, promptChars));
     if (reply) return reply;
+  }
+  // Every cloud route is spent: the local brain answers in plain text rather
+  // than the owner getting a quota lecture. Never a tool call from here.
+  if (!hasPhoto) {
+    const local = await localChat(convo);
+    if (local) return local;
   }
   throw exhausted(cfg, allRoutes, lastError);
 

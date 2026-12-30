@@ -27,6 +27,7 @@ tauri-plugin-phone = { path = "tauri-plugin-phone" }
 # CSPRNG for the pairing-token fallback (getrandom is already in the tree
 # transitively via Tauri; this just makes it a direct, callable dependency).
 getrandom = "0.2"
+serde = { version = "1", features = ["derive"] }
 
 # Desktop-only plugins. `desktop` is a Tauri build-script cfg, so Cargo cannot use it
 # for dependency resolution; use built-in target OS cfgs here and keep the Rust call
@@ -45,6 +46,10 @@ tauri-plugin-biometric = "2"
 [target.'cfg(target_os = "android")'.dependencies]
 jarvis-core = { path = "../core" }
 jni = "0.21"
+# Local brain: llama.cpp on the phone (Qwen3-1.7B Q4, model file downloaded
+# separately, never in the APK). Android-only; desktop gets a stub command.
+llama-cpp-2 = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
 
 # Windows Job Object APIs — used to tie the spawned Python backend's lifetime to
 # this GUI process so it can't orphan (and lock the installer) on a crash/kill.
