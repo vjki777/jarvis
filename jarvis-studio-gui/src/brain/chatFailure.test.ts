@@ -31,9 +31,9 @@ describe("chatFailure", () => {
   });
 
   it("keeps a stopped request's words and never quotes any other error", () => {
-    const noProvider = new StoppedError("no_provider", "Set up an AI provider before continuing.");
+    const noProvider = new StoppedError("no_provider", "Босс, настрой ключ мозга в настройках, иначе ответить некому.");
     expect(chatFailure(noProvider, calm)).toEqual({
-      text: "Set up an AI provider before continuing.",
+      text: "Босс, настрой ключ мозга в настройках, иначе ответить некому.",
       fix: "keys",
     });
     const bug = new TypeError("Cannot read properties of undefined (reading 'key: gsk_secret')");
@@ -47,7 +47,7 @@ describe("chatFailure", () => {
     const busy = new ExhaustedError(QUOTA, new ProviderError("groq 503", { status: 503 }));
     expect(chatFailure(busy, { online: true, acted: true }).fix).toBe("tasks");
     expect(chatFailure(new Error("x"), { online: false, acted: false })).toEqual({
-      text: "You're offline, so I couldn't reach an AI model. Try again once you're connected.",
+      text: "Босс, нет интернета, so I couldn't reach an AI model. Try again once you're connected.",
       fix: "retry",
     });
   });

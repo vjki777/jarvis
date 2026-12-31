@@ -106,7 +106,7 @@ export class WorkflowRecovery {
         run.state !== "suspended" || this.journal.isLive(id) || JSON.stringify(run) !== ticket.snapshot)
       throw new StoppedError(
         "task_state_changed",
-        "Task state changed. Check its outcomes again before continuing.",
+        "Босс, состояние задачи изменилось. Проверь результат, прежде чем продолжать.",
       );
     run.pending = null; // Only a positively identified read-only pending step can reach here.
     run.state = "running";

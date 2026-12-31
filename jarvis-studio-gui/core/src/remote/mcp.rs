@@ -1307,7 +1307,7 @@ pub fn call_failure(status: u16, timed_out: bool, reason: &str, expect: &CallExp
     ToolResult {
         ok: false,
         summary: format!(
-            "I couldn't use {tool} on {label}: {}. Nothing came back from it.",
+            "Босс, {tool} на {label} не сработал: {}. Ответа не пришло.",
             said(reason, 200)
         ),
         data: data(expect, false),
@@ -2094,7 +2094,7 @@ mod tests {
         let r = call_failure(0, true, "it didn't answer within 30 seconds", &expect(true));
         assert_eq!(r.error.as_deref(), Some("outcome_unverified"));
         assert!(r.summary.contains("whether it ran is unknown"));
-        // The summary is quoted to the user ("Not confirmed: …"); the instruction is the
+        // The summary is quoted to the user ("Не подтверждено: …"); the instruction is the
         // model's alone (device run 2026-12-17).
         assert!(!r.summary.contains("the user"), "{}", r.summary);
         assert_eq!(r.note.as_deref(), Some(DONT_REPEAT));

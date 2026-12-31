@@ -77,7 +77,7 @@ export function readinessRows({
         offline && !noProvider && onOpenNetwork
           ? onOpenNetwork
           : () => onOpenSettings(noProvider ? "keys" : "models"),
-      need: noProvider ? "No AI provider is set up" : "You're offline, so I can't answer",
+      need: noProvider ? "No AI provider is set up" : "Босс, нет интернета, so I can't answer",
       go: noProvider ? "Add a key" : "Wi-Fi",
     },
     {

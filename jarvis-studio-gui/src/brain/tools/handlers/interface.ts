@@ -44,7 +44,7 @@ function controlInterface(deps: DispatchDeps, action: string): ToolResult {
     return notReady("I can't reach my own interface controls right now, sir.");
   }
   deps.onUiCommand(cmd);
-  return { ok: true, summary: UI_CONFIRM[cmd] ?? "Done, sir." };
+  return { ok: true, summary: UI_CONFIRM[cmd] ?? "Готово, босс." };
 }
 
 /** Truthful spoken confirmation per self-control action. */

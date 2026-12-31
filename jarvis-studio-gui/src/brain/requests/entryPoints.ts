@@ -55,7 +55,7 @@ export async function askAgent(
     );
     const reply =
       result.summary?.trim() ||
-      (result.ok ? "Done on your PC, sir." : "I couldn't finish that on your PC, sir.");
+      (result.ok ? "Готово на компьютере, босс." : "Босс, на компьютере до конца не довёл.");
     await rememberTurn(ctx, { role: "user", content: request, display: shown }, trace);
     await rememberTurn(ctx, { role: "assistant", content: reply }, trace);
     return reply;
@@ -138,7 +138,7 @@ export async function resumeWorkflow(
 ): Promise<string> {
   const { opts, getConfig, journal, recovery } = ctx;
   if (!configReady(getConfig()))
-    throw new StoppedError("no_provider", "Set up an AI provider before continuing.");
+    throw new StoppedError("no_provider", "Босс, настрой ключ мозга в настройках, иначе ответить некому.");
   const run = recovery.claim(id, token);
   try {
     // Keep completed effects out of a continuation, including broad operators

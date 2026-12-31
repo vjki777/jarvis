@@ -392,15 +392,15 @@ pub fn reconcile_activity(status: &str) -> Outcome {
     match status {
         "succeeded" => Outcome {
             state: ToolActivityState::Completed,
-            summary: "The original action's result was confirmed.",
+            summary: "Результат исходного действия подтверждён, босс.",
         },
         "failed" => Outcome {
             state: ToolActivityState::Failed,
-            summary: "The original action returned a failure.",
+            summary: "Исходное действие завершилось неудачей, босс.",
         },
         _ => Outcome {
             state: ToolActivityState::Unconfirmed,
-            summary: "The original outcome is still unconfirmed.",
+            summary: "Исходный результат ещё не подтверждён, босс.",
         },
     }
 }

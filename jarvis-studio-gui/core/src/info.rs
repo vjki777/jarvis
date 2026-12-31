@@ -247,7 +247,7 @@ mod tests {
         );
         assert_eq!(
             ask("info.places_summary", json!(["cafés", []])),
-            json!("The nearest cafés: .")
+            json!("Ближайшее — cafés: .")
         );
         assert_eq!(
             ask("info.strip_geo_question", json!(["where is Pune"])),
@@ -295,7 +295,7 @@ mod tests {
     fn tool_results_omit_what_javascript_left_undefined() {
         assert_eq!(
             ask("info.qr_result", json!([" "])),
-            json!({"ok": false, "summary": "What should I put in the QR code, sir?"})
+            json!({"ok": false, "summary": "Босс, что положить в QR-код?"})
         );
     }
 }

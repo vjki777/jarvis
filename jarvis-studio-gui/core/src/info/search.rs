@@ -138,14 +138,14 @@ pub fn grounded_answer(json: Value) -> ToolResult {
             .map_or("", String::as_str);
         return ToolResult::fail(
             if js::test(r"SAFETY|BLOCK|PROHIBITED|RECITATION", "i", why) {
-                "That search came back blocked by Google's filters, sir.".to_string()
+                "Босс, поиск заблокировали фильтры Google.".to_string()
             } else {
                 let tail = if why.is_empty() {
                     String::new()
                 } else {
                     format!(" ({why})")
                 };
-                format!("I couldn't find a clear answer to that just now, sir.{tail}")
+                format!("Босс, ясного ответа сейчас не нашёл.{tail}")
             },
         );
     }
@@ -284,28 +284,28 @@ mod tests {
         assert!(!r.ok);
         assert_eq!(
             r.summary,
-            "I couldn't find a clear answer to that just now, sir. (MAX_TOKENS)"
+            "Босс, ясного ответа сейчас не нашёл. (MAX_TOKENS)"
         );
         let r = grounded_answer(json!({"candidates": [{"finishReason": "SAFETY"}]}));
         assert_eq!(
             r.summary,
-            "That search came back blocked by Google's filters, sir."
+            "Босс, поиск заблокировали фильтры Google."
         );
         let r = grounded_answer(json!({"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}}));
         assert_eq!(
             r.summary,
-            "That search came back blocked by Google's filters, sir."
+            "Босс, поиск заблокировали фильтры Google."
         );
         assert_eq!(
             grounded_answer(json!({})).summary,
-            "I couldn't find a clear answer to that just now, sir."
+            "Босс, ясного ответа сейчас не нашёл."
         );
         // `finishReason ?? blockReason`: an empty finish reason still wins.
         let r = grounded_answer(json!({"candidates": [{"finishReason": ""}],
                                         "promptFeedback": {"blockReason": "SAFETY"}}));
         assert_eq!(
             r.summary,
-            "I couldn't find a clear answer to that just now, sir."
+            "Босс, ясного ответа сейчас не нашёл."
         );
     }
 

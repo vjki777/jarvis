@@ -1173,12 +1173,12 @@ pub fn handoff_reply(result: &Value, kind: &str) -> ToolResult {
             .unwrap_or(""),
     );
     match status {
-        "opened" => ToolResult::ok("Your PC opened it in its browser.", None),
+        "opened" => ToolResult::ok("Босс, компьютер открыл это в браузере.", None),
         "shown" if kind == "text" => ToolResult::ok(
             "Your PC is showing the text and put it on its clipboard.",
             None,
         ),
-        "shown" => ToolResult::ok("Your PC is showing it.", None),
+        "shown" => ToolResult::ok("Босс, компьютер это показывает.", None),
         "refused" if code == "not_accepted" => fail(
             "not_accepted",
             "Your PC refused it: it is set not to open what this phone hands over (its setting \
@@ -2335,7 +2335,7 @@ mod tests {
             .unwrap_or(Value::Null);
         let r = handoff_reply(&opened, "url");
         assert!(r.ok);
-        assert_eq!(r.summary, "Your PC opened it in its browser.");
+        assert_eq!(r.summary, "Босс, компьютер открыл это в браузере.");
         let refused = fixtures
             .iter()
             .find(|f| f["schema"] == "handoff_result" && f["value"]["status"] == "refused")
@@ -2558,12 +2558,12 @@ mod tests {
                 StepOutcome {
                     step: 1,
                     ok: true,
-                    summary: "Done on the PC.".into(),
+                    summary: "Готово на компьютере, босс.".into(),
                 },
                 StepOutcome {
                     step: 2,
                     ok: false,
-                    summary: "I didn't do that on your PC, sir — you didn't approve it.".into(),
+                    summary: "Босс, на компьютере не делал — ты не одобрил.".into(),
                 },
             ],
         );
@@ -2582,7 +2582,7 @@ mod tests {
             &[StepOutcome {
                 step: 1,
                 ok: true,
-                summary: "Done.".into(),
+                summary: "Готово, босс.".into(),
             }],
         );
         assert!(all.ok);

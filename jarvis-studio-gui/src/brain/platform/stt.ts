@@ -326,7 +326,7 @@ function sttReason(provider: string, status: number, detail: string): string {
 export function sttErrorText(err: unknown): string {
   if (err instanceof SttError) return err.message;
   const msg = String((err as Error)?.message ?? err ?? "");
-  if (/^You're offline/.test(msg)) return msg;
+  if (/^Босс, нет интернета/.test(msg)) return msg;
   if (/^Network request|failed to fetch|timed? ?out|abort/i.test(msg))
     return "не достучался до голосового сервиса, проверь связь и повтори.";
   return msg.length > 160 ? `${msg.slice(0, 157)}…` : msg;

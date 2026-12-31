@@ -1143,20 +1143,20 @@ mod tests {
         assert_eq!(book.soonest_reset(NOW + 5000.0), Some(115_000.0));
         assert_eq!(
             exhausted_message("every model I can reach", book.soonest_reset(NOW)),
-            "I've used up the free quota on every model I can reach, sir. It should free up about 2 minutes."
+            "Босс, бесплатный лимит на every model I can reach кончился, все запасные ключи тоже на пределе. Освободится примерно через 2 мин.. Добавь ещё ключ в настройках — и пойду дальше."
         );
     }
 
     #[test]
     fn words_each_magnitude() {
-        assert_eq!(format_eta(None), "shortly");
-        assert_eq!(format_eta(Some(-1.0)), "shortly");
-        assert_eq!(format_eta(Some(30_000.0)), "under a minute");
-        assert_eq!(format_eta(Some(4.0 * MINUTE)), "about 4 minutes");
-        assert_eq!(format_eta(Some(HOUR)), "about an hour");
-        assert_eq!(format_eta(Some(5.0 * HOUR)), "about 5 hours");
-        assert_eq!(format_eta(Some(2.0 * DAY)), "tomorrow");
-        assert_eq!(format_eta(Some(f64::NAN)), "tomorrow");
+        assert_eq!(format_eta(None), "скоро");
+        assert_eq!(format_eta(Some(-1.0)), "скоро");
+        assert_eq!(format_eta(Some(30_000.0)), "меньше чем через минуту");
+        assert_eq!(format_eta(Some(4.0 * MINUTE)), "примерно через 4 мин.");
+        assert_eq!(format_eta(Some(HOUR)), "примерно через час");
+        assert_eq!(format_eta(Some(5.0 * HOUR)), "примерно через 5 ч.");
+        assert_eq!(format_eta(Some(2.0 * DAY)), "завтра");
+        assert_eq!(format_eta(Some(f64::NAN)), "завтра");
     }
 
     #[test]

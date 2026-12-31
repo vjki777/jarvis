@@ -133,8 +133,8 @@ export function applyVerdict(
     // Nothing named as left to do (an unconfirmed step, or no verdict at all): each step's
     // own receipt says where it stands, and the request counts as unfinished only if a step
     // never ran. A review that couldn't answer used to turn three steps that all worked into
-    // "I couldn't finish all of that … Still unconfirmed: <the whole request>" (2026-12-04).
-    // A step that failed already says what didn't happen: "Failed: … nothing was sent."
+    // "I couldn't finish all of that … Ещё не подтверждено: <the whole request>" (2026-12-04).
+    // A step that failed already says what didn't happen: "Не вышло: … nothing was sent."
     // followed by "Still unconfirmed: send it to Papa" said it twice (2026-12-14).
     const nothingLeft = !verdict.remaining.length;
     const saidAlready = !ownWords && missedSteps(output.toolResults) >= verdict.remaining.length;
@@ -142,7 +142,7 @@ export function applyVerdict(
       (ownWords
         ? output.reply
         : partialReply(output.toolResults, !nothingLeft || unfinished(output, ending))) +
-      (nothingLeft || saidAlready ? "" : ` Still unconfirmed: ${verdict.remaining.join("; ")}`);
+      (nothingLeft || saidAlready ? "" : ` Ещё не подтверждено: ${verdict.remaining.join("; ")}`);
   }
 }
 
@@ -164,7 +164,7 @@ export function settleTurn(
       output.reply !== ending.lastRefusal?.summary &&
       claimedWithoutActing(objective, output.reply, false)
     )
-      output.reply = "No action was executed. I couldn't confirm that the request was completed.";
+      output.reply = "Босс, действие не выполнено. Подтвердить выполнение запроса не могу.";
   }
   run.state =
     run.state === "suspended" ||
@@ -181,7 +181,7 @@ export function settleTurn(
   if (!run.completion && single && !single.ok)
     output.reply =
       unfenced(single.summary) +
-      (unfinished(output, ending) ? " The rest of that request didn't run." : "");
+      (unfinished(output, ending) ? " Остальное из запроса не запускалось." : "");
   output.status =
     run.completion?.status ??
     (single && (run.state === "succeeded" || !single.ok)

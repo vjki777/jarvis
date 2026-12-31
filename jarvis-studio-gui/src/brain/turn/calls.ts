@@ -374,7 +374,7 @@ function recordCall(
     // change the outcome. Degrade gracefully instead of burning the budget.
     return {
       reply:
-        "I caught myself repeating the same step with no change, sir — stopping here rather than going in circles.",
+        "Босс, поймал себя на повторе одного шага без изменений, останавливаюсь, чтобы не ходить по кругу.",
       toolResults: turn.toolResults,
       calledTools: turn.calledTools,
     };

@@ -28,7 +28,7 @@ import * as quota from "../quota";
 /** Swap in a single clear message when the device has no connectivity at all —
  *  otherwise keep the tool's own (already user-facing) failure summary. */
 function offlineOr(fallback: string): string {
-  return isOffline() ? "You're offline, sir — I can't reach the internet right now." : fallback;
+  return isOffline() ? "Босс, нет интернета, до сети сейчас не достучаться." : fallback;
 }
 
 /** What the HTTP tools need beyond their call args. Built by tools/dispatch.ts. */
@@ -621,7 +621,7 @@ export async function generateImage(prompt: string, ctx: HttpToolCtx): Promise<T
       // Transport, not the model — the next id would fail identically.
       return {
         ok: false,
-        summary: offlineOr(`I couldn't generate that image, sir. (${String(err)})`),
+        summary: offlineOr(`Босс, картинку сделать не смог. (${String(err)})`),
       };
     }
     if (!res.ok) {

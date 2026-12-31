@@ -189,7 +189,7 @@ mod tests {
                 ])
             ),
             Ok(json!({
-                "reply": "I couldn't finish all of that, sir. Flashlight on. Stopped, so this didn't run: set an alarm for 7:00 AM.",
+                "reply": "Босс, всё сделать не смог. Flashlight on. Остановлено, поэтому не запускалось: set an alarm for 7:00 AM.",
                 "status": "partial"
             }))
         );
@@ -229,7 +229,7 @@ mod tests {
                 "language.partial_reply",
                 json!([[{"ok": null, "summary": null}, {"summary": "x"}, {"ok": true}], true])
             ),
-            Ok(json!("I couldn't finish all of that, sir. Failed: x."))
+            Ok(json!("Босс, всё сделать не смог. Не вышло: x."))
         );
     }
 }

@@ -66,7 +66,7 @@ const BLANK_NOTE =
   "action, call the right tool now.";
 
 const NO_ANSWER =
-  "I couldn't put an answer together just now, so nothing new was done. Please ask me again.";
+  "Босс, ответ собрать не смог, ничего нового не сделано. Спроси ещё раз.";
 
 /** The answer when the model had none and no tool ran: a refused call's own words (they say
  *  what didn't happen), or that there is no answer. Never counted as done. */
@@ -163,7 +163,7 @@ export function answerWithoutTools(turn: TurnState, reply: LLMReply): TurnResult
     return {
       reply: attached.length
         ? attached.map((r) => r.summary).join(" ")
-        : "No file went out: nothing was attached this time, and I can only attach a page, document or code I made.",
+        : "Босс, файл не ушёл: ничего не было прикреплено, прикрепить могу только страницу, документ или код, которые сам сделал.",
       toolResults,
       calledTools,
     };
@@ -172,7 +172,7 @@ export function answerWithoutTools(turn: TurnState, reply: LLMReply): TurnResult
     run.reason = "The assistant claimed an action without an execution result.";
     run.state = "suspended";
     return {
-      reply: "I couldn't confirm that anything was done. Please check before retrying.",
+      reply: "Босс, подтвердить, что что-то сделано, не могу. Проверь, прежде чем повторять.",
       toolResults,
       calledTools,
     };

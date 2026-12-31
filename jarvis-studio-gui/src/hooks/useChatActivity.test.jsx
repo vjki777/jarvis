@@ -173,10 +173,10 @@ it("shows an outside request in the chat but keeps it and its reply out of model
 });
 
 it("shows a coded stop's own words and keeps every other error generic", () => {
-  const stopped = new StoppedError("no_provider", "Set up an AI provider before continuing.");
-  expect(publicChatError(stopped)).toBe("Set up an AI provider before continuing.");
+  const stopped = new StoppedError("no_provider", "Босс, настрой ключ мозга в настройках, иначе ответить некому.");
+  expect(publicChatError(stopped)).toBe("Босс, настрой ключ мозга в настройках, иначе ответить некому.");
   // The same words without the code are an internal error: they stay private.
-  const generic = publicChatError(new Error("Set up an AI provider before continuing."));
+  const generic = publicChatError(new Error("Босс, настрой ключ мозга в настройках, иначе ответить некому."));
   expect(generic).not.toContain("AI provider");
   expect(publicChatError(new Error("HTTP 500 at https://internal/route"))).toBe(generic);
 });

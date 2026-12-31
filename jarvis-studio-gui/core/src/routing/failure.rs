@@ -171,10 +171,10 @@ mod tests {
     fn a_stopped_request_says_its_own_words() {
         let mut f = failure("stopped", None);
         f.code = Some("no_provider".into());
-        f.message = "Set up an AI provider before continuing.".into();
+        f.message = "Босс, настрой ключ мозга в настройках, иначе ответить некому.".into();
         assert_eq!(
             chat_failure(&f),
-            reply("Set up an AI provider before continuing.", Some(Fix::Keys))
+            reply("Босс, настрой ключ мозга в настройках, иначе ответить некому.", Some(Fix::Keys))
         );
         f.code = Some("task_state_changed".into());
         assert_eq!(chat_failure(&f).fix, Some(Fix::Tasks));
@@ -225,7 +225,7 @@ mod tests {
         let mut f = failure("exhausted", last(429.0, "groq 429"));
         f.online = false;
         assert_eq!(chat_failure(&f).fix, Some(Fix::Retry));
-        assert!(chat_failure(&f).text.starts_with("You're offline"));
+        assert!(chat_failure(&f).text.starts_with("Босс, нет интернета"));
         let mut other = failure("other", None);
         other.message = "TypeError: cannot read properties of undefined (token sk-123)".into();
         assert_eq!(
@@ -244,8 +244,7 @@ mod tests {
         assert_eq!(
             chat_failure(&f),
             reply(
-                "The AI models didn't answer just now. Try again in a moment. Part of it may \
-                 have run: check Tasks before trying again.",
+                "Босс, мозг сейчас не ответил. Повтори через минуту. Часть могла выполниться: проверь «Задачи», прежде чем повторять.",
                 Some(Fix::Tasks)
             )
         );
@@ -258,8 +257,7 @@ mod tests {
         assert_eq!(
             chat_failure(&other),
             reply(
-                "Something went wrong before I could confirm this finished. Part of it may \
-                 have run: check Tasks before trying again.",
+                "Босс, что-то пошло не так, завершение не подтверждено. Часть могла выполниться: проверь «Задачи», прежде чем повторять.",
                 Some(Fix::Tasks)
             )
         );

@@ -242,7 +242,7 @@ pub fn places_summary(label: &str, items: &[PlaceItem]) -> String {
             format!("{} ({}{extra})", r.name, r.distance)
         })
         .collect();
-    format!("The nearest {label}: {}.", rows.join("; "))
+    format!("Ближайшее — {label}: {}.", rows.join("; "))
 }
 
 // ─────────────────────────── Directions (OSRM) ──────────────────────────────────
@@ -297,7 +297,7 @@ pub fn directions_summary(destination: &str, name: &str, osrm: Value) -> ToolRes
         route.and_then(|r| r.duration.0),
     ) else {
         return ToolResult::fail(format!(
-            "I couldn't find a driving route to “{destination}”, sir."
+            "Босс, маршрут до «{destination}» не нашёл."
         ));
     };
     let km = distance / 1000.0;
@@ -314,7 +314,7 @@ pub fn directions_summary(destination: &str, name: &str, osrm: Value) -> ToolRes
     let short = name.split(',').next().unwrap_or(name);
     ToolResult::ok(
         format!(
-            "{short} is about {} km away — roughly a {dur} drive, sir.",
+            "{short} — примерно {} км, ехать около {dur}, босс.",
             to_fixed(km, 1)
         ),
         None,
@@ -327,14 +327,14 @@ pub fn directions_summary(destination: &str, name: &str, osrm: Value) -> ToolRes
 pub fn qr_result(text: &str) -> ToolResult {
     let t = js::trim(text);
     if t.is_empty() {
-        return ToolResult::fail("What should I put in the QR code, sir?");
+        return ToolResult::fail("Босс, что положить в QR-код?");
     }
     let image_url = format!(
         "https://api.qrserver.com/v1/create-qr-code/?size=320x320&data={}",
         encode_uri_component(t)
     );
     ToolResult::ok(
-        format!("Here's a QR code for {t}."),
+        format!("Босс, вот QR-код: {t}."),
         Some(json!({ "imageUrl": image_url, "text": t })),
     )
 }
@@ -421,7 +421,7 @@ mod tests {
         ];
         assert_eq!(
             places_summary("cafés", &items),
-            "The nearest cafés: A (420 m, cafe); B (1.8 km)."
+            "Ближайшее — cafés: A (420 m, cafe); B (1.8 km)."
         );
     }
 
@@ -455,18 +455,18 @@ mod tests {
         let osrm = json!({"routes": [{"distance": 3250.0, "duration": 540.0}]});
         assert_eq!(
             directions_summary("blue tokai", "Blue Tokai, Bandra, Mumbai", osrm).summary,
-            "Blue Tokai is about 3.3 km away — roughly a 9 min drive, sir."
+            "Blue Tokai — примерно 3.3 км, ехать около 9 min, босс."
         );
         let long = json!({"routes": [{"distance": 150000.0, "duration": 9000.0}]});
         assert_eq!(
             directions_summary("x", "Goa", long).summary,
-            "Goa is about 150.0 km away — roughly a 2 h 30 min drive, sir."
+            "Goa — примерно 150.0 км, ехать около 2 h 30 min, босс."
         );
         let r = directions_summary("Narnia", "x", json!({"routes": []}));
         assert!(!r.ok);
         assert_eq!(
             r.summary,
-            "I couldn't find a driving route to “Narnia”, sir."
+            "Босс, маршрут до «Narnia» не нашёл."
         );
         assert!(!directions_summary("x", "y", json!({"routes": [{"distance": 1}]})).ok);
     }
@@ -475,7 +475,7 @@ mod tests {
     fn qr_codes_encode_the_text() {
         let r = qr_result("  hello world & more ");
         assert!(r.ok);
-        assert_eq!(r.summary, "Here's a QR code for hello world & more.");
+        assert_eq!(r.summary, "Босс, вот QR-код: hello world & more.");
         assert_eq!(
             r.data,
             Some(json!({
@@ -485,7 +485,7 @@ mod tests {
         );
         assert_eq!(
             qr_result(" ").summary,
-            "What should I put in the QR code, sir?"
+            "Босс, что положить в QR-код?"
         );
     }
 }

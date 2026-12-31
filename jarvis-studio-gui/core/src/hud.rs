@@ -563,11 +563,11 @@ pub fn screen_action(args: &ScreenArgs, cfg: &Value) -> Result<ScreenStep, Strin
             summary: summary.into(),
         })
     };
-    let updated = "Updated your home screen.";
+    let updated = "Обновил главный экран, босс.";
     match a {
         "get" => {
             let summary = if !truthy(cfg) {
-                "Using the default layout."
+                "Обычный вид главного экрана, босс."
             } else {
                 "Here's your current home-screen layout."
             };
@@ -577,7 +577,7 @@ pub fn screen_action(args: &ScreenArgs, cfg: &Value) -> Result<ScreenStep, Strin
         }
         "reset" => {
             return Ok(ScreenStep::Reset {
-                summary: "Put your home screen back to the default layout.".into(),
+                summary: "Вернул главный экран к обычному виду, босс.".into(),
             })
         }
         "show_all" | "hide_all" => {
@@ -633,7 +633,7 @@ pub fn screen_action(args: &ScreenArgs, cfg: &Value) -> Result<ScreenStep, Strin
             patch(Value::Object(p), updated)
         }
         ("set_style", _) => match args.style.as_str() {
-            "ironman" => patch(one("style", "ironman".into()), "Iron Man display online."),
+            "ironman" => patch(one("style", "ironman".into()), "Дисплей включён, босс."),
             "modern" => patch(
                 one("style", "modern".into()),
                 "Switched to the modern display.",
@@ -784,28 +784,28 @@ mod tests {
         assert_eq!(
             call(json!({})),
             Ok(ScreenStep::Get {
-                summary: "Using the default layout.".into()
+                summary: "Обычный вид главного экрана, босс.".into()
             })
         );
         assert_eq!(
             call(json!({"do": "set_style", "style": "ironman"})),
             Ok(ScreenStep::Patch {
                 patch: json!({"style": "ironman"}),
-                summary: "Iron Man display online.".into()
+                summary: "Дисплей включён, босс.".into()
             })
         );
         assert_eq!(
             call(json!({"do": "set_theme", "colour": "red"})),
             Ok(ScreenStep::Patch {
                 patch: json!({"accent": "#ff4d57", "accent2": "#ff9197"}),
-                summary: "Updated your home screen.".into()
+                summary: "Обновил главный экран, босс.".into()
             })
         );
         assert_eq!(
             call(json!({"do": "set_theme", "hex": "12AB9f"})),
             Ok(ScreenStep::Patch {
                 patch: json!({"accent": "#12ab9f"}),
-                summary: "Updated your home screen.".into()
+                summary: "Обновил главный экран, босс.".into()
             })
         );
         // Words are no setting: a phrase, a style said as a description, an unknown card.
@@ -831,7 +831,7 @@ mod tests {
                     "left": ["system", "power", "agenda", "weather"],
                     "right": ["network", "terminal"]
                 }}),
-                summary: "Updated your home screen.".into()
+                summary: "Обновил главный экран, босс.".into()
             })
         );
     }

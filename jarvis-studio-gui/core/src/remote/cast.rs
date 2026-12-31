@@ -555,7 +555,7 @@ pub fn pick_this(src: &ThisSources) -> ThisPick {
     ThisPick {
         found: false,
         summary: format!(
-            "I couldn't tell what to put on the TV: {}. Share the video or link to me, or tell me what to play.",
+            "Босс, не понял, что включить на телевизоре: {}. Пришли видео или ссылку, или скажи, что играть.",
             looked.join(", ")
         ),
         ..ThisPick::default()

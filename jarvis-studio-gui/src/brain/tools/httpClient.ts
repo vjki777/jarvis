@@ -56,7 +56,7 @@ function describeError(err: unknown): string {
 }
 
 function requestFailure(url: string, err: unknown, nativeErr?: unknown): Error {
-  if (isOffline()) return new Error("You're offline — I can't reach the internet right now.");
+  if (isOffline()) return new Error("Босс, нет интернета — I can't reach the internet right now.");
   const host = hostOf(url);
   const fallback = describeError(err) || "request failed";
   if (nativeErr) {

@@ -371,9 +371,9 @@ pub fn run_schedule(mut data: Agenda, args: &ScheduleArgs, ctx: &Context) -> Out
         "get" => {
             let n = data.get(&day).map_or(0, Vec::len);
             let summary = if n > 0 {
-                format!("You have {n} item(s) on {day}.")
+                format!("Босс, на {day} пунктов: {n}.")
             } else {
-                format!("Nothing on {day}'s schedule.")
+                format!("Босс, на {day} в расписании пусто.")
             };
             ok(data, summary, None, None, false)
         }
@@ -382,15 +382,15 @@ pub fn run_schedule(mut data: Agenda, args: &ScheduleArgs, ctx: &Context) -> Out
         "remove" => {
             let items = data.entry(day.clone()).or_default();
             let Some(idx) = find_item(items, needle(args)) else {
-                return fail(data, "I couldn't find that item to remove.");
+                return fail(data, "Босс, этот пункт для удаления не нашёл.");
             };
             let removed = items.remove(idx);
-            let summary = format!("Removed '{}' from {day}.", removed.task);
+            let summary = format!("Убрал «{}» на {day}, босс.", removed.task);
             ok(data, summary, Some(removed), None, true)
         }
         "clear" => {
             data.insert(day.clone(), Vec::new());
-            ok(data, format!("Cleared {day}'s schedule."), None, None, true)
+            ok(data, format!("Очистил расписание на {day}, босс."), None, None, true)
         }
         _ => fail(data, format!("Unknown schedule action '{action}'.")),
     }
@@ -427,14 +427,14 @@ fn add(mut data: Agenda, args: &ScheduleArgs, ctx: &Context, day: String) -> Out
     } else {
         format!(" at {when}")
     };
-    let summary = format!("Added '{task}'{at} to your {day} schedule.");
+    let summary = format!("Добавил «{task}»{at} в расписание на {day}, босс.");
     ok(data, summary, Some(item), Some(day), true)
 }
 
 fn edit(mut data: Agenda, args: &ScheduleArgs, day: String) -> Outcome {
     let items = data.entry(day.clone()).or_default();
     let Some(idx) = find_item(items, needle(args)) else {
-        return fail(data, "I couldn't find that item on your schedule to edit.");
+        return fail(data, "Босс, этот пункт в расписании не нашёл.");
     };
     let new_task = js::trim(
         args.new_task
@@ -453,7 +453,7 @@ fn edit(mut data: Agenda, args: &ScheduleArgs, day: String) -> Outcome {
         return fail(data, "Tell me the new time or task for that item.");
     }
     let Some(item) = items.get_mut(idx) else {
-        return fail(data, "I couldn't find that item on your schedule to edit.");
+        return fail(data, "Босс, этот пункт в расписании не нашёл.");
     };
     let old_task = item.task.clone();
     if !new_task.is_empty() {
@@ -469,7 +469,7 @@ fn edit(mut data: Agenda, args: &ScheduleArgs, day: String) -> Outcome {
     };
     ok(
         data,
-        format!("Updated '{old_task}'{to}."),
+        format!("Обновил «{old_task}»{to}, босс."),
         None,
         Some(day),
         true,
@@ -615,20 +615,20 @@ mod tests {
         assert_eq!(added.sort_day.as_deref(), Some("wednesday"));
         assert_eq!(
             added.result.summary,
-            "Added 'gym' at 09:00 to your wednesday schedule."
+            "Добавил «gym» at 09:00 в расписание на wednesday, босс."
         );
         let edited = run_schedule(
             added.data,
             &args(json!({"do": "edit", "match": "GYM", "new_time": "7pm"})),
             &ctx(),
         );
-        assert_eq!(edited.result.summary, "Updated 'gym' to 19:00.");
+        assert_eq!(edited.result.summary, "Обновил «gym» to 19:00, босс.");
         let removed = run_schedule(
             edited.data,
             &args(json!({"do": "remove", "task": "gym"})),
             &ctx(),
         );
-        assert_eq!(removed.result.summary, "Removed 'gym' from wednesday.");
+        assert_eq!(removed.result.summary, "Убрал «gym» на wednesday, босс.");
         assert!(removed.result.item.is_some());
         let gone = run_schedule(
             removed.data,

@@ -85,7 +85,7 @@ export async function turn(
   if (!configReady(config)) {
     if (scope?.resumeRun) {
       scope.resumeRun.state = "suspended";
-      scope.resumeRun.reason = "Set up an AI provider before continuing.";
+      scope.resumeRun.reason = "Босс, настрой ключ мозга в настройках, иначе ответить некому.";
       journal.save(scope.resumeRun);
     }
     return {

@@ -375,7 +375,7 @@ describe("validated and deduplicated execution", () => {
     });
     expect(dispatched).toEqual(["mcp_tool", "check_action_outcome"]);
     const told = String(seen.at(-1)!.at(-1));
-    expect(told).toContain("Check Laptop notes before trying it again.");
+    expect(told).toContain("Check Laptop notes прежде чем повторять.");
     expect(told).not.toContain("Check the phone");
   });
 
@@ -557,7 +557,7 @@ describe("validated and deduplicated execution", () => {
     expect(dispatched).toEqual(["clock", "device"]);
     // Not "couldn't finish", and the alarm isn't called failed: it ran, unconfirmed.
     expect(out.reply).toBe(
-      "Here's where that stands, sir: Not confirmed: Sent the 07:00 alarm request to your Clock app. Do Not Disturb on.",
+      "Босс, вот как обстоят дела: Не подтверждено: Sent the 07:00 alarm request to your Clock app. Do Not Disturb on.",
     );
   });
 
@@ -630,7 +630,7 @@ describe("validated and deduplicated execution", () => {
     );
     const out = await ask("order my usual on Swiggy and turn on do not disturb");
     expect(dispatched).toEqual(["phone_task"]);
-    expect(out.reply).toBe("Lost the phone task mid-way. The rest of that request didn't run.");
+    expect(out.reply).toBe("Lost the phone task mid-way. Остальное из запроса не запускалось.");
   });
 
   it("doesn't end a chain on the receipt of its first step", async () => {
@@ -1015,7 +1015,7 @@ describe("forced function calls (act or reply)", () => {
     expect(seen).toHaveLength(2);
     expect(dispatched).toEqual([]);
     expect(out.reply).toBe(
-      "I couldn't put an answer together just now, so nothing new was done. Please ask me again.",
+      "Босс, ответ собрать не смог, ничего нового не сделано. Спроси ещё раз.",
     );
     expect(out.status).not.toBe("succeeded");
   });
@@ -1393,7 +1393,7 @@ describe("runTurn — said it did it but didn't", () => {
     results.push({ ok: true, summary: "Flashlight off.", status: "succeeded" } as ToolResult);
     replies.push(
       {
-        text: "I couldn't finish all of that, sir. Flashlight on. Still unconfirmed: switch off the torch",
+        text: "Босс, всё сделать не смог. Flashlight on. Ещё не подтверждено: switch off the torch",
         toolCalls: [],
       },
       {
@@ -1512,7 +1512,7 @@ describe("runTurn — said it did it but didn't", () => {
           ],
         },
         send({ file: "Calculator" }),
-        { text: "Done, sir.", toolCalls: [] },
+        { text: "Готово, босс.", toolCalls: [] },
       );
       const verifyCompletion = vi.fn(async () => ({
         status: "partial" as const,
@@ -1525,7 +1525,7 @@ describe("runTurn — said it did it but didn't", () => {
         { ...deps, verifyCompletion },
       );
       expect(out.reply).toBe(
-        "I couldn't finish all of that, sir. Made the web page \"Calculator\". Failed: I couldn't attach “Calculator”, so nothing was sent.",
+        "Босс, всё сделать не смог. Made the web page \"Calculator\". Не вышло: I couldn't attach “Calculator”, so nothing was sent.",
       );
     });
   });
@@ -1727,7 +1727,7 @@ describe("runTurn — out of tool rounds", () => {
     const out = await ask("dnd on, torch on, volume to 30, a 5 minute timer and play lofi");
     expect(dispatched).toEqual(["device", "device", "set_volume", "clock", "play_media"]);
     expect(out.reply).toBe(
-      "Here's where that stands, sir: Do Not Disturb on. Flashlight on. Volume at 30%. Not confirmed: Sent the 5 minute timer request to your Clock app. Playing lofi.",
+      "Босс, вот как обстоят дела: Do Not Disturb on. Flashlight on. Volume at 30%. Не подтверждено: Sent the 5 minute timer request to your Clock app. Playing lofi.",
     );
     expect(out.status).toBe("unverified");
   });
@@ -1973,7 +1973,7 @@ describe("runTurn — a turn limited to some tools (a command from the PC)", () 
     const out = await runTurn([{ role: "user", content: "alarm at 7 and text mom" }], full, scoped);
     expect(dispatched).toEqual(["clock"]);
     expect(out.reply).toBe(
-      "Sent the 07:00 alarm request to your Clock app. The rest of that request didn't run.",
+      "Sent the 07:00 alarm request to your Clock app. Остальное из запроса не запускалось.",
     );
   });
 });
@@ -2069,7 +2069,7 @@ describe("runTurn — several commands in one request", () => {
     const out = await ask("set an alarm for 6am and turn on bluetooth");
     expect(dispatched).toEqual(["clock", "phone_task"]);
     expect(out.reply).toBe(
-      "Here's where that stands, sir: Not confirmed: Sent the 06:00 alarm request to your Clock app. Bluetooth is on.",
+      "Босс, вот как обстоят дела: Не подтверждено: Sent the 06:00 alarm request to your Clock app. Bluetooth is on.",
     );
   });
 
@@ -2086,7 +2086,7 @@ describe("runTurn — several commands in one request", () => {
     );
     const out = await ask("turn on wifi and bluetooth");
     expect(dispatched).toEqual(["phone_task"]);
-    expect(out.reply).toBe("I couldn't finish all of that, sir. Wi-Fi is on.");
+    expect(out.reply).toBe("Босс, всё сделать не смог. Wi-Fi is on.");
     expect(out.status).not.toBe("succeeded");
   });
 
@@ -2109,7 +2109,7 @@ describe("runTurn — several commands in one request", () => {
     );
     expect(verifyCompletion).toHaveBeenCalledOnce();
     expect(out.reply).toBe(
-      "I couldn't finish all of that, sir. Not confirmed: Sent the 10 minute timer request to your Clock app. Still unconfirmed: Turn on Do Not Disturb",
+      "Босс, всё сделать не смог. Не подтверждено: Sent the 10 minute timer request to your Clock app. Ещё не подтверждено: Turn on Do Not Disturb",
     );
   });
 
@@ -2133,7 +2133,7 @@ describe("runTurn — several commands in one request", () => {
       ...deps,
       verifyCompletion: async () => NOT_REVIEWED,
     });
-    expect(out.reply).toBe("Here's where that stands, sir: Do Not Disturb on. Flashlight on.");
+    expect(out.reply).toBe("Босс, вот как обстоят дела: Do Not Disturb on. Flashlight on.");
     expect(out.status).toBe("unverified");
   });
 

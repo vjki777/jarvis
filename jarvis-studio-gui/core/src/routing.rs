@@ -297,7 +297,7 @@ mod tests {
     fn non_finite_numbers_cross_as_strings() {
         assert_eq!(
             call("routing.format_eta", json!(["Infinity"])),
-            Ok(json!("tomorrow"))
+            Ok(json!("завтра"))
         );
         assert_eq!(
             call(

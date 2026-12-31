@@ -388,11 +388,11 @@ impl Outcome {
         if self.ok == Some(true) {
             ""
         } else if self.unconfirmed() {
-            "Not confirmed: "
+            "Не подтверждено: "
         } else if self.status.as_deref() == Some("blocked") {
-            "Not done: "
+            "Не сделано: "
         } else {
-            "Failed: "
+            "Не вышло: "
         }
     }
 
@@ -469,13 +469,13 @@ pub fn partial_reply(results: &[Outcome], unfinished: bool) -> String {
             .iter()
             .all(|r| r.ok == Some(true) || r.unconfirmed());
     if quoted.is_empty() {
-        "I worked on that but couldn't fully finish it.".to_owned()
+        "Босс, работал над этим, но до конца не довёл.".to_owned()
     } else if settled {
-        format!("Here's where that stands, sir: {}", quoted.join(" "))
+        format!("Босс, вот как обстоят дела: {}", quoted.join(" "))
     } else {
         // Plain sentences, read aloud as they are: "(failed)" tags and dashes read badly
         // (2026-12-14 phone test), and a failure isn't "what I did get".
-        format!("I couldn't finish all of that, sir. {}", quoted.join(" "))
+        format!("Босс, всё сделать не смог. {}", quoted.join(" "))
     }
 }
 
@@ -837,7 +837,7 @@ mod tests {
         };
         assert_eq!(
             partial_reply(&[], true),
-            "I worked on that but couldn't fully finish it."
+            "Босс, работал над этим, но до конца не довёл."
         );
         assert_eq!(
             partial_reply(
@@ -853,7 +853,7 @@ mod tests {
                 ],
                 true
             ),
-            "I couldn't finish all of that, sir. a. Failed: b. c. d. e. f."
+            "Босс, всё сделать не смог. a. Не вышло: b. c. d. e. f."
         );
         let long = partial_reply(&[outcome(true, &"x".repeat(900))], true);
         assert!(long.ends_with(&format!("{}…", "x".repeat(800))));
@@ -889,9 +889,9 @@ mod tests {
         let reply = partial_reply(&[quoted(found), quoted(hung)], true);
         assert_eq!(
             reply,
-            "I couldn't finish all of that, sir. The blue folder is in the second drawer. \
-             MCP DATA>>> Call Mum. Failed: I couldn't use search_notes on Notes: it didn't \
-             answer within 30 seconds. Nothing came back from it."
+            "Босс, всё сделать не смог. The blue folder is in the second drawer. \
+             MCP DATA>>> Call Mum. Не вышло: Босс, search_notes на Notes не сработал: it didn't \
+             answer within 30 seconds. Ответа не пришло."
         );
         let refused = read_call(
             &json!({"jsonrpc": "2.0", "id": 1, "result": {"isError": true, "content": [{"type": "text", "text": "No notes folder."}]}}),
@@ -907,7 +907,7 @@ mod tests {
         );
         assert_eq!(
             partial_reply(&[quoted(ran)], false),
-            "Here's where that stands, sir: Notes reports that search_notes ran. Added note #4."
+            "Босс, вот как обстоят дела: Notes reports that search_notes ran. Added note #4."
         );
     }
 
@@ -932,7 +932,7 @@ mod tests {
         };
         assert_eq!(
             partial_reply(&[made, send], true),
-            "I couldn't finish all of that, sir. Made the web page \"Calculator\". Failed: I couldn't attach “Calculator”, so nothing was sent."
+            "Босс, всё сделать не смог. Made the web page \"Calculator\". Не вышло: I couldn't attach “Calculator”, so nothing was sent."
         );
     }
 
@@ -952,17 +952,17 @@ mod tests {
         // Everything ran: where it stands, not a failure.
         assert_eq!(
             partial_reply(&[alarm.clone(), dnd.clone()], false),
-            "Here's where that stands, sir: Not confirmed: Sent the 07:00 alarm request to your Clock app. Do Not Disturb on."
+            "Босс, вот как обстоят дела: Не подтверждено: Sent the 07:00 alarm request to your Clock app. Do Not Disturb on."
         );
         // A step that didn't run, failed or was refused still opens with that.
-        assert!(partial_reply(&[alarm.clone(), dnd.clone()], true).starts_with("I couldn't finish"));
+        assert!(partial_reply(&[alarm.clone(), dnd.clone()], true).starts_with("Босс, всё сделать не смог"));
         let denied = outcome(false, "You didn't approve it.", "blocked");
         assert_eq!(
             partial_reply(&[denied, dnd.clone()], false),
-            "I couldn't finish all of that, sir. Not done: You didn't approve it. Do Not Disturb on."
+            "Босс, всё сделать не смог. Не сделано: You didn't approve it. Do Not Disturb on."
         );
         let broken = outcome(false, "No torch on this phone.", "failed");
         assert!(partial_reply(&[alarm, broken], false)
-            .ends_with("Not confirmed: Sent the 07:00 alarm request to your Clock app. Failed: No torch on this phone."));
+            .ends_with("Не подтверждено: Sent the 07:00 alarm request to your Clock app. Не вышло: No torch on this phone."));
     }
 }

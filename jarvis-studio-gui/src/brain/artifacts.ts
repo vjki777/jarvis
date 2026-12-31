@@ -193,7 +193,7 @@ export async function makeArtifact(
     );
   } catch (error) {
     const why = (error instanceof Error ? error.message : String(error)).trim();
-    // A sentence of its own: "…before the end The rest of that request didn't run." read
+    // A sentence of its own: "…before the end Остальное из запроса не запускалось." read
     // as one on the phone (device run 2026-12-18).
     const said = /[.!?…]$/.test(why) ? why : `${why}.`;
     return { ok: false, error: "model_failed", summary: `I couldn't write it: ${said}` };

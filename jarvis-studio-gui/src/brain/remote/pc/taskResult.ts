@@ -79,7 +79,7 @@ export function terminalResult(data: unknown): ToolResult {
     (stopped
       ? "Stopped on the PC, sir."
       : ok
-        ? "Done on your PC, sir."
+        ? "Готово на компьютере, босс."
         : "I couldn't verify completion of that PC task, sir.");
   // What the PC's agent noted (its sources, for research) — shown when it hands back.
   const findings = Array.isArray(d.findings)

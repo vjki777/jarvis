@@ -864,7 +864,7 @@ mod tests {
             ..calm()
         });
         assert_eq!(resting.badge, Some(Badge::Resting));
-        assert!(resting.lines[0].text.contains("about 3 minutes"));
+        assert!(resting.lines[0].text.contains("примерно через 3 мин."));
 
         // Something to fix outranks a rest that ends by itself; both are listed.
         let both = signals(&SignalFacts {

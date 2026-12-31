@@ -152,7 +152,7 @@ pub fn parse_headlines(xml: &str) -> Vec<Headline> {
 pub fn news_result(topic: &str, xml: &str) -> ToolResult {
     let items = parse_headlines(xml);
     if items.is_empty() {
-        return ToolResult::ok("I couldn't find any headlines right now, sir.", None);
+        return ToolResult::ok("Босс, заголовков сейчас не нашёл.", None);
     }
     let t = js::trim(topic);
     let label = if !t.is_empty() && !["news", "top", "latest"].contains(&t.to_lowercase().as_str())
@@ -168,7 +168,7 @@ pub fn news_result(topic: &str, xml: &str) -> ToolResult {
         .collect();
     ToolResult::ok(
         format!(
-            "Here are the top headlines{label}, sir: {}",
+            "Босс, главные заголовки{label}: {}",
             numbered.join(" ")
         ),
         Some(json!({ "items": items })),
@@ -229,22 +229,22 @@ mod tests {
         assert!(r.ok);
         assert!(r
             .summary
-            .starts_with("Here are the top headlines on tech, sir: 1. Rates held steady. 2. Tea"));
+            .starts_with("Босс, главные заголовки on tech: 1. Rates held steady. 2. Tea"));
         assert_eq!(
             r.data.as_ref().map(|d| d["items"][0]["source"].clone()),
             Some(serde_json::json!("Reuters"))
         );
         assert!(news_result("news", FEED)
             .summary
-            .contains("headlines, sir:"));
-        assert!(news_result("", FEED).summary.contains("headlines, sir:"));
+            .contains("заголовки:"));
+        assert!(news_result("", FEED).summary.contains("заголовки:"));
     }
 
     #[test]
     fn an_empty_or_unreadable_feed_is_not_a_failure() {
         let r = news_result("x", "<rss></rss>");
         assert!(r.ok);
-        assert_eq!(r.summary, "I couldn't find any headlines right now, sir.");
+        assert_eq!(r.summary, "Босс, заголовков сейчас не нашёл.");
         assert!(news_result("x", "not xml at all").ok);
     }
 

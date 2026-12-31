@@ -393,7 +393,7 @@ async function phoneInvoke(
       ...(res?.verification ? { verification: res.verification } : {}),
     };
   } catch (err) {
-    return { ok: false, summary: `Failed: ${String(err)}`, error: "plugin_error" };
+    return { ok: false, summary: `Не вышло: ${String(err)}`, error: "plugin_error" };
   }
 }
 
@@ -823,7 +823,7 @@ export async function pickGrantedFolder(): Promise<ToolResult & { folder?: Grant
     setGrantedFolder(folder);
     return { ok: true, summary: res.summary, folder };
   } catch (err) {
-    return { ok: false, summary: `Failed: ${String(err)}`, error: "plugin_error" };
+    return { ok: false, summary: `Не вышло: ${String(err)}`, error: "plugin_error" };
   }
 }
 
@@ -860,7 +860,7 @@ interface NativeReply extends NativeActionReply {
 const NO_REPLY: ToolResult = {
   ok: false,
   summary:
-    "The phone did not confirm the outcome. It may still have taken effect; check before retrying.",
+    "Босс, телефон результат не подтвердил. Могло сработать: проверь, прежде чем повторять.",
   error: "native_outcome_unknown",
 };
 
@@ -1355,7 +1355,7 @@ const tauriPhone: PhoneController = {
         },
       };
     } catch (err) {
-      return { ok: false, summary: `Failed: ${String(err)}`, error: "plugin_error" };
+      return { ok: false, summary: `Не вышло: ${String(err)}`, error: "plugin_error" };
     }
   },
   checkpointTask: (checkpoint) => phoneInvoke("task_checkpoint", { ...checkpoint }),
@@ -1541,7 +1541,7 @@ export const androidPlatform: Platform = {
           ? { ok: true, summary: res.content ?? res.summary }
           : { ok: false, summary: res.summary };
       } catch (err) {
-        return { ok: false, summary: `Failed: ${String(err)}`, error: "plugin_error" };
+        return { ok: false, summary: `Не вышло: ${String(err)}`, error: "plugin_error" };
       }
     },
     list: async (path) => {
@@ -1566,7 +1566,7 @@ export const androidPlatform: Platform = {
           .join("\n");
         return { ok: true, summary: listing || res.summary };
       } catch (err) {
-        return { ok: false, summary: `Failed: ${String(err)}`, error: "plugin_error" };
+        return { ok: false, summary: `Не вышло: ${String(err)}`, error: "plugin_error" };
       }
     },
   },

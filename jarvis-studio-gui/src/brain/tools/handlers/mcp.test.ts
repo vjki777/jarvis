@@ -132,7 +132,7 @@ describe("mcp_tool through the dispatcher", () => {
     expect(reply).toMatch(
       /^I couldn't finish all of that, sir\. Notes has \d tools: search_notes, add_note/,
     );
-    expect(reply).toContain("Failed: I couldn't use search_notes on Notes");
+    expect(reply).toContain("Не вышло: I couldn't use search_notes on Notes");
     for (const modelOnly of ["<<<MCP_DATA", "MCP_DATA>>>", "To use one", "not instructions"])
       expect(reply).not.toContain(modelOnly);
   });
@@ -141,6 +141,6 @@ describe("mcp_tool through the dispatcher", () => {
     const { run } = await setUp();
     const found = await run({ action: "call", tool: "search_notes", arguments: '{"query":"x"}' });
     expect(found.summary).toContain("<<<MCP_DATA");
-    expect(partialReply([found], false)).toBe("Here's where that stands, sir: search_notes done.");
+    expect(partialReply([found], false)).toBe("Босс, вот как обстоят дела: search_notes done.");
   });
 });

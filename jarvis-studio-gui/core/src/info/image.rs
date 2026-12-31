@@ -50,14 +50,14 @@ pub fn image_gen_failure(status: f64, body: &str) -> String {
     }
     let detail = api_error_message(body);
     if !detail.is_empty() {
-        return format!("I couldn't generate that image, sir — {detail}");
+        return format!("Босс, картинку сделать не смог — {detail}");
     }
     let code = if status != 0.0 {
         format!(" (HTTP {})", js_num(status))
     } else {
         String::new()
     };
-    format!("I couldn't generate that image, sir.{code}")
+    format!("Босс, картинку сделать не смог.{code}")
 }
 
 #[derive(Default, Deserialize)]
@@ -147,7 +147,7 @@ pub fn image_reply(json: Value, prompt: &str) -> ToolResult {
     let caption: String = parts(&reply).iter().map(|p| p.text.or_empty()).collect();
     let caption = js::trim(&caption);
     let summary = if caption.is_empty() {
-        format!("Here's the image for: {prompt}")
+        format!("Босс, вот картинка: {prompt}")
     } else {
         caption.to_string()
     };
@@ -175,15 +175,15 @@ mod tests {
         assert!(image_gen_failure(429.0, "").contains("rate-limiting"));
         assert_eq!(
             image_gen_failure(400.0, r#"{"error":{"message":" API key not valid "}}"#),
-            "I couldn't generate that image, sir — API key not valid"
+            "Босс, картинку сделать не смог — API key not valid"
         );
         assert_eq!(
             image_gen_failure(500.0, "<html>"),
-            "I couldn't generate that image, sir. (HTTP 500)"
+            "Босс, картинку сделать не смог. (HTTP 500)"
         );
         assert_eq!(
             image_gen_failure(0.0, ""),
-            "I couldn't generate that image, sir."
+            "Босс, картинку сделать не смог."
         );
     }
 
@@ -225,7 +225,7 @@ mod tests {
             {"inline_data": {"data": "AAA", "mime_type": "image/png"}}]}}]});
         assert_eq!(
             image_reply(mute, "a dog").summary,
-            "Here's the image for: a dog"
+            "Босс, вот картинка: a dog"
         );
         let blocked = image_reply(json!({}), "x");
         assert!(!blocked.ok);

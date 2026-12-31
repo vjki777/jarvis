@@ -44,10 +44,10 @@ export function outcomeReconciler(ctx: ReconcileContext): (id: string) => Promis
       return {
         ok: false,
         error: "no_native_receipt",
-        summary: `There's no record of that one I can check, sir. Check ${placeToCheck(
+        summary: `Босс, записи для проверки нет. Проверь ${placeToCheck(
           operation?.tool,
           executionResults.find((r) => r.result?.result_id === id),
-        )} before trying it again.`,
+        )} прежде чем повторять.`,
         note: "No checkable native receipt exists for that result_id in this workflow.",
       };
     if (original.status !== "unverified")

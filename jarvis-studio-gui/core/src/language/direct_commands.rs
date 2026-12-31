@@ -175,7 +175,7 @@ const STATUSES: [&str; 5] = ["succeeded", "partial", "unverified", "blocked", "f
 pub fn chain_reply(ran: &[Outcome], not_run: &[Step]) -> ChainReply {
     if ran.is_empty() {
         return ChainReply {
-            reply: "Stopped. None of that ran.".to_owned(),
+            reply: "Остановлено, босс. Ничего не запускалось.".to_owned(),
             status: "failed",
         };
     }
@@ -195,8 +195,7 @@ pub fn chain_reply(ran: &[Outcome], not_run: &[Step]) -> ChainReply {
     if !not_run.is_empty() {
         let steps: Vec<String> = not_run.iter().map(describe).collect();
         reply.push_str(&format!(
-            " Stopped, so {} didn't run: {}.",
-            if steps.len() == 1 { "this" } else { "these" },
+            " Остановлено, поэтому не запускалось: {}.",
             steps.join(", ")
         ));
     }
@@ -230,7 +229,7 @@ fn sentences(ran: &[Outcome]) -> String {
         })
         .collect();
     if said.is_empty() {
-        "Done, sir.".to_owned()
+        "Готово, босс.".to_owned()
     } else {
         said.join(" ")
     }
@@ -831,7 +830,7 @@ mod tests {
             }
         );
         let silent = chain_reply(&[outcome(true, "", "succeeded")], &[]);
-        assert_eq!(silent.reply, "Done, sir.");
+        assert_eq!(silent.reply, "Готово, босс.");
     }
 
     #[test]
@@ -847,7 +846,7 @@ mod tests {
             ),
             ChainReply {
                 reply: format!(
-                    "Here's where that stands, sir: Not confirmed: {ALARM} Do Not Disturb on."
+                    "Босс, вот как обстоят дела: Не подтверждено: {ALARM} Do Not Disturb on."
                 ),
                 status: "unverified"
             }
@@ -862,7 +861,7 @@ mod tests {
                 &[]
             ),
             ChainReply {
-                reply: format!("I couldn't finish all of that, sir. Failed: No torch on this phone. Not confirmed: {ALARM} Volume up."),
+                reply: format!("Босс, всё сделать не смог. Не вышло: No torch on this phone. Не подтверждено: {ALARM} Volume up."),
                 status: "failed"
             }
         );
@@ -880,7 +879,7 @@ mod tests {
         assert_eq!(denied.status, "blocked");
         assert!(denied
             .reply
-            .ends_with("Not done: I didn't call that, sir — you didn't approve it."));
+            .ends_with("Не сделано: I didn't call that, sir — you didn't approve it."));
         // `ok` must agree with a success, and an unknown status is a failure.
         assert_eq!(
             chain_reply(&[outcome(false, "x", "succeeded")], &[]).status,
@@ -902,7 +901,7 @@ mod tests {
             .collect();
         assert!(chain_reply(&six, &[])
             .reply
-            .ends_with("step 1. step 2. Failed: three failed. step 4. step 5. step 6."));
+            .ends_with("step 1. step 2. Не вышло: three failed. step 4. step 5. step 6."));
     }
 
     #[test]
@@ -918,7 +917,7 @@ mod tests {
         assert_eq!(
             stopped,
             ChainReply {
-                reply: "I couldn't finish all of that, sir. Flashlight on. Stopped, so these didn't run: turn Do Not Disturb on, set an alarm for 7:30 AM, call mum on WhatsApp.".into(),
+                reply: "Босс, всё сделать не смог. Flashlight on. Остановлено, поэтому не запускалось: turn Do Not Disturb on, set an alarm for 7:30 AM, call mum on WhatsApp.".into(),
                 status: "partial"
             }
         );
@@ -937,7 +936,7 @@ mod tests {
                 &[step("device_control", json!({"action": "volume_up"}))]
             ),
             ChainReply {
-                reply: "Stopped. None of that ran.".into(),
+                reply: "Остановлено, босс. Ничего не запускалось.".into(),
                 status: "failed"
             }
         );

@@ -4,7 +4,7 @@ import { conversationObjective, traceOf, withToolTrace } from "./conversation";
 
 const objective = "Open Settings and freshly read both IMEI numbers from the phone screen";
 const blocked =
-  "I couldn't finish. (failed) Call request_tool_access for this tool, then enable JARVIS in Android Accessibility settings. Still unconfirmed: read both IMEI numbers.";
+  "I couldn't finish. (failed) Call request_tool_access for this tool, then enable JARVIS in Android Accessibility settings. Ещё не подтверждено: read both IMEI numbers.";
 const messages = (reply: string, followup = "Done"): ChatMessage[] => [
   { role: "user", content: objective },
   { role: "assistant", content: reply },
