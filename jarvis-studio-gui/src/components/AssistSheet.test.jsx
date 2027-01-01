@@ -27,7 +27,7 @@ it("shows only this request, then steps back once it has been answered", async (
   await act(async () => {
     view = create(sheet({ status: "listening", onClose }));
   });
-  expect(text()).toContain("Listening…");
+  expect(text()).toContain("Слушаю…");
   expect(text()).not.toContain("An earlier answer");
   await act(async () => view.update(sheet({ status: "thinking", onClose })));
   await act(async () => view.update(sheet({ status: "speaking", messages: answer, onClose })));
@@ -53,13 +53,13 @@ it("points at the app for an answer it can't show, and never shows its JSON", as
   const table = '[TABLE]{"columns":["Fruit"],"rows":[["Apples"]]}[/TABLE]';
   for (const only of [table, "```js\nconst a = 1;\n```"]) {
     const shown = await replied({ role: "jarvis", text: only });
-    expect(shown).toContain("Open JARVIS to see it.");
+    expect(shown).toContain("Откройте JARVIS, чтобы это увидеть.");
     expect(shown).not.toContain("Fruit");
   }
   expect(await replied({ role: "jarvis", text: `Here you go.\n${table}` })).toContain(
     '"Here you go."',
   );
-  expect(await replied({ role: "jarvis", text: "" })).toContain("Done.");
+  expect(await replied({ role: "jarvis", text: "" })).toContain("Готово.");
 });
 
 it("stays up while a prompt waits and after a touch", async () => {
@@ -128,7 +128,7 @@ it("opens the whole app on request and shows a warning raised while it was up", 
   );
   expect(text()).toContain("Add a Groq key");
   expect(text()).not.toContain("Old warning");
-  const open = view.root.findAllByType("button").find((b) => b.children.includes("Open JARVIS"));
+  const open = view.root.findAllByType("button").find((b) => b.children.includes("Открыть JARVIS"));
   await act(async () => open.props.onClick());
   expect(onClose).toHaveBeenCalledWith(true);
 });
@@ -139,11 +139,11 @@ it("shows the app it reads, and a tap stops sending what's on screen", async () 
   });
   expect(text()).not.toContain("Reading");
   await act(async () => setScreen({ app: "com.google.android.gm", label: "Gmail", text: "Hi" }));
-  expect(text()).toContain("Reading: Gmail");
+  expect(text()).toContain("Читаю: Gmail");
   expect(screenFile()).toEqual({ name: "Gmail", kind: "screen", text: "Hi" });
   const chip = view.root.findByProps({ className: "as-screen is-on" });
   await act(async () => chip.props.onClick());
-  expect(text()).toContain("Not reading Gmail");
+  expect(text()).toContain("Не читаю: Gmail");
   expect(screenFile()).toBeUndefined();
   await act(async () => clearScreen());
   expect(text()).not.toContain("Gmail");

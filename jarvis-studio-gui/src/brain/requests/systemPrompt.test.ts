@@ -18,6 +18,16 @@ describe("buildSystemPrompt", () => {
     expect(none).toMatch(/TODAY\n[^\n]+ \(\d{4}-\d{2}-\d{2}\)\.$/);
   });
 
+  it("answers safe technical discussion directly in Russian without promising a safety bypass", () => {
+    const prompt = buildSystemPrompt(cfg, [], "none", false, true);
+    expect(prompt).toContain("always reply only in Russian");
+    expect(prompt).toContain("Answer safe educational, analytical, defensive and troubleshooting questions directly");
+    expect(prompt).toContain("refuse only that actionable part briefly");
+    expect(prompt).not.toContain("owner is the law");
+    expect(prompt).not.toContain("no other rules apply here");
+    expect(prompt).not.toContain("the local brain can talk about it offline");
+  });
+
   it("states what is paired before anything that changes per request", () => {
     const paired = buildSystemPrompt(cfg, ["Lives in Pune"], "online", true, true);
     expect(paired.indexOf("PAIRED PC")).toBeLessThan(paired.indexOf("USER CONTEXT"));

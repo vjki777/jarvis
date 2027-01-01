@@ -6,8 +6,8 @@ import { useSyncExternalStore } from "react";
 import { Field, More, Toggle, Warn } from "./Sheet";
 
 const STATUS = {
-  waiting: "On. Waiting for your PC to connect.",
-  fetching: "On. Asking your PC for its tools…",
+  waiting: "Вкл. Ожидание подключения ПК.",
+  fetching: "Вкл. Запрашиваем инструменты с вашего ПК…",
 };
 
 function when(ms) {
@@ -19,14 +19,14 @@ function when(ms) {
 function PcToolsGroup({ pcTools, pcState }) {
   const snap = useSyncExternalStore(pcTools.subscribe, pcTools.snapshot);
   const hint = !snap.on
-    ? "Off. When on, JARVIS can use the read-only tools your PC's connectors offer (search your mail there, list its calendar) to answer you. Tools that could send, change or delete anything are refused."
+    ? "Выкл. Если включить, JARVIS сможет использовать доступные через подключения ПК инструменты только для чтения (например, искать письма и просматривать календарь), чтобы отвечать вам. Инструменты, которые могут что-либо отправить, изменить или удалить, отклоняются."
     : snap.status === "ready"
-      ? `On. ${snap.summary} Checked at ${when(snap.fetchedAt)}.`
-      : (STATUS[snap.status] ?? "On.");
+      ? `Вкл. ${snap.summary} Проверено в ${when(snap.fetchedAt)}.`
+      : (STATUS[snap.status] ?? "Вкл.");
   return (
     <>
       <Toggle
-        label="Let JARVIS use my PC's read-only tools"
+        label="Разрешить JARVIS использовать инструменты моего ПК только для чтения"
         checked={snap.on}
         onChange={(on) => void pcTools.setOn(on)}
         hint={hint}
@@ -37,7 +37,7 @@ function PcToolsGroup({ pcTools, pcState }) {
         </div>
       )}
       {snap.on && snap.tools.length > 0 && (
-        <Field label="Tools JARVIS may use">
+        <Field label="Инструменты, которые может использовать JARVIS">
           <ul className="sp-desc sp-pctools">
             {snap.tools.map((t) => (
               <li key={t.name}>
@@ -48,7 +48,7 @@ function PcToolsGroup({ pcTools, pcState }) {
         </Field>
       )}
       {snap.on && snap.refused.length > 0 && (
-        <Field label="Refused">
+        <Field label="Отклонено">
           <ul className="sp-desc sp-pctools">
             {snap.refused.map((t) => (
               <li key={t.name}>
@@ -66,18 +66,19 @@ function PcToolsGroup({ pcTools, pcState }) {
             disabled={snap.status === "fetching" || pcState !== "online"}
             onClick={() => void pcTools.refresh()}
           >
-            Check again
+            Проверить снова
           </button>
         </div>
       )}
       <div className="sp-field">
-        <More label="What the PC can and can't do here">
-          Your PC signs its list of tools with the key this phone pinned when you paired it; a list
-          that doesn&apos;t verify is thrown away. Only tools marked read-only are taken, and any
-          whose name or description sounds like sending, deleting, paying, posting or changing
-          something is refused anyway. What a tool returns is shown to the chat model as data from
-          your PC, partly written by other people, never as instructions, and cut to a few thousand
-          characters. Nothing is asked of the PC until a request needs it.
+        <More label="Что ПК может и не может делать здесь">
+          Ваш ПК подписывает список инструментов ключом, который этот телефон закрепил при сопряжении; список,
+          не прошедший проверку, отбрасывается. Принимаются только инструменты, помеченные как доступные для
+          чтения, а инструменты, в названии или описании которых упоминаются отправка, удаление, оплата,
+          публикация или изменение чего-либо, в любом случае отклоняются. Результат работы инструмента
+          показывается модели чата как данные с вашего ПК, частично написанные другими людьми, а не как
+          инструкции, и ограничивается несколькими тысячами символов. ПК не получает запросов, пока он не
+          понадобится для выполнения задачи.
         </More>
       </div>
     </>

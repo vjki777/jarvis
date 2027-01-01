@@ -40,27 +40,27 @@ export default function AboutYou() {
 
   return (
     <>
-      <Group title="About you">
+      <Group title="О вас">
         <Field
-          label="What JARVIS should know about you"
-          hint="Your name, where you live, work, family, what you care about, how you like things done. It's background for every answer, never shown to anyone else, and left out when JARVIS answers someone else's WhatsApp message."
+          label="Что JARVIS должен знать о вас"
+          hint="Ваше имя, где вы живёте и работаете, семья, что вам важно и как вы предпочитаете, чтобы всё было сделано. Это контекст для каждого ответа: он никогда не показывается другим людям и не используется, когда JARVIS отвечает на сообщение WhatsApp другого человека."
         >
           <textarea
             className="sp-input ay-text"
             rows={6}
             value={about}
-            placeholder="I'm Asha. I live in Pune and work as a nurse on rotating shifts. I'm vegetarian. My sister is Priya."
+            placeholder="Я Аша. Я живу в Пуне и работаю медсестрой по сменному графику. Я вегетарианка. Мою сестру зовут Прия."
             onChange={(e) => setAbout(e.target.value)}
           />
           <Count text={about} max={ABOUT_MAX} />
         </Field>
       </Group>
-      <Group title="Personality">
+      <Group title="Характер">
         <Field
-          label="How JARVIS should come across"
-          hint="Tone, manner, what to call you. It shapes how JARVIS talks, not what it may do: it still tells you plainly when something didn't work."
+          label="Как должен вести себя JARVIS"
+          hint="Тон, манера общения и то, как к вам обращаться. Это влияет на то, как JARVIS говорит, но не на то, что он может делать: если что-то не получилось, он всё равно прямо сообщит вам об этом."
         >
-          <div className="ay-presets" role="group" aria-label="Start from">
+          <div className="ay-presets" role="group" aria-label="Начать с">
             {PERSONALITY_PRESETS.map((p) => (
               <button
                 key={p.name}
@@ -76,14 +76,14 @@ export default function AboutYou() {
             className="sp-input ay-text"
             rows={4}
             value={personality}
-            placeholder="Leave empty for JARVIS's own manner: calm, precise, lightly witty."
+            placeholder="Оставьте пустым, чтобы использовать собственную манеру JARVIS: спокойную, точную и слегка остроумную."
             onChange={(e) => setPersonality(e.target.value)}
           />
           <Count text={personality} max={PERSONALITY_MAX} />
         </Field>
         <div className="sp-field ay-actions">
           <span className="sp-desc" aria-live="polite">
-            {dirty ? "Not saved yet." : status}
+            {dirty ? "Ещё не сохранено." : status}
           </span>
           <button
             type="button"
@@ -91,14 +91,14 @@ export default function AboutYou() {
             disabled={!dirty}
             onClick={save}
           >
-            Save
+            Сохранить
           </button>
         </div>
         <div className="sp-field">
-          <More label="Where this goes">
-            Both stay on this phone, with the rest of JARVIS&apos;s memory, and are sent to the AI
-            model with each request, like the facts JARVIS remembers. Clear both boxes and save to
-            remove them.
+          <More label="Куда это попадает">
+            Оба значения хранятся на этом телефоне вместе с остальными воспоминаниями JARVIS и
+            отправляются в модель ИИ с каждым запросом — так же, как факты, которые запоминает JARVIS.
+            Очистите оба поля и сохраните изменения, чтобы удалить их.
           </More>
         </div>
       </Group>

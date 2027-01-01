@@ -11,10 +11,10 @@ import { useAndroidBack } from "../hooks/useAndroidBack";
 import "./assist-sheet.css";
 
 const TITLE = {
-  listening: "Listening…",
-  thinking: "Thinking…",
-  working: "Working on it…",
-  speaking: "Speaking",
+  listening: "Слушаю…",
+  thinking: "Думаю…",
+  working: "Работаю…",
+  speaking: "Говорю",
 };
 /** How long an answer stays up once JARVIS has finished saying it: at least this… */
 export const CLOSE_AFTER_MS = 5000;
@@ -33,7 +33,7 @@ const latest = (items, role) => [...items].reverse().find((m) => m.role === role
 /** The answer in words. The sheet draws no chart, table or code: those are in the app. */
 const replyLine = (reply) =>
   plain(reply.text) ||
-  (reply.streaming ? "…" : onlyVisual(reply.text) ? "Open JARVIS to see it." : "Done.");
+  (reply.streaming ? "…" : onlyVisual(reply.text) ? "Откройте JARVIS, чтобы это увидеть." : "Готово.");
 /** The newest warning that wasn't already up when the sheet opened. */
 const latestNew = (warnings, seen) => [...warnings].reverse().find((w) => !seen.has(w.id)) ?? null;
 
@@ -95,13 +95,13 @@ export default function AssistSheet({
     return () => clearTimeout(timer);
   }, [answered, ask, replyText, touched, prompt, warning, status, onClose]);
 
-  const title = TITLE[status] || (reply ? "" : "Ask me anything");
+  const title = TITLE[status] || (reply ? "" : "Спросите о чём угодно");
   return (
     <div className="as-root">
       <button
         type="button"
         className="as-backdrop"
-        aria-label="Close JARVIS"
+        aria-label="Закрыть JARVIS"
         onClick={() => onClose(false)}
       />
       <section
@@ -133,30 +133,30 @@ export default function AssistSheet({
             onClick={() => setScreenOn(!screen.on)}
             title={
               screen.on
-                ? "JARVIS reads what's on screen with your request. Tap to stop."
-                : "Tap to let JARVIS read what's on screen with your request."
+                ? "JARVIS читает содержимое экрана вместе с вашим запросом. Нажмите, чтобы остановить."
+                : "Нажмите, чтобы JARVIS прочитал содержимое экрана вместе с вашим запросом."
             }
           >
             <Icon name={screen.on ? "eye" : "eyeOff"} size={14} />
-            {screen.on ? `Reading: ${screen.label}` : `Not reading ${screen.label}`}
+            {screen.on ? `Читаю: ${screen.label}` : `Не читаю: ${screen.label}`}
           </button>
         )}
         <div className="as-actions">
           <button type="button" className="as-open" onClick={() => onClose(true)}>
-            Open JARVIS
+            Открыть JARVIS
           </button>
           <button
             type="button"
             className={`as-mic${status === "listening" ? " is-live" : ""}`}
             onClick={busy ? onStop : onListen}
-            aria-label={status === "listening" ? "Send now" : busy ? "Stop" : "Talk"}
+            aria-label={status === "listening" ? "Отправить сейчас" : busy ? "Остановить" : "Говорить"}
           >
             <Icon name={busy ? "stop" : status === "listening" ? "send" : "mic"} size={24} />
           </button>
           <button
             type="button"
             className="as-close"
-            aria-label="Close"
+            aria-label="Закрыть"
             onClick={() => onClose(false)}
           >
             <Icon name="close" size={20} />

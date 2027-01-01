@@ -45,7 +45,7 @@ it("is off until turned on; turning it on tells the PC and shows its presence", 
   const { link, pc } = client();
   const view = await render(link);
   expect(toggle(view).props.checked).toBe(false);
-  expect(words(view.toJSON())).toContain("Let my phone and PC work together");
+  expect(words(view.toJSON())).toContain("Разрешить телефону и ПК работать вместе");
   expect(pc.sent).toEqual([]);
 
   await act(async () => {

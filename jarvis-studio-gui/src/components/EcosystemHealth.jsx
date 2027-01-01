@@ -23,7 +23,7 @@ export default function EcosystemHealth({
     const value = await readEcosystemHealth();
     setNative(value);
     if (!value?.ok)
-      setMessage("Native health is unavailable. Reopen JARVIS on the phone and refresh.");
+      setMessage("Состояние нативной части недоступно. Откройте JARVIS на телефоне и обновите данные.");
   }, []);
   useEffect(() => {
     let disposed = false;
@@ -56,7 +56,7 @@ export default function EcosystemHealth({
   };
   return (
     <>
-      <Group title="Ecosystem Health">
+      <Group title="Состояние экосистемы">
         {rows.map((row) => (
           <div className="sp-field" key={row.id}>
             <div className="sp-row">
@@ -65,36 +65,37 @@ export default function EcosystemHealth({
                 className={`sp-lamp ${row.status === "ready" ? "sp-lamp--on" : "sp-lamp--warn"}`}
               >
                 {row.status === "ready"
-                  ? "Ready"
+                  ? "Готово"
                   : row.status === "attention"
-                    ? "Needs attention"
+                    ? "Требует внимания"
                     : row.status === "unknown"
-                      ? "Not verified"
-                      : "Unavailable"}
+                      ? "Не проверено"
+                      : "Недоступно"}
               </span>
             </div>
             <p className="sp-desc">{row.detail}</p>
             {row.repair && (
               <button className="sp-btn" onClick={() => void repair(row.repair)}>
                 {row.repair === "refresh"
-                  ? "Refresh"
+                  ? "Обновить"
                   : row.repair === "test"
-                    ? "Run connection test"
+                    ? "Запустить проверку соединения"
                     : row.repair === "pair"
-                      ? "Open PC connection"
+                      ? "Открыть подключение к ПК"
                       : row.repair === "keys"
-                        ? "Open API keys"
-                        : `Open ${row.label.toLowerCase()} settings`}
+                        ? "Открыть ключи API"
+                        : `Открыть настройки: ${row.label.toLowerCase()}`}
               </button>
             )}
           </div>
         ))}
       </Group>
-      <Group title="Diagnostic export">
+      <Group title="Экспорт диагностики">
         <div className="sp-field">
           <p className="sp-desc">
-            Includes versions, timings, error categories and report-local task identifiers.
-            Credentials, prompts, messages, screenshots and document contents are excluded.
+            Включает версии, временные показатели, категории ошибок и идентификаторы задач,
+            используемые только в отчёте. Учётные данные, промпты, сообщения, снимки экрана и
+            содержимое документов не включаются.
           </p>
           <button
             className="sp-btn"
@@ -109,7 +110,7 @@ export default function EcosystemHealth({
               setMessage(result.summary);
             }}
           >
-            Export diagnostics
+            Экспортировать диагностику
           </button>
           {message && (
             <p className="sp-desc" role="status">

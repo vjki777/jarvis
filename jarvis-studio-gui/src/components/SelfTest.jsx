@@ -9,6 +9,7 @@ import { nightlySelfTest } from "../brain/selfTest";
 import { Field, Group, More, Toggle } from "./Sheet";
 
 const MARK = { passed: "✓", failed: "✕", skipped: "–" };
+const STATUS_LABEL = { passed: "Пройдено", failed: "Не пройдено", skipped: "Пропущено" };
 
 function share(name, data) {
   return artifactAction("share", name, JSON.stringify(data, null, 2));
@@ -19,7 +20,7 @@ function Results({ results }) {
     <ul className="sp-selftest">
       {results.map((c) => (
         <li key={c.id} className={`sp-selftest-${c.status}`}>
-          <span aria-label={c.status}>{MARK[c.status]}</span> <strong>{c.title}</strong>
+          <span aria-label={STATUS_LABEL[c.status] || c.status}>{MARK[c.status]}</span> <strong>{c.title}</strong>
           {" — "}
           {c.detail}
         </li>
@@ -36,28 +37,28 @@ function localDate(d) {
 
 /** "Last night" for the night that ended this morning, else the night's date. */
 function nightLabel(night, today) {
-  if (night === today) return "Last night";
+  if (night === today) return "Прошлой ночью";
   const [y, m, d] = String(night ?? "")
     .split("-")
     .map(Number);
-  if (!y || !m || !d) return "Last run";
+  if (!y || !m || !d) return "Последний запуск";
   const when = new Date(y, m - 1, d).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",
   });
-  return `Night of ${when}`;
+  return `Ночь ${when}`;
 }
 
 /** "9 passed, 1 skipped": only the counts that aren't zero. */
 function counts(t) {
   const parts = [
-    [t.passed, "passed"],
-    [t.failed, "failed"],
-    [t.skipped, "skipped"],
+    [t.passed, "пройдено"],
+    [t.failed, "не пройдено"],
+    [t.skipped, "пропущено"],
   ]
     .filter(([n]) => n > 0)
     .map(([n, word]) => `${n} ${word}`);
-  return parts.length ? parts.join(", ") : "nothing ran";
+  return parts.length ? parts.join(", ") : "ничего не выполнено";
 }
 
 /** The overnight switch (SelfTestNight.kt) and the last night it kept. Null off the phone;
@@ -76,8 +77,8 @@ function Overnight({ now = () => new Date(), onPhone = false }) {
     return (
       <div className="sp-field">
         <p className="sp-desc" role="status">
-          Couldn&apos;t read the overnight self-test&apos;s switch from the phone. Close and reopen
-          Settings to try again.
+          Не удалось прочитать переключатель ночной самопроверки на телефоне. Закройте и снова откройте
+          настройки, чтобы повторить попытку.
         </p>
       </div>
     );
@@ -93,11 +94,11 @@ function Overnight({ now = () => new Date(), onPhone = false }) {
   return (
     <>
       <Toggle
-        label="Also run it overnight"
+        label="Также запускать ночью"
         hint={
           state.enabled
-            ? "On. Once a night between 1 and 5 am, while the phone charges unused, with JARVIS closed. A morning notification only if something failed."
-            : "Off. When on, JARVIS runs the checks that are safe with nobody watching once a night (1–5 am) while the phone charges unused, and keeps the last 7 nights here."
+            ? "Включено. Раз в ночь с 1 до 5 часов, пока телефон заряжается без использования и JARVIS закрыт. Уведомление утром — только если что-то не пройдено."
+            : "Выключено. При включении JARVIS будет раз в ночь (с 1 до 5 часов), пока телефон заряжается без использования, выполнять безопасные проверки без наблюдения и хранить здесь результаты последних 7 ночей."
         }
         checked={state.enabled}
         onChange={(on) => {
@@ -109,7 +110,7 @@ function Overnight({ now = () => new Date(), onPhone = false }) {
           <p className="sp-desc" role="status">
             {nightLabel(t.night, localDate(now()))}: {counts(t)}.
           </p>
-          <More label="What it checked">
+          <More label="Что проверялось">
             <Results results={t.results} />
           </More>
           <button
@@ -117,17 +118,18 @@ function Overnight({ now = () => new Date(), onPhone = false }) {
             className="sp-btn"
             onClick={() => void share(`jarvis-self-test-${t.night || "night"}.json`, last)}
           >
-            Share that night
+            Поделиться результатами за эту ночь
           </button>
         </div>
       )}
       <div className="sp-field">
-        <More label="What runs at night">
-          No light, sound, vibration or screen: the torch, a timer, the TV and PC links and
-          playbooks are listed as skipped, with why. It reads the same permissions, wake word and
-          keys as the button, asks the decision core over JNI, and steps the media volume once (only
-          when nothing is playing), reads it back and puts it back. Never twice in a night, and a
-          night that was interrupted isn&apos;t run again. No model is called.
+        <More label="Что выполняется ночью">
+          Без света, звука, вибрации и включения экрана: фонарик, таймер, подключения к ТВ и ПК,
+          а также сценарии отмечаются как пропущенные с указанием причины. Проверяются те же разрешения,
+          ключевое слово активации и ключи, что и кнопкой; ядро принятия решений вызывается через JNI,
+          громкость мультимедиа один раз изменяется (только если ничего не воспроизводится), затем
+          считывается и восстанавливается. Не более одного запуска за ночь; прерванная ночь повторно
+          не запускается. Модель не вызывается.
         </More>
       </div>
     </>
@@ -155,16 +157,16 @@ export function SelfTestGroup({ onRun, sysInfo, pcState, now, onPhone = false })
   };
   const t = file?.self_test;
   return (
-    <Group title="Self-test">
-      <Field hint="Ten checks that need nothing from you and change nothing on the phone: the core, storage, the Android bridge, permissions, the wake word, your keys, one tool run (the time) and the PC link.">
+    <Group title="Самопроверка">
+      <Field hint="Десять проверок, для которых ничего не нужно делать и которые ничего не меняют на телефоне: ядро, хранилище, мост Android, разрешения, ключевое слово активации, ваши ключи, один запуск инструмента (время) и подключение к ПК.">
         <button type="button" className="sp-btn" onClick={run} disabled={running}>
-          {running ? "Running…" : t ? "Run again" : "Run self-test"}
+          {running ? "Выполняется…" : t ? "Запустить снова" : "Запустить самопроверку"}
         </button>
       </Field>
       <Overnight now={now} onPhone={onPhone} />
       {error && (
         <div className="sp-field">
-          <p className="sp-desc">The self-test couldn&apos;t run: {error}</p>
+          <p className="sp-desc">Не удалось выполнить самопроверку: {error}</p>
         </div>
       )}
       {t && (
@@ -173,17 +175,17 @@ export function SelfTestGroup({ onRun, sysInfo, pcState, now, onPhone = false })
               (device run 2026-12-17). */}
           <div className="sp-field">
             <p className="sp-desc" role="status">
-              {t.passed} passed, {t.failed} failed, {t.skipped} skipped.
+              {t.passed} пройдено, {t.failed} не пройдено, {t.skipped} пропущено.
             </p>
             <Results results={t.results} />
           </div>
-          <Field hint="Saved as JSON shaped like the foundation evidence ledger. Not live runs: the foundation gate doesn't count it.">
+          <Field hint="Сохранено в формате JSON, похожем на журнал свидетельств основы. Это не текущие запуски: проверка основы их не учитывает.">
             <button
               type="button"
               className="sp-btn"
               onClick={() => void share("jarvis-self-test.json", file)}
             >
-              Share results
+              Поделиться результатами
             </button>
           </Field>
         </>
@@ -203,30 +205,31 @@ export function IntentLogGroup() {
   const [entries, setEntries] = useState(() => intentEntries());
   const s = intentSummary(entries);
   return (
-    <Group title="Typed intent (logging)">
+    <Group title="Типизированные намерения (журналирование)">
       <div className="sp-field">
         <p className="sp-desc">
-          For two weeks, each request you make here logs what the English word lists decided (how
-          hard it is, which tools to offer) beside what the model made of it. Nothing changes how
-          JARVIS answers. It stays on this phone, with the first 80 characters of each request.
+          В течение двух недель каждый запрос, который вы делаете здесь, записывает рядом то, что
+          определили списки английских слов (насколько запрос сложен и какие инструменты предложить),
+          и то, как его оценивала модель. Это не меняет ответы JARVIS. Данные остаются на этом телефоне;
+          для каждого запроса сохраняются первые 80 символов.
         </p>
         {s.turns === 0 ? (
-          <p className="sp-desc">Nothing logged yet.</p>
+          <p className="sp-desc">Пока ничего не записано.</p>
         ) : (
           <ul className="sp-selftest">
             <li>
-              {s.turns} requests; the model rated {s.labelled}.
+              Запросов: {s.turns}; модель оценила {s.labelled}.
             </li>
             <li>
-              Class differed on {s.class_differs}: the words rated {s.words_lighter} lighter and{" "}
-              {s.words_heavier} heavier than the model.
+              Класс отличался в {s.class_differs} случаях: слова оценили запрос как менее сложный в
+              {" "}{s.words_lighter} случаях и как более сложный в {" "}{s.words_heavier} случаях по сравнению с моделью.
             </li>
             <li>
-              {s.missed_turns} needed tools the words didn't offer
+              В {s.missed_turns} случаях были нужны инструменты, которые слова не предложили
               {s.missed_turns ? ` (${groupsLine(s.missed_by_group)})` : ""}.
             </li>
             <li>
-              {s.unused_turns} were offered tools they didn't use
+              В {s.unused_turns} случаях были предложены инструменты, которыми не воспользовались
               {s.unused_turns ? ` (${groupsLine(s.unused_by_group)})` : ""}.
             </li>
           </ul>
@@ -239,7 +242,7 @@ export function IntentLogGroup() {
           disabled={!entries.length}
           onClick={() => void share("jarvis-intent-log.json", { summary: s, entries })}
         >
-          Share log
+          Поделиться журналом
         </button>{" "}
         <button
           type="button"
@@ -250,7 +253,7 @@ export function IntentLogGroup() {
             setEntries(intentEntries());
           }}
         >
-          Clear
+          Очистить
         </button>
       </Field>
     </Group>

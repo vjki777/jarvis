@@ -51,18 +51,18 @@ const SECTION_KEY = {
 
 // Settings pages the command palette opens directly (ids from Settings.jsx).
 const SETTINGS_PAGES = [
-  ["models", "Intelligence", "spark", "provider model llm vertex gemini groq"],
-  ["keys", "API Keys", "key", "groq gemini openrouter credentials"],
-  ["routing", "Routing & Quota", "route", "rate limit benched rank"],
-  ["voice", "Voice", "volume", "wake word speech tts"],
-  ["gestures", "Activities & gestures", "camera", "hand gesture camera practice motion hands free"],
-  ...(IS_MOBILE ? [["skills", "Skills", "spark", "import upload instructions markdown"]] : []),
-  ["interface", "Interface", "layout", "home screen customize look"],
-  ["files", "Files", "folder", "storage folder"],
-  ["location", "Location", "globe", "location city weather gps"],
-  ["calendar", "Calendar", "calendar", "agenda sync events"],
-  ["linked", "Devices", "phone", "pc whatsapp telegram paired"],
-  ["diagnostics", "System", "wrench", "diagnostics logs version"],
+  ["models", "Интеллект", "spark", "provider model llm vertex gemini groq"],
+  ["keys", "Ключи API", "key", "groq gemini openrouter credentials"],
+  ["routing", "Маршрутизация и квота", "route", "rate limit benched rank"],
+  ["voice", "Голос", "volume", "wake word speech tts"],
+  ["gestures", "Активности и жесты", "camera", "hand gesture camera practice motion hands free"],
+  ...(IS_MOBILE ? [["skills", "Навыки", "spark", "import upload instructions markdown"]] : []),
+  ["interface", "Интерфейс", "layout", "home screen customize look"],
+  ["files", "Файлы", "folder", "storage folder"],
+  ["location", "Местоположение", "globe", "location city weather gps"],
+  ["calendar", "Календарь", "calendar", "agenda sync events"],
+  ["linked", "Устройства", "phone", "pc whatsapp telegram paired"],
+  ["diagnostics", "Система", "wrench", "diagnostics logs version"],
 ];
 
 // Mid-task clarify dialog: the autopilot hit genuine ambiguity and asked ONE
@@ -73,11 +73,11 @@ function ClarifyPrompt({ request, onRespond }) {
   const submit = () => onRespond(request.id, answer.trim(), request.taskId);
   return (
     <div className="perm-overlay">
-      <div className="perm-dialog" role="alertdialog" aria-label="JARVIS needs your input">
+      <div className="perm-dialog" role="alertdialog" aria-label="JARVIS ожидает вашего ответа">
         <div className="perm-icon">
           <Icon name="help" size={26} />
         </div>
-        <div className="perm-kicker">JARVIS needs an answer</div>
+        <div className="perm-kicker">JARVIS ожидает ответа</div>
         <div className="perm-desc">{request.question}</div>
         <input
           className="clarify-input"
@@ -87,14 +87,14 @@ function ClarifyPrompt({ request, onRespond }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && answer.trim()) submit();
           }}
-          placeholder="Type your answer…"
+          placeholder="Введите ответ…"
         />
         <div className="perm-actions">
           <button className="perm-deny" onClick={() => onRespond(request.id, "", request.taskId)}>
-            Skip
+            Пропустить
           </button>
           <button className="perm-approve" disabled={!answer.trim()} onClick={submit}>
-            Send
+            Отправить
           </button>
         </div>
       </div>
@@ -296,9 +296,9 @@ export default function App() {
           pc: {
             ready: controlArmed,
             detail: controlArmed
-              ? "PC control is armed for this session."
-              : "Open your PC live view and arm control before using slide gestures.",
-            setupLabel: "Open PC live view",
+              ? "Управление ПК включено для этого сеанса."
+              : "Откройте трансляцию экрана ПК и включите управление перед использованием жестов смахивания.",
+            setupLabel: "Открыть трансляцию экрана ПК",
             setup: () => {
               setShowSettings(false);
               setScreenOpen(true);
@@ -308,9 +308,9 @@ export default function App() {
           tv: {
             ready: Boolean(tvConfig?.host),
             detail: tvConfig?.host
-              ? "Uses your paired TV. Keep JARVIS visible."
-              : "Pair your TV before using playback gestures.",
-            setupLabel: "Connect a TV",
+              ? "Используется подключённый телевизор. Не закрывайте JARVIS."
+              : "Подключите телевизор перед использованием жестов управления воспроизведением.",
+            setupLabel: "Подключить телевизор",
             setup: () => {
               setShowSettings(false);
               setRemoteOpen(true);
@@ -662,7 +662,7 @@ export default function App() {
   );
   const toggleAgents = useCallback(() => {
     sendConfig({ agent_mode: !sysInfo.agent_mode });
-    notify(sysInfo.agent_mode ? "Simple mode" : "Agent mode: specialists on each request");
+    notify(sysInfo.agent_mode ? "Простой режим" : "Режим агентов: специалисты для каждого запроса");
   }, [sysInfo.agent_mode, sendConfig, notify]);
   const pcPaired = Boolean(pcConfig?.host);
 
@@ -679,13 +679,13 @@ export default function App() {
       ...extra,
     });
     return [
-      cmd("chat", "Menus", "Open conversation", "chat", () => setChatOpen(true), {
+      cmd("chat", "Меню", "Открыть разговор", "chat", () => setChatOpen(true), {
         keywords: "chat talk messages log",
       }),
       cmd(
         "new-chat",
-        "Menus",
-        "New conversation",
+        "Меню",
+        "Новый разговор",
         "plus",
         () => {
           newConversation();
@@ -693,42 +693,42 @@ export default function App() {
         },
         { keywords: "chat reset clear fresh" },
       ),
-      cmd("memory", "Menus", "Memory — what JARVIS knows", "memory", () => setMemoryOpen(true), {
+      cmd("memory", "Меню", "Память — что знает JARVIS", "memory", () => setMemoryOpen(true), {
         keywords: "facts playbooks remember forget saved chats",
       }),
-      cmd("skills", "Menus", "Skills", "skills", () => setSkillsOpen(true), {
+      cmd("skills", "Меню", "Навыки", "skills", () => setSkillsOpen(true), {
         keywords: "qr clipboard tools",
       }),
-      cmd("caps", "Menus", "What can JARVIS do?", "caps", () => setCapsOpen(true), {
+      cmd("caps", "Меню", "Что умеет JARVIS?", "caps", () => setCapsOpen(true), {
         keywords: "capabilities ideas help features examples",
       }),
-      cmd("docs", "Menus", "JARVIS Docs — how to use it", "help", () => setDocsOpen(true), {
+      cmd("docs", "Меню", "Документация JARVIS — как пользоваться", "help", () => setDocsOpen(true), {
         keywords: "help guide manual documentation how to faq troubleshooting",
       }),
-      cmd("activity", "Menus", "Tasks", "activity", () => setActivityOpen(true), {
+      cmd("activity", "Меню", "Задачи", "activity", () => setActivityOpen(true), {
         keywords: "agent activity autopilot steps running",
-        state: anyTaskActive ? "Running" : null,
+        state: anyTaskActive ? "Выполняется" : null,
       }),
       cmd(
         "power",
-        "Menus",
-        IS_MOBILE ? "Device — Wi-Fi, sound, battery" : "Power options",
+        "Меню",
+        IS_MOBILE ? "Устройство — Wi-Fi, звук, батарея" : "Параметры питания",
         "power",
         () => setPowerOpen(true),
         { keywords: "wifi bluetooth battery mute app control shutdown restart lock" },
       ),
       ...(IS_MOBILE
         ? [
-            cmd("remote", "Menus", "Your PC and TV", "monitor", () => setRemoteOpen(true), {
+            cmd("remote", "Меню", "Ваш ПК и телевизор", "monitor", () => setRemoteOpen(true), {
               keywords: "pair pc windows tv remote screen",
-              state: pcState === "online" ? "Online" : null,
+              state: pcState === "online" ? "В сети" : null,
             }),
           ]
         : []),
       cmd(
         "customize",
-        "Menus",
-        "Customize the home screen",
+        "Меню",
+        "Настроить главный экран",
         "palette",
         () => setCustomizeOpen(true),
         {
@@ -736,70 +736,70 @@ export default function App() {
             "theme preset colour color accent font glow corners background picture image layout cards iron man",
         },
       ),
-      cmd("hands-free", "Panels", "Activities", "skills", () => openHandsFree(), {
+      cmd("hands-free", "Панели", "Активности", "skills", () => openHandsFree(), {
         keywords: "read reader reading steps recipe instructions music gestures practice",
       }),
-      cmd("settings", "Menus", "Settings", "settings", () => openSettings()),
+      cmd("settings", "Меню", "Настройки", "settings", () => openSettings()),
       cmd(
         "agent-mode",
-        "Assistant",
-        sysInfo.agent_mode ? "Switch to simple mode" : "Switch to agent mode",
+        "Ассистент",
+        sysInfo.agent_mode ? "Переключиться в простой режим" : "Переключиться в режим агентов",
         "route",
         toggleAgents,
         {
           keywords: "agents agent mode simple coordinator specialist",
-          state: sysInfo.agent_mode ? "Agents" : null,
+          state: sysInfo.agent_mode ? "Агенты" : null,
         },
       ),
       ...agentsFor(pcPaired).map((a) =>
         cmd(
           `agent-${a.id}`,
-          "Assistant",
-          a.id === "auto" ? "Agents: let JARVIS pick (Auto)" : `Agents: use the ${a.name} agent`,
+          "Ассистент",
+          a.id === "auto" ? "Агенты: пусть JARVIS выберет (авто)" : `Выбрать агента: ${a.name}`,
           "route",
           () => {
             pickAgent(a.id);
             notify(
               a.id === "auto"
-                ? "Auto: JARVIS picks the agents"
-                : `${agentById(a.id).name} agent: your requests go to it`,
+                ? "Авто: JARVIS выбирает агентов"
+                : `${agentById(a.id).name}: ваши запросы направляются этому агенту`,
             );
           },
           {
             keywords: `agent ${a.name} @${a.handle} ${a.hint}`,
-            state: sysInfo.agent_mode && (activeAgent || "auto") === a.id ? "On" : null,
+            state: sysInfo.agent_mode && (activeAgent || "auto") === a.id ? "Вкл." : null,
           },
         ),
       ),
-      cmd("listen", "Voice", "Start listening", "mic", triggerListen, {
+      cmd("listen", "Голос", "Начать слушать", "mic", triggerListen, {
         keywords: "talk speak microphone",
       }),
-      cmd("stop", "Voice", "Stop speaking", "stop", stopSpeech, {
+      cmd("stop", "Голос", "Остановить речь", "stop", stopSpeech, {
         keywords: "silence quiet interrupt",
       }),
       cmd(
         "mute",
-        "Voice",
-        muted ? "Unmute JARVIS" : "Mute JARVIS (text only)",
+        "Голос",
+        muted ? "Включить звук JARVIS" : "Отключить звук JARVIS (только текст)",
         muted ? "volume" : "mute",
         () => setMute(!muted),
-        { keywords: "sound silence voice", state: muted ? "Muted" : null },
+        { keywords: "sound silence voice", state: muted ? "Без звука" : null },
       ),
       cmd(
         "conv-mode",
-        "Voice",
-        conversationMode ? "Turn off conversation mode" : "Turn on conversation mode",
+        "Голос",
+        conversationMode ? "Выключить режим разговора" : "Включить режим разговора",
         "talk",
         () => setConversationModeOn(!conversationMode),
-        { keywords: "natural brief chatty", state: conversationMode ? "On" : null },
+        { keywords: "natural brief chatty", state: conversationMode ? "Вкл." : null },
       ),
-      cmd("expand-all", "Home screen", "Expand all cards", "chevDown", () => setAllPanels(true), {
+      cmd("expand-all", "Главный экран", "Развернуть все карточки", "chevDown", () => setAllPanels(true), {
         keywords: "open show panels",
       }),
       cmd(
         "collapse-all",
-        "Home screen",
-        "Collapse all cards",
+        "Главный экран",
+        "Свернуть все карточки",
         "chevUp",
         () => setAllPanels(false),
         {
@@ -808,8 +808,8 @@ export default function App() {
       ),
       cmd(
         "terminal",
-        "Home screen",
-        panels.terminal ? "Collapse the action log" : "Expand the action log",
+        "Главный экран",
+        panels.terminal ? "Свернуть журнал действий" : "Развернуть журнал действий",
         "terminal",
         () => togglePanel("terminal"),
         { keywords: "command log terminal" },
@@ -818,8 +818,8 @@ export default function App() {
         ? listRoutines().map((r) =>
             cmd(
               `routine-${r.name}`,
-              "Routines",
-              `Run routine: ${r.name}`,
+              "Сценарии",
+              `Запустить сценарий: ${r.name}`,
               "play",
               async () => {
                 const res = await runAction({ type: "routine", do: "run", name: r.name });
@@ -833,7 +833,7 @@ export default function App() {
           )
         : []),
       ...SETTINGS_PAGES.map(([id, label, icon, words]) =>
-        cmd(`settings-${id}`, "Settings", `Settings: ${label}`, icon, () => openSettings(id), {
+        cmd(`settings-${id}`, "Настройки", `Настройки: ${label}`, icon, () => openSettings(id), {
           keywords: `preferences configure ${words}`,
         }),
       ),
@@ -943,14 +943,14 @@ export default function App() {
       cameraActive={gestures.status.running}
     />
   ) : (
-    <div className="tb" role="toolbar" aria-label="Quick controls">
-      <div className="tb-group" role="group" aria-label="Voice">
+    <div className="tb" role="toolbar" aria-label="Быстрые элементы управления">
+      <div className="tb-group" role="group" aria-label="Голос">
         {/* Tap-to-cut: the phone has the STOP pill and the orb for this. */}
         {status === "speaking" && !IS_MOBILE && (
           <button
             className="hud-fixed-btn hud-fixed-btn--silence"
-            aria-label="Stop speaking now"
-            title="Stop speaking now"
+            aria-label="Остановить речь сейчас"
+            title="Остановить речь сейчас"
             onClick={stopSpeech}
           >
             <Icon name="stop" />
@@ -959,8 +959,8 @@ export default function App() {
         {/* Persistent mute toggle: keeps speech off (text still shows) until untoggled */}
         <button
           className={`hud-fixed-btn ${muted ? "hud-fixed-btn--muted" : ""}`}
-          aria-label={muted ? "Unmute JARVIS" : "Mute JARVIS (text only)"}
-          title={muted ? "Muted: replies show as text. Tap to unmute" : "Mute JARVIS (text only)"}
+          aria-label={muted ? "Включить звук JARVIS" : "Отключить звук JARVIS (только текст)"}
+          title={muted ? "Без звука: ответы отображаются текстом. Нажмите, чтобы включить звук" : "Отключить звук JARVIS (только текст)"}
           aria-pressed={muted}
           onClick={() => setMute(!muted)}
         >
@@ -970,11 +970,11 @@ export default function App() {
         {!IS_MOBILE && (
           <button
             className={`hud-fixed-btn ${conversationMode ? "hud-fixed-btn--listening" : ""}`}
-            aria-label="Conversation mode"
+            aria-label="Режим разговора"
             title={
               conversationMode
-                ? "Conversation mode is on"
-                : "Conversation mode: short, natural replies"
+                ? "Режим разговора включён"
+                : "Режим разговора: короткие естественные ответы"
             }
             aria-pressed={conversationMode}
             onClick={() => setConversationModeOn(!conversationMode)}
@@ -983,16 +983,16 @@ export default function App() {
           </button>
         )}
       </div>
-      <div className="tb-group" role="group" aria-label="Tasks and your PC">
+      <div className="tb-group" role="group" aria-label="Задачи и ваш ПК">
         {/* JARVIS's own web browser: open / close */}
         {browserState.available && (
           <button
             className={`hud-fixed-btn ${browserState.open ? "hud-fixed-btn--armed" : ""}`}
-            aria-label="JARVIS's web browser"
+            aria-label="Веб-браузер JARVIS"
             title={
               browserState.open
-                ? "JARVIS's browser is open — tap to close it"
-                : "Open JARVIS's web browser"
+                ? "Браузер JARVIS открыт — нажмите, чтобы закрыть"
+                : "Открыть веб-браузер JARVIS"
             }
             aria-pressed={browserState.open}
             onClick={() => setBrowserOpen(!browserState.open)}
@@ -1002,9 +1002,9 @@ export default function App() {
         )}
         <button
           className={`hud-fixed-btn ${anyTaskActive ? "hud-fixed-btn--busy" : ""}`}
-          aria-label={anyTaskActive ? "Tasks, one running" : "Tasks"}
+          aria-label={anyTaskActive ? "Задачи, одна выполняется" : "Задачи"}
           title={
-            anyTaskActive ? "A task is running — see its steps" : "Tasks: steps and screenshots"
+            anyTaskActive ? "Выполняется задача — посмотреть её шаги" : "Задачи: шаги и снимки экрана"
           }
           aria-pressed={activityOpen}
           onClick={() => setActivityOpen(true)}
@@ -1015,13 +1015,13 @@ export default function App() {
         {IS_MOBILE && (
           <button
             className={`hud-fixed-btn ${pcState === "online" ? "hud-fixed-btn--armed" : ""}`}
-            aria-label="Your PC and TV"
+            aria-label="Ваш ПК и телевизор"
             title={
               pcState === "online"
-                ? "Remote PC online (tap to manage)"
+                ? "Удалённый ПК в сети (нажмите для управления)"
                 : pcConfig
-                  ? `Remote PC ${pcState}`
-                  : "Pair a Windows PC or set up your TV"
+                  ? `Удалённый ПК: ${pcState}`
+                  : "Подключить ПК с Windows или настроить телевизор"
             }
             aria-pressed={remoteOpen}
             onClick={() => setRemoteOpen(true)}
@@ -1030,38 +1030,38 @@ export default function App() {
           </button>
         )}
       </div>
-      <div className="tb-group" role="group" aria-label="App">
+      <div className="tb-group" role="group" aria-label="Приложение">
         <button
           className="hud-fixed-btn"
-          aria-label="Command palette"
-          title="Search menus, settings and actions"
+          aria-label="Палитра команд"
+          title="Поиск меню, настроек и действий"
           onClick={() => setPaletteOpen(true)}
         >
           <Icon name="search" />
         </button>
         <button
           className="hud-fixed-btn"
-          aria-label="Customize the home screen"
-          title="Customize the home screen"
+          aria-label="Настроить главный экран"
+          title="Настроить главный экран"
           onClick={() => setCustomizeOpen(true)}
         >
           <Icon name="palette" />
         </button>
         <button
           className="hud-fixed-btn"
-          aria-label="Settings"
-          title="Settings"
+          aria-label="Настройки"
+          title="Настройки"
           onClick={() => openSettings()}
         >
           <Icon name="settings" />
         </button>
         <button
           className="hud-fixed-btn"
-          aria-label={IS_MOBILE ? "Device" : "Power options"}
+          aria-label={IS_MOBILE ? "Устройство" : "Параметры питания"}
           title={
             IS_MOBILE
-              ? "Device: Wi-Fi, sound, battery, app control"
-              : "Power: lock, sleep, restart…"
+              ? "Устройство: Wi-Fi, звук, батарея, управление приложением"
+              : "Питание: блокировка, сон, перезапуск…"
           }
           onClick={() => setPowerOpen(true)}
         >
@@ -1167,9 +1167,9 @@ export default function App() {
               {controlState.armed && (
                 <div className="hud-armed-banner hud-armed-banner--control">
                   <span className="hud-armed-dot" />
-                  <span>⌨ JARVIS IS CONTROLLING YOUR MOUSE &amp; KEYBOARD</span>
+                  <span>⌨ JARVIS УПРАВЛЯЕТ МЫШЬЮ И КЛАВИАТУРОЙ</span>
                   <button className="hud-armed-disarm hud-armed-disarm--stop" onClick={stopControl}>
-                    STOP
+                    СТОП
                   </button>
                 </div>
               )}
@@ -1177,17 +1177,16 @@ export default function App() {
                 <div className="hud-armed-banner">
                   <span className="hud-armed-dot" />
                   <span>
-                    BROWSER · {browserState.title || browserState.url || "ready"} · panel on the
-                    right
+                    БРАУЗЕР · {browserState.title || browserState.url || "готово"} · панель справа
                   </span>
                   <button className="hud-armed-disarm" onClick={() => setBrowserOpen(false)}>
-                    CLOSE
+                    ЗАКРЫТЬ
                   </button>
                 </div>
               )}
               {!isConnected && !exploring && (
                 <div className="hud-offline">
-                  ⚠ CORE OFFLINE — start <code>python main.py</code> in{" "}
+                  ⚠ ЯДРО НЕ В СЕТИ — запустите <code>python main.py</code> в{" "}
                   <code>jarvis-studio-backend/</code>
                 </div>
               )}
@@ -1206,7 +1205,7 @@ export default function App() {
           <div className="phone-control-banner">
             <span className="pcb-label">
               <Icon name={anyTaskActive ? taskBanner[0] : "volume"} size={15} />
-              {anyTaskActive ? taskBanner[1] : "Speaking"}
+              {anyTaskActive ? taskBanner[1] : "Говорит"}
             </span>
             <button
               className="pcb-stop"
@@ -1215,9 +1214,9 @@ export default function App() {
                 else stopPhoneTask();
                 stopSpeech();
               }}
-              aria-label="Stop"
+              aria-label="Остановить"
             >
-              STOP
+              СТОП
             </button>
           </div>
         )}
@@ -1238,7 +1237,7 @@ export default function App() {
                 )}
                 <button
                   className="hud-warn-x"
-                  aria-label="Dismiss"
+                  aria-label="Скрыть"
                   onClick={() => dismissWarning(w.id)}
                 >
                   <Icon name="close" size={14} />
@@ -1446,13 +1445,13 @@ export default function App() {
       )}
       {permissionRequest && (
         <div className="perm-overlay">
-          <div className="perm-dialog" role="alertdialog" aria-label="Permission required">
+          <div className="perm-dialog" role="alertdialog" aria-label="Требуется разрешение">
             <div className="perm-icon">
               <Icon name="alert" size={26} />
             </div>
-            <div className="perm-kicker">Needs your approval</div>
+            <div className="perm-kicker">Требуется ваше разрешение</div>
             <div className="perm-desc">
-              JARVIS wants to <strong>{permissionRequest.description}</strong>.
+              JARVIS хочет <strong>{permissionRequest.description}</strong>.
             </div>
             {/* The v2 protocol accepts an exact signed approval from the task's
                 own source device (aura main.py handle_task_approval), verified
@@ -1463,19 +1462,19 @@ export default function App() {
                 shows a prompt for phone-submitted tasks.) */}
             {
               <>
-                <div className="perm-sub">This action needs your explicit approval.</div>
+                <div className="perm-sub">Это действие требует вашего явного разрешения.</div>
                 <div className="perm-actions">
                   <button
                     className="perm-deny"
                     onClick={() => respondPermission(permissionRequest.id, false)}
                   >
-                    Deny
+                    Отказать
                   </button>
                   <button
                     className="perm-approve"
                     onClick={() => respondPermission(permissionRequest.id, true)}
                   >
-                    Approve
+                    Подтвердить
                   </button>
                 </div>
               </>
@@ -1494,21 +1493,21 @@ export default function App() {
           Its Allow / Cancel notification asks the same; first answer wins. */}
       {phoneApproval && String(phoneApproval.action || "").startsWith("device:") ? (
         <div className="perm-overlay">
-          <div className="perm-dialog" role="alertdialog" aria-label="Confirm on another device">
+          <div className="perm-dialog" role="alertdialog" aria-label="Подтвердите на другом устройстве">
             <div className="perm-icon">
               <Icon name="alert" size={26} />
             </div>
-            <div className="perm-kicker">On {phoneApproval.target}</div>
+            <div className="perm-kicker">На устройстве {phoneApproval.target}</div>
             <div className="perm-desc">
-              JARVIS wants to <strong>{phoneApproval.reason}</strong>.
+              JARVIS хочет <strong>{phoneApproval.reason}</strong>.
             </div>
             {phoneApproval.text && <div className="perm-quote">{phoneApproval.text}</div>}
             <div className="perm-actions">
               <button className="perm-deny" onClick={() => resolvePhoneApproval("deny")}>
-                Cancel
+                Отмена
               </button>
               <button className="perm-approve" onClick={() => resolvePhoneApproval("allow")}>
-                Allow
+                Разрешить
               </button>
             </div>
           </div>
@@ -1520,22 +1519,22 @@ export default function App() {
           <div
             className="perm-dialog"
             role="alertdialog"
-            aria-label={phoneApproval.action === "call" ? "Confirm call" : "Confirm message"}
+            aria-label={phoneApproval.action === "call" ? "Подтвердить звонок" : "Подтвердить сообщение"}
           >
             <div className="perm-icon">
               <Icon name={phoneApproval.action === "call" ? "phone" : "message"} size={26} />
             </div>
             <div className="perm-desc">
               {phoneApproval.action === "message"
-                ? "Send to "
+                ? "Отправить: "
                 : phoneApproval.reason.startsWith("video")
-                  ? "Video call "
-                  : "Call "}
+                  ? "Видеозвонок: "
+                  : "Позвонить: "}
               <strong>{phoneApproval.target}</strong>?
             </div>
             {phoneApproval.usual && (
               <div className="perm-sub">
-                As before for “{phoneApproval.usual}”. Cancel if you meant someone else.
+                Как и прежде для «{phoneApproval.usual}». Нажмите «Отмена», если имели в виду другого человека.
               </div>
             )}
             {phoneApproval.file && <div className="perm-quote">📎 {phoneApproval.file}</div>}
@@ -1548,14 +1547,14 @@ export default function App() {
             />
             <div className="perm-actions">
               <button className="perm-deny" onClick={() => resolvePhoneApproval("deny")}>
-                Cancel
+                Отмена
               </button>
               <button
                 className="perm-approve"
                 disabled={editingWords}
                 onClick={() => resolvePhoneApproval("allow")}
               >
-                {phoneApproval.action === "call" ? "Call" : "Send"}
+                {phoneApproval.action === "call" ? "Позвонить" : "Отправить"}
               </button>
             </div>
           </div>
@@ -1563,27 +1562,27 @@ export default function App() {
       ) : (
         phoneApproval && (
           <div className="perm-overlay">
-            <div className="perm-dialog" role="alertdialog" aria-label="Action approval required">
+            <div className="perm-dialog" role="alertdialog" aria-label="Требуется подтверждение действия">
               <div className="perm-icon">
                 <Icon name={phoneApproval.risk === "R3" ? "shield" : "alert"} size={26} />
               </div>
               <div className="perm-kicker">
-                {phoneApproval.risk === "R3" ? "Critical action" : "Confirm this action"}
+                {phoneApproval.risk === "R3" ? "Критическое действие" : "Подтвердите это действие"}
               </div>
               <div className="perm-desc">
-                JARVIS wants to <strong>{phoneApproval.reason}</strong>.
+                JARVIS хочет <strong>{phoneApproval.reason}</strong>.
               </div>
               <div className="perm-sub">
                 {phoneApproval.risk === "R3"
-                  ? "This can move money, change credentials, or delete things. Approve only if you asked for it."
-                  : "This has an effect outside the phone (sending, sharing, posting or calling)."}
+                  ? "Это может перевести деньги, изменить учётные данные или удалить данные. Разрешайте только то, о чём просили."
+                  : "Это действие повлияет за пределами телефона (отправка, публикация, передача или звонок)."}
               </div>
               <div className="perm-actions">
                 <button className="perm-deny" onClick={() => resolvePhoneApproval("deny")}>
-                  Deny
+                  Отказать
                 </button>
                 <button className="perm-approve" onClick={() => resolvePhoneApproval("allow")}>
-                  Allow once
+                  Разрешить один раз
                 </button>
               </div>
               {/* Never offered for R3 — a payment/credential/deletion step re-asks
@@ -1594,7 +1593,7 @@ export default function App() {
                     className="perm-approve"
                     onClick={() => resolvePhoneApproval("allow_task")}
                   >
-                    Allow for this task
+                    Разрешить в рамках этой задачи
                   </button>
                 </div>
               )}
@@ -1624,7 +1623,7 @@ export default function App() {
             ))}
             <div className="perm-actions">
               <button className="perm-deny" onClick={() => resolvePhoneChoice("cancel")}>
-                Cancel
+                Отмена
               </button>
             </div>
           </div>

@@ -101,6 +101,6 @@ it("lists each saved chat with its age and message count, in the desktop's shape
     await act(async () => view.update(drawer({ n: 1 }, [c])));
     return view.root.findByProps({ className: "sp-desc" }).children.join("");
   };
-  expect(await row(saved)).toBe("just now, 1 message");
-  expect(await row({ ...saved, ts: saved.ts - 3600, count: 4 })).toBe("1 h ago, 4 messages");
+  expect(await row(saved)).toBe("только что, 1 сообщение");
+  expect(await row({ ...saved, ts: saved.ts - 3600, count: 4 })).toBe("1 ч назад, 4 сообщения");
 });

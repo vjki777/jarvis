@@ -37,23 +37,23 @@ it("shows nothing on a build without the client", async () => {
 it("adds a server switched off, sending nothing and never showing the token back", async () => {
   const { mcp, fake, tokens } = client({ token: "tok-123" });
   const view = await render(mcp);
-  expect(words(view.toJSON())).toContain("No servers yet.");
+  expect(words(view.toJSON())).toContain("Серверов пока нет.");
   await act(async () => {
-    input(view, "Server name").props.onChange({ target: { value: "Notes" } });
-    input(view, "Server address").props.onChange({
+    input(view, "Имя сервера").props.onChange({ target: { value: "Notes" } });
+    input(view, "Адрес сервера").props.onChange({
       target: { value: "https://notes.example.com/mcp" },
     });
-    input(view, "Server token").props.onChange({ target: { value: "tok-123" } });
+    input(view, "Токен сервера").props.onChange({ target: { value: "tok-123" } });
   });
   await act(async () => {
-    button(view, "Add server").props.onClick();
+    button(view, "Добавить сервер").props.onClick();
     await vi.waitFor(() => expect(mcp.servers()).toHaveLength(1));
   });
   const text = words(view.toJSON());
   expect(text).toContain("Notes");
-  expect(text).toContain("Off. https://notes.example.com/mcp (with a token)");
+  expect(text).toContain("Выкл. https://notes.example.com/mcp (с токеном)");
   expect(text).not.toContain("tok-123");
-  expect(input(view, "Server token").props.value).toBe("");
+  expect(input(view, "Токен сервера").props.value).toBe("");
   expect(view.root.findByProps({ role: "switch" }).props.checked).toBe(false);
   expect(tokens.map.size).toBe(1);
   expect(fake.requests).toEqual([]);
@@ -63,11 +63,11 @@ it("says why an address was refused", async () => {
   const { mcp } = client();
   const view = await render(mcp);
   await act(async () => {
-    input(view, "Server name").props.onChange({ target: { value: "Notes" } });
-    input(view, "Server address").props.onChange({ target: { value: "http://example.com/" } });
+    input(view, "Имя сервера").props.onChange({ target: { value: "Notes" } });
+    input(view, "Адрес сервера").props.onChange({ target: { value: "http://example.com/" } });
   });
   await act(async () => {
-    button(view, "Add server").props.onClick();
+    button(view, "Добавить сервер").props.onClick();
   });
   await vi.waitFor(() => expect(words(view.toJSON())).toContain("https://"));
   expect(mcp.servers()).toEqual([]);
@@ -82,20 +82,20 @@ it("Test lists tools as read-only, may change and refused, with why", async () =
   });
   expect(mcp.servers()[0].enabled).toBe(true);
   await act(async () => {
-    button(view, "Test").props.onClick();
+    button(view, "Проверить").props.onClick();
     await vi.waitFor(() => expect(mcp.snapshot().servers[0].status).toBe("ready"));
   });
   const text = words(view.toJSON());
-  expect(text).toContain("Read-only: runs without asking");
+  expect(text).toContain("Только чтение: запускается без запроса");
   expect(text).toContain("search_notes");
-  expect(text).toContain("May change something: JARVIS asks you first");
+  expect(text).toContain("Может что-то изменить: сначала JARVIS запросит разрешение");
   expect(text).toContain("add_note");
-  expect(text).toContain("Refused");
+  expect(text).toContain("Отклонено");
   expect(text).toContain("query_db: argument \"filter\": nested objects aren't supported");
 
   await act(async () => {
-    button(view, "Remove").props.onClick();
+    button(view, "Удалить").props.onClick();
     await vi.waitFor(() => expect(mcp.servers()).toEqual([]));
   });
-  expect(words(view.toJSON())).toContain("No servers yet.");
+  expect(words(view.toJSON())).toContain("Серверов пока нет.");
 });

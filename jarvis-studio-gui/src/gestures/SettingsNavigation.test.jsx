@@ -56,21 +56,21 @@ const titleOf = (node) =>
     .findAll((item) => item.type === "span" && item.props.className === "sp-nav-title")
     .map((item) => item.children.join(""))[0];
 const navButtons = (view) =>
-  view.root.findByProps({ "aria-label": "Settings sections" }).findAllByType("button");
+  view.root.findByProps({ "aria-label": "Разделы настроек" }).findAllByType("button");
 
 it("opens the shared activity workspace from Settings and the Voice link", async () => {
   const open = vi.fn();
   const view = await render("voice", open);
   expect(view.root.findAllByProps({ "aria-label": "Gesture controls" })).toHaveLength(0);
-  const advanced = navButtons(view).find((node) => titleOf(node) === "Advanced");
+  const advanced = navButtons(view).find((node) => titleOf(node) === "Дополнительно");
   await act(async () => advanced.props.onClick());
-  const entry = navButtons(view).find((node) => titleOf(node) === "Activities & gestures");
+  const entry = navButtons(view).find((node) => titleOf(node) === "Активности и жесты");
   await act(async () => entry.props.onClick());
   expect(open).toHaveBeenCalledOnce();
   expect(view.root.findAllByProps({ "aria-label": "Gesture controls" })).toHaveLength(0);
   const link = view.root
     .findAllByType("button")
-    .find((node) => node.findAll((item) => item.children.includes("Open activities")).length);
+    .find((node) => node.findAll((item) => item.children.includes("Открыть активности")).length);
   await act(async () => link.props.onClick());
   expect(open).toHaveBeenCalledTimes(2);
   await act(async () => view.unmount());
@@ -78,11 +78,11 @@ it("opens the shared activity workspace from Settings and the Voice link", async
 
 it("finds the Activities entry using camera, practice and motion", async () => {
   const view = await render();
-  const search = view.root.findByProps({ "aria-label": "Search settings" });
+  const search = view.root.findByProps({ "aria-label": "Поиск по настройкам" });
   for (const query of ["camera", "practice", "motion", "reading", "steps"]) {
     await act(async () => search.props.onChange({ target: { value: query } }));
-    const nav = view.root.findByProps({ "aria-label": "Settings sections" });
-    expect(nav.findAllByType("button").map(titleOf)).toContain("Activities & gestures");
+    const nav = view.root.findByProps({ "aria-label": "Разделы настроек" });
+    expect(nav.findAllByType("button").map(titleOf)).toContain("Активности и жесты");
   }
   await act(async () => view.unmount());
 });
@@ -90,25 +90,25 @@ it("finds the Activities entry using camera, practice and motion", async () => {
 it("shows seven everyday pages on the phone and folds the rest under Advanced", async () => {
   const view = await render("voice");
   expect(navButtons(view).map(titleOf)).toEqual([
-    "Voice",
-    "API Keys",
-    "Intelligence",
-    "Devices",
-    "Interface",
-    "About you",
-    "Check my setup",
-    "Advanced",
+    "Голос",
+    "Ключи API",
+    "Интеллект",
+    "Устройства",
+    "Интерфейс",
+    "О вас",
+    "Проверить настройку",
+    "Дополнительно",
   ]);
-  const search = view.root.findByProps({ "aria-label": "Search settings" });
+  const search = view.root.findByProps({ "aria-label": "Поиск по настройкам" });
   await act(async () => search.props.onChange({ target: { value: "quota" } }));
-  expect(navButtons(view).map(titleOf)).toContain("Routing & Quota");
+  expect(navButtons(view).map(titleOf)).toContain("Маршрутизация и квота");
   await act(async () => view.unmount());
 
   const deep = await render("routing");
-  const toggle = navButtons(deep).find((node) => titleOf(node) === "Advanced");
+  const toggle = navButtons(deep).find((node) => titleOf(node) === "Дополнительно");
   expect(toggle.props["aria-expanded"]).toBe(true);
-  expect(navButtons(deep).map(titleOf)).toContain("Routing & Quota");
+  expect(navButtons(deep).map(titleOf)).toContain("Маршрутизация и квота");
   await act(async () => toggle.props.onClick());
-  expect(navButtons(deep).map(titleOf)).not.toContain("Routing & Quota");
+  expect(navButtons(deep).map(titleOf)).not.toContain("Маршрутизация и квота");
   await act(async () => deep.unmount());
 });

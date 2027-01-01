@@ -37,7 +37,7 @@ const SWATCHES = [
 const BUILT_IN = [
   {
     id: "modern",
-    label: "Modern",
+    label: "Современный",
     look: { font: "clean", corners: 14, glow: 40, cards: "clean", core: "orb", gauges: "bars" },
   },
   {
@@ -62,73 +62,73 @@ const LOOK_KEYS = [
 const CHOICES = [
   {
     key: "font",
-    label: "Font",
+    label: "Шрифт",
     options: [
-      ["clean", "Clean"],
+      ["clean", "Чистый"],
       ["hud", "HUD"],
     ],
   },
   {
     key: "cards",
-    label: "Cards",
+    label: "Карточки",
     options: [
-      ["clean", "Clean"],
+      ["clean", "Чистый"],
       ["hud", "HUD"],
     ],
   },
   {
     key: "core",
-    label: "Centrepiece",
+    label: "Центральный элемент",
     options: [
-      ["orb", "Orb"],
-      ["reactor", "Arc reactor"],
+      ["orb", "Сфера"],
+      ["reactor", "Дуговой реактор"],
     ],
   },
   {
     key: "gauges",
-    label: "Gauges",
+    label: "Индикаторы",
     options: [
-      ["bars", "Bars"],
-      ["rings", "Rings"],
+      ["bars", "Полосы"],
+      ["rings", "Кольца"],
     ],
   },
 ];
 const BACKGROUNDS = [
-  { id: "grid", label: "Grid" },
-  { id: "solid", label: "Glow" },
-  { id: "aurora", label: "Aurora" },
-  { id: "minimal", label: "Minimal" },
+  { id: "grid", label: "Сетка" },
+  { id: "solid", label: "Свечение" },
+  { id: "aurora", label: "Аврора" },
+  { id: "minimal", label: "Минималистичный" },
   { id: "3d", label: "3D" },
 ];
 const DENSITIES = [
-  ["normal", "Comfortable"],
-  ["compact", "Compact"],
+  ["normal", "Удобный"],
+  ["compact", "Компактный"],
 ];
 const PANEL_LABELS = IS_MOBILE
   ? {
-      system: "Device",
-      power: "Battery",
-      agenda: "Agenda",
-      weather: "Weather",
-      network: "Network",
-      terminal: "Action log",
+      system: "Устройство",
+      power: "Батарея",
+      agenda: "Повестка",
+      weather: "Погода",
+      network: "Сеть",
+      terminal: "Журнал действий",
     }
   : {
-      system: "System",
-      power: "Power",
-      agenda: "Agenda",
-      weather: "Weather",
-      network: "Network",
-      terminal: "Command log",
+      system: "Система",
+      power: "Питание",
+      agenda: "Повестка",
+      weather: "Погода",
+      network: "Сеть",
+      terminal: "Журнал команд",
     };
 
 // The menu's pages. Shortcut bar and Blip are the phone's own.
 const PAGES = [
-  { id: "theme", title: "Theme" },
-  { id: "style", title: "Colours & style" },
-  { id: "background", title: "Background" },
-  { id: "cards", title: "Home cards" },
-  { id: "bar", title: "Shortcut bar" },
+  { id: "theme", title: "Тема" },
+  { id: "style", title: "Цвета и стиль" },
+  { id: "background", title: "Фон" },
+  { id: "cards", title: "Карточки главного экрана" },
+  { id: "bar", title: "Панель быстрого доступа" },
   { id: "blip", title: "Blip" },
 ];
 
@@ -230,7 +230,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
       onPatch({ background: "image", image: await shrinkImage(file) });
       setError("");
     } catch {
-      setError("That picture couldn't be opened — try a JPEG or PNG.");
+      setError("Не удалось открыть изображение — попробуйте JPEG или PNG.");
     }
   };
   const importTheme = async (e) => {
@@ -246,16 +246,16 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
       });
       setError("");
     } catch {
-      setError("That file isn't a JARVIS theme.");
+      setError("Этот файл не является темой JARVIS.");
     }
   };
 
   const shown = (key) => panelShown(panels, key);
   const presetName =
-    BUILT_IN.find((p) => isOn(p.look))?.label ?? saved.find((p) => isOn(p))?.name ?? "Custom";
+    BUILT_IN.find((p) => isOn(p.look))?.label ?? saved.find((p) => isOn(p))?.name ?? "Пользовательский";
   const bgLabel =
     background === "image"
-      ? "Picture"
+      ? "Изображение"
       : (BACKGROUNDS.find((b) => b.id === background)?.label ?? background);
   const shortcuts = cleanTopBar(s.topBar).buttons.length;
   const current = PAGES.find((p) => p.id === page);
@@ -269,7 +269,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
   return (
     <Sheet
       open
-      title="Appearance"
+      title="Внешний вид"
       onClose={onClose}
       onBack={current ? back : undefined}
       backLabel={current?.title}
@@ -281,15 +281,15 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
             <span />
           ) : (
             <ConfirmButton
-              confirmLabel="Reset everything?"
+              confirmLabel="Сбросить всё?"
               onConfirm={() => onPatch({ reset: true })}
-              title="Back to the default look and layout (your saved themes stay)"
+              title="Вернуться к виду и раскладке по умолчанию (сохранённые темы останутся)"
             >
-              Reset to defaults
+              Сбросить настройки
             </ConfirmButton>
           )}
           <button type="button" className="btn btn--primary" onClick={onClose}>
-            Done
+            Готово
           </button>
         </div>
       }
@@ -298,47 +298,47 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
         {!current && (
           <>
             <p className="cz-note cz-lede">
-              Changes apply live. You can also just tell JARVIS — “make the screen amber”, or
-              “switch to Iron Man mode”.
+              Изменения применяются сразу. Можно также сказать JARVIS: «сделай экран янтарным» или
+              «переключись в режим Iron Man».
             </p>
-            <MenuGroup label="Look">
+            <MenuGroup label="Внешний вид">
               <MenuRow
                 icon="palette"
-                title="Theme"
+                title="Тема"
                 value={presetName}
                 onClick={() => open("theme")}
               />
               <MenuRow
                 icon="sparkle"
-                title="Colours & style"
+                title="Цвета и стиль"
                 value={<span className="cz-dot" style={{ "--sw": accent }} aria-hidden />}
                 onClick={() => open("style")}
               />
               <MenuRow
                 icon="image"
-                title="Background"
+                title="Фон"
                 value={bgLabel}
                 onClick={() => open("background")}
               />
             </MenuGroup>
-            <MenuGroup label="Layout">
+            <MenuGroup label="Раскладка">
               <MenuRow
                 icon="layout"
-                title="Home cards"
-                value={`${column.filter(shown).length} of ${column.length} shown`}
+                title="Карточки главного экрана"
+                value={`${column.filter(shown).length} из ${column.length} показано`}
                 onClick={() => open("cards")}
               />
               {IS_MOBILE && (
                 <MenuRow
                   icon="menu"
-                  title="Shortcut bar"
-                  value={`${shortcuts} shortcut${shortcuts === 1 ? "" : "s"}`}
+                  title="Панель быстрого доступа"
+                  value={`${shortcuts} ${shortcuts === 1 ? "быстрое действие" : "быстрых действий"}`}
                   onClick={() => open("bar")}
                 />
               )}
             </MenuGroup>
             {IS_MOBILE && (
-              <MenuGroup label="Companion">
+              <MenuGroup label="Помощник">
                 <BlipRow onClick={() => open("blip")} />
               </MenuGroup>
             )}
@@ -353,7 +353,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
           <>
             <section className="cz-sec">
               <p className="cz-note">
-                Start from one, change anything below, then save it as your own.
+                Выберите готовую тему, настройте параметры ниже и сохраните её как свою.
               </p>
               <div className="cz-presets">
                 {BUILT_IN.map((p) => (
@@ -383,14 +383,14 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                       type="button"
                       className="cz-preset-act"
                       onClick={() => saveThemeFile(p)}
-                      aria-label={IS_MOBILE ? `Share ${p.name} as a file` : `Save ${p.name} to a file`}
+                      aria-label={IS_MOBILE ? `Поделиться ${p.name} как файлом` : `Сохранить ${p.name} в файл`}
                     >
                       <Icon name={IS_MOBILE ? "share" : "download"} size={13} />
                     </button>
                     <ConfirmButton
                       className="cz-preset-act"
-                      confirmLabel="Delete?"
-                      title={`Delete ${p.name}`}
+                      confirmLabel="Удалить?"
+                      title={`Удалить ${p.name}`}
                       onConfirm={() => onPatch({ delete_preset: p.name })}
                     >
                       <Icon name="trash" size={13} />
@@ -400,10 +400,10 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
               </div>
               <div className="cz-preset-bar">
                 <AddField
-                  placeholder="Name this look to save it"
-                  button="Save"
+                  placeholder="Введите название вида для сохранения"
+                  button="Сохранить"
                   mono={false}
-                  label="Theme name"
+                  label="Название темы"
                   onAdd={(name) => onPatch({ save_preset: name })}
                 />
                 <button
@@ -412,7 +412,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                   onClick={() => themeFile.current?.click()}
                 >
                   <Icon name="upload" size={14} />
-                  Import…
+                  Импортировать…
                 </button>
                 <input
                   ref={themeFile}
@@ -430,9 +430,9 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
         {page === "style" && (
           <>
             <section className="cz-sec">
-              <h3>Colours</h3>
+              <h3>Цвета</h3>
               <div className="cz-colors">
-                <div className="cz-swatches" role="radiogroup" aria-label="Accent colour">
+                <div className="cz-swatches" role="radiogroup" aria-label="Основной цвет">
                   {SWATCHES.map((name) => {
                     const [a, a2] = THEMES[name];
                     const on = accent === a;
@@ -459,7 +459,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                       value={accent}
                       onChange={(e) => live({ accent: e.target.value })}
                     />
-                    Main
+                    Основной
                   </label>
                   <label className="cz-pick">
                     <input
@@ -467,14 +467,14 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                       value={(s.accent2 || "#6fe9ff").toLowerCase()}
                       onChange={(e) => live({ accent2: e.target.value })}
                     />
-                    Second
+                    Вторичный
                   </label>
                 </span>
               </div>
             </section>
 
             <section className="cz-sec">
-              <h3>Style</h3>
+              <h3>Стиль</h3>
               <div className="cz-look">
                 {CHOICES.map((c) => (
                   <div key={c.key} className="cz-look-row">
@@ -488,8 +488,8 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                   </div>
                 ))}
                 {[
-                  ["corners", "Corners", 24, "px"],
-                  ["glow", "Glow", 100, "%"],
+                  ["corners", "Скругление углов", 24, "px"],
+                  ["glow", "Свечение", 100, "%"],
                 ].map(([k, label, max, unit]) => (
                   <label key={k} className="cz-look-row">
                     <span className="cz-look-l">{label}</span>
@@ -514,8 +514,8 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
         {page === "background" && (
           <>
             <section className="cz-sec">
-              <h3>Background</h3>
-              <div className="cz-bgs" role="radiogroup" aria-label="Background">
+              <h3>Фон</h3>
+              <div className="cz-bgs" role="radiogroup" aria-label="Фон">
                 {BACKGROUNDS.map((bg) => (
                   <button
                     key={bg.id}
@@ -545,7 +545,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                   >
                     {!s.image && <Icon name="image" size={18} />}
                   </span>
-                  <span className="cz-bg-l">Picture</span>
+                  <span className="cz-bg-l">Изображение</span>
                 </button>
               </div>
               {background === "image" && (
@@ -555,7 +555,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                   onClick={() => picture.current?.click()}
                 >
                   <Icon name="image" size={13} />
-                  Choose another picture…
+                  Выбрать другое изображение…
                 </button>
               )}
               <input ref={picture} type="file" accept="image/*" hidden onChange={choosePicture} />
@@ -565,9 +565,9 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
         {page === "cards" && (
           <>
             <section className="cz-sec">
-              <h3>Density</h3>
+              <h3>Плотность</h3>
               <Seg
-                label="Density"
+                label="Плотность"
                 value={s.density || "normal"}
                 onPick={(v) => onPatch({ density: v })}
                 options={DENSITIES}
@@ -575,10 +575,10 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
             </section>
 
             <section className="cz-sec">
-              <h3>Cards</h3>
+              <h3>Карточки</h3>
               <p className="cz-note">
-                Show or hide each card, and move it up or down.
-                {IS_MOBILE ? " The Status and Routines cards always stay at the top." : ""}
+                Показывайте или скрывайте карточки и меняйте их порядок стрелками.
+                {IS_MOBILE ? " Карточки «Статус» и «Рутины» всегда остаются сверху." : ""}
               </p>
               <div className="cz-railcol">
                 {column.map((key, i) => {
@@ -589,7 +589,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                     <div key={key} className={`cz-panel-row ${visible ? "" : "is-hidden"}`}>
                       <Switch
                         checked={visible}
-                        label={`Show ${name}`}
+                        label={`Показать ${name}`}
                         onChange={(on) => onPatch({ panels: { [key]: on } })}
                       />
                       <span className="cz-panel-name">{name}</span>
@@ -597,7 +597,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                         type="button"
                         className="cz-move"
                         disabled={i === 0}
-                        aria-label={`Move ${name} up`}
+                        aria-label={`Переместить ${name} вверх`}
                         onClick={() => move(-1)}
                       >
                         <Icon name="chevUp" size={17} />
@@ -606,7 +606,7 @@ export default function Customize({ screen, onClose, onPatch, onReplayIntro }) {
                         type="button"
                         className="cz-move"
                         disabled={i === column.length - 1}
-                        aria-label={`Move ${name} down`}
+                        aria-label={`Переместить ${name} вниз`}
                         onClick={() => move(1)}
                       >
                         <Icon name="chevDown" size={17} />
@@ -663,39 +663,39 @@ function BlipRow({ onClick }) {
         <Blip identity={pet} size={24} mood={on ? "idle" : "sleepy"} className="cz-menu-blip" />
       }
       title={pet.name}
-      value={on ? "On home screen" : "Hidden"}
+      value={on ? "На главном экране" : "Скрыт"}
       onClick={onClick}
     />
   );
 }
 
 const PERSONALITY = {
-  curious: "Curious — looks around and scans everything",
-  sleepy: "Sleepy — yawns a lot and dozes off early",
-  zippy: "Zippy — can't sit still, spins and hops",
-  cheerful: "Cheerful — waves and beeps at you",
+  curious: "Любопытный — осматривается и всё сканирует",
+  sleepy: "Сонный — часто зевает и рано засыпает",
+  zippy: "Шустрый — не может усидеть на месте, крутится и подпрыгивает",
+  cheerful: "Весёлый — машет и подаёт звуковые сигналы",
 };
 const ACCESSORY = {
-  none: "Nothing",
-  scarf: "A scarf",
-  headset: "A headset",
-  bowtie: "A bow tie",
-  cap: "A cap",
-  monocle: "A monocle",
-  santa: "A Santa hat (for the holidays)",
-  party: "A party hat (for New Year)",
-  witch: "A witch hat (for Halloween)",
-  heart: "A heart (for Valentine's Day)",
+  none: "Ничего",
+  scarf: "Шарф",
+  headset: "Гарнитура",
+  bowtie: "Галстук-бабочка",
+  cap: "Кепка",
+  monocle: "Монокль",
+  santa: "Шапка Санта-Клауса (к праздникам)",
+  party: "Праздничный колпак (на Новый год)",
+  witch: "Шляпа ведьмы (на Хэллоуин)",
+  heart: "Сердце (на День святого Валентина)",
 };
 const MOODS = [
-  ["listening", "Listening", "while you talk"],
-  ["thinking", "Thinking", "working out a reply"],
-  ["working", "Working", "doing a task"],
-  ["proud", "Proud", "only when it really worked"],
-  ["concerned", "Concerned", "something failed"],
-  ["unsure", "Unsure", "couldn't tell if it worked"],
-  ["worried", "Worried", "you're offline"],
-  ["sleepy", "Sleepy", "left alone a while"],
+  ["listening", "Слушает", "пока вы говорите"],
+  ["thinking", "Думает", "подбирает ответ"],
+  ["working", "Работает", "выполняет задачу"],
+  ["proud", "Гордится", "только когда всё действительно получилось"],
+  ["concerned", "Обеспокоен", "что-то не удалось"],
+  ["unsure", "Не уверен", "не понял, получилось ли"],
+  ["worried", "Переживает", "вы не в сети"],
+  ["sleepy", "Сонный", "долго оставался один"],
 ];
 const cap = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -706,10 +706,10 @@ function BlipPage() {
   const live = usePet({});
   const pet = live.identity;
   const facts = [
-    ["Personality", PERSONALITY[pet.personality] ?? cap(pet.personality)],
-    ["Shell", pet.shiny ? "Prism — the rare shiny one (1 in 256)" : cap(pet.shell)],
-    ["Antenna", cap(pet.antenna)],
-    ["Wearing", ACCESSORY[pet.accessory] ?? cap(pet.accessory)],
+    ["Характер", PERSONALITY[pet.personality] ?? cap(pet.personality)],
+    ["Оболочка", pet.shiny ? "Призма — редкий сияющий вариант (1 из 256)" : cap(pet.shell)],
+    ["Антенна", cap(pet.antenna)],
+    ["Аксессуар", ACCESSORY[pet.accessory] ?? cap(pet.accessory)],
   ];
   return (
     <>
@@ -723,22 +723,22 @@ function BlipPage() {
           onHold={live.onHold}
         />
         <div className="cz-blip-name">{pet.name}</div>
-        <p className="cz-note">Tap to say hi, hold to pet.</p>
+        <p className="cz-note">Нажмите, чтобы поздороваться, удерживайте, чтобы погладить.</p>
       </section>
 
       <section className="cz-sec">
         <div className={`cz-panel-row cz-pet-row ${on ? "" : "is-hidden"}`}>
-          <span className="cz-panel-name">Show on the home screen</span>
-          <Switch checked={on} label={`Show ${pet.name}`} onChange={setPetEnabled} />
+          <span className="cz-panel-name">Показывать на главном экране</span>
+          <Switch checked={on} label={`Показать ${pet.name}`} onChange={setPetEnabled} />
         </div>
         <p className="cz-note cz-note--after">
-          {pet.name} sits on the bar, and also greets you while JARVIS starts. Off hides it
-          everywhere.
+          {pet.name} находится на панели и приветствует вас при запуске JARVIS. При отключении он
+          скрывается везде.
         </p>
       </section>
 
       <section className="cz-sec">
-        <h3>About yours</h3>
+        <h3>О вашем помощнике</h3>
         <dl className="cz-facts">
           {facts.map(([k, v]) => (
             <div key={k} className="cz-fact">
@@ -748,14 +748,14 @@ function BlipPage() {
           ))}
         </dl>
         <p className="cz-note cz-note--after">
-          Every phone gets its own, and it never leaves this one.
+          У каждого телефона свои данные; они не покидают это устройство.
         </p>
       </section>
 
       <section className="cz-sec">
-        <h3>What its faces mean</h3>
+        <h3>Что означают его выражения</h3>
         <p className="cz-note">
-          {pet.name} follows what JARVIS is doing, and is only pleased when something really worked.
+          {pet.name} следит за действиями JARVIS и радуется только тогда, когда всё действительно получилось.
         </p>
         <ul className="cz-moods">
           {MOODS.map(([mood, label, when]) => (

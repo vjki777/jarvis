@@ -6,7 +6,9 @@ import * as quota from "./quota";
 import { catalogModels, setCatalog, setCatalogStorage } from "./providers/catalog";
 
 const chat = vi.fn();
+const localBrain = vi.hoisted(() => ({ chat: vi.fn() }));
 vi.mock("./providers", () => ({ providerFor: () => ({ chat }) }));
+vi.mock("./localBrain", () => ({ localChat: localBrain.chat }));
 
 const {
   chatOverLadder,
@@ -62,6 +64,47 @@ function fakeKV(): KV {
     remove: (k) => void mem.delete(k),
   };
 }
+
+describe("chatOverLadder uses the local brain first for plain chat", () => {
+  beforeEach(() => {
+    quota.setStorage(fakeKV());
+    quota.reset();
+    chat.mockReset();
+    localBrain.chat.mockReset();
+  });
+
+  it("returns a local reply without calling the cloud", async () => {
+    const localReply = { text: "Ответ локальной модели", toolCalls: [] };
+    localBrain.chat.mockResolvedValueOnce(localReply);
+    await expect(
+      chatOverLadder([{ role: "user", content: "Объясни радиосвязь" }], [], cfg),
+    ).resolves.toEqual(localReply);
+    expect(localBrain.chat).toHaveBeenCalledTimes(1);
+    expect(chat).not.toHaveBeenCalled();
+  });
+
+  it("uses the cloud route when the local model is unavailable", async () => {
+    const cloudReply = { text: "Ответ облачной модели", toolCalls: [] };
+    localBrain.chat.mockResolvedValueOnce(null);
+    chat.mockResolvedValueOnce(cloudReply);
+    await expect(
+      chatOverLadder([{ role: "user", content: "Объясни радиосвязь" }], [], cfg),
+    ).resolves.toEqual(cloudReply);
+    expect(localBrain.chat).toHaveBeenCalledTimes(1);
+    expect(chat).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a tool turn on the cloud route before any local plain-text fallback", async () => {
+    const cloudReply = { text: "Готово", toolCalls: [] };
+    chat.mockResolvedValueOnce(cloudReply);
+    const tools = [{ name: "set_timer", description: "" }];
+    await expect(
+      chatOverLadder([{ role: "user", content: "Поставь таймер" }], tools, cfg),
+    ).resolves.toEqual(cloudReply);
+    expect(chat).toHaveBeenCalledTimes(1);
+    expect(localBrain.chat).not.toHaveBeenCalled();
+  });
+});
 
 describe("chatOverLadder under a per-minute limit", () => {
   beforeEach(() => {

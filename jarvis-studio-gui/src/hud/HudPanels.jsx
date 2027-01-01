@@ -57,16 +57,16 @@ export function SkillsOverlay({
   return (
     <Sheet
       open={open}
-      title="Skills"
-      sub="Quick tools JARVIS can run for you right now"
+      title="Навыки"
+      sub="Быстрые инструменты, которые JARVIS может запустить прямо сейчас"
       onClose={onClose}
     >
       <div className="sp-sheet">
-        <Group title="Activities">
+        <Group title="Действия">
           <ActionRow
             icon="skills"
-            title="Read text"
-            desc="Read and save bookmarks without an AI key."
+            title="Читать текст"
+            desc="Читайте и сохраняйте закладки без ключа AI."
             onClick={() => {
               onClose();
               onOpenHandsFree?.("reading");
@@ -74,8 +74,8 @@ export function SkillsOverlay({
           />
           <ActionRow
             icon="skills"
-            title="Follow steps"
-            desc="Keep your place in a recipe or instructions."
+            title="Следовать шагам"
+            desc="Не теряйте место в рецепте или инструкции."
             onClick={() => {
               onClose();
               onOpenHandsFree?.("cooking");
@@ -83,44 +83,44 @@ export function SkillsOverlay({
           />
           <ActionRow
             icon="hand"
-            title="All activities & gestures"
-            desc="Music, setup, practice and your own poses."
+            title="Все действия и жесты"
+            desc="Музыка, настройка, практика и собственные позы."
             onClick={() => {
               onClose();
               onOpenHandsFree?.();
             }}
           />
         </Group>
-        <Group title="QR code">
-          <Field hint="Anyone who scans it gets this link or text.">
+        <Group title="QR-код">
+          <Field hint="Любой, кто отсканирует код, получит эту ссылку или текст.">
             <div className="sp-inline">
               <input
                 className="sp-input"
                 value={qrText}
-                placeholder="Link or text"
+                placeholder="Ссылка или текст"
                 onChange={(e) => setQrText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && makeQr()}
-                aria-label="QR code contents"
+                aria-label="Содержимое QR-кода"
               />
               <button type="button" className="sp-btn" onClick={makeQr} disabled={!qrText.trim()}>
-                Make
+                Создать
               </button>
             </div>
           </Field>
           {qr && (
             <div className="sp-field skill-qr">
-              <img src={qr.imageUrl} alt={`QR code for ${qr.text}`} width="200" height="200" />
+              <img src={qr.imageUrl} alt={`QR-код: ${qr.text}`} width="200" height="200" />
               <span className="sp-desc">{qr.text}</span>
             </div>
           )}
         </Group>
 
         {IS_MOBILE && (
-          <Group title="Clipboard">
+          <Group title="Буфер обмена">
             <ActionRow
               icon="clipboard"
-              title="Read clipboard"
-              desc="Shows the last thing you copied."
+              title="Читать буфер обмена"
+              desc="Показывает последний скопированный элемент."
               onClick={async () => setClip(await run({ type: "clipboard" }))}
             />
             {clip && (
@@ -135,11 +135,11 @@ export function SkillsOverlay({
 
         {!IS_MOBILE && (
           <>
-            <Group title="Recording">
+            <Group title="Запись">
               {[
-                ["audio", "Microphone"],
-                ["video", "Webcam"],
-                ["screen", "Screen"],
+                ["audio", "Микрофон"],
+                ["video", "Веб-камера"],
+                ["screen", "Экран"],
               ].map(([media, label]) => (
                 <Toggle
                   key={media}
@@ -150,17 +150,17 @@ export function SkillsOverlay({
               ))}
               <div className="sp-field">
                 <span className="sp-desc">
-                  Runs until you switch it off. Saved to your Jarvis storage folder.
+                  Запись продолжается, пока вы её не остановите. Файл сохраняется в папку JARVIS.
                 </span>
               </div>
             </Group>
-            <Group title="Quick tools">
+            <Group title="Быстрые инструменты">
               <ActionRow
                 icon="camera"
-                title="Take a screenshot"
+                title="Сделать снимок экрана"
                 onClick={() => run({ type: "screenshot" })}
               />
-              <Field label="List an approved folder">
+              <Field label="Показать содержимое разрешённой папки">
                 <div className="sp-inline">
                   <input
                     className="sp-input sp-mono"
@@ -175,17 +175,17 @@ export function SkillsOverlay({
                     disabled={!dirPath.trim()}
                     onClick={listDir}
                   >
-                    List
+                    Показать
                   </button>
                 </div>
               </Field>
             </Group>
-            <Group title="Folders JARVIS can read">
-              <Field hint="It can list these and read files inside, asking you each time. It can never run, write, move or delete anything.">
+            <Group title="Папки, которые может читать JARVIS">
+              <Field hint="JARVIS может показывать их содержимое и читать файлы внутри, каждый раз спрашивая вас. Он никогда не сможет запускать, записывать, перемещать или удалять что-либо.">
                 <div className="dirlist">
                   {allowedDirs.length === 0 && (
-                    <StateMessage variant="empty" icon="folder" title="No folders yet">
-                      Add one to let JARVIS read files from it.
+                    <StateMessage variant="empty" icon="folder" title="Папок пока нет">
+                      Добавьте папку, чтобы JARVIS мог читать из неё файлы.
                     </StateMessage>
                   )}
                   {allowedDirs.map((d) => (
@@ -195,7 +195,7 @@ export function SkillsOverlay({
                       </span>
                       <button
                         className="dirlist-rm"
-                        aria-label={`Remove ${d}`}
+                        aria-label={`Удалить ${d}`}
                         onClick={() => onSaveDirs(allowedDirs.filter((x) => x !== d))}
                       >
                         <Icon name="close" size={14} />
@@ -212,7 +212,7 @@ export function SkillsOverlay({
                     onKeyDown={(e) => e.key === "Enter" && addDir()}
                   />
                   <button type="button" className="sp-btn" onClick={addDir}>
-                    Add
+                    Добавить
                   </button>
                 </div>
               </Field>
@@ -229,69 +229,69 @@ export function SkillsOverlay({
 // never sends straight away: "Remind me at 6 pm" would really set a reminder.
 const MOBILE_CAPABILITIES = [
   {
-    group: "Talk and remember",
+    group: "Разговор и память",
     items: [
-      { t: "Answer questions and explain things", say: "Explain how a heat pump works" },
-      { t: "Remember things you tell it", say: "What do you remember about me?" },
+      { t: "Отвечать на вопросы и объяснять", say: "Explain how a heat pump works" },
+      { t: "Запоминать то, что вы рассказываете", say: "What do you remember about me?" },
       {
-        t: "Look at a photo you send",
-        note: "Tap the paperclip in the chat. Needs a Gemini or Vertex AI key.",
+        t: "Просматривать отправленные фотографии",
+        note: "Нажмите на скрепку в чате. Требуется ключ Gemini или Vertex AI.",
       },
       {
-        t: "Short, chatty replies",
-        note: "Turn on conversation mode with the speech-bubble button at the top of Chat.",
+        t: "Короткие разговорные ответы",
+        note: "Включите режим разговора кнопкой с облачком в верхней части чата.",
       },
     ],
   },
   {
-    group: "On this phone",
+    group: "На этом телефоне",
     items: [
-      { t: "Open apps and websites", say: "Open YouTube" },
+      { t: "Открывать приложения и сайты", say: "Open YouTube" },
       {
-        t: "Do tasks inside other apps",
+        t: "Выполнять задачи в других приложениях",
         say: "Open Spotify and play lofi beats",
-        note: "Needs app control: tap it on the home screen's Needs you card.",
+        note: "Требуется управление приложениями: включите его на карточке «Требуется ваше действие» на главном экране.",
       },
-      { t: "Set media volume or mute", say: "Set the volume to 30%" },
-      { t: "Read your clipboard", say: "What's on my clipboard?" },
+      { t: "Настраивать громкость медиа или отключать звук", say: "Set the volume to 30%" },
+      { t: "Читать буфер обмена", say: "What's on my clipboard?" },
     ],
   },
   {
-    group: "Out in the world",
+    group: "Внешний мир",
     items: [
-      { t: "Weather and forecasts", say: "Will it rain tomorrow?" },
-      { t: "News headlines", say: "What's in the tech news today?" },
-      { t: "Places nearby and directions", say: "Find a pharmacy near me" },
-      { t: "Search the web", say: "Search the web for budget wireless earbuds" },
+      { t: "Погода и прогнозы", say: "Will it rain tomorrow?" },
+      { t: "Заголовки новостей", say: "What's in the tech news today?" },
+      { t: "Места поблизости и маршруты", say: "Find a pharmacy near me" },
+      { t: "Искать в интернете", say: "Search the web for budget wireless earbuds" },
     ],
   },
   {
-    group: "Agenda and alarms",
+    group: "Расписание и будильники",
     items: [
-      { t: "Reminders with a real alarm", say: "Remind me at 6 pm to call Mum" },
-      { t: "Timers and alarms in your Clock app", say: "Set a timer for 10 minutes" },
-      { t: "Today's agenda", say: "What's on my agenda today?" },
+      { t: "Напоминания с настоящим будильником", say: "Remind me at 6 pm to call Mum" },
+      { t: "Таймеры и будильники в приложении «Часы»", say: "Set a timer for 10 minutes" },
+      { t: "Расписание на сегодня", say: "What's on my agenda today?" },
     ],
   },
   {
-    group: "Your PC",
+    group: "Ваш ПК",
     items: [
       {
-        t: "Run tasks on your paired Windows PC",
+        t: "Выполнять задачи на сопряжённом ПК с Windows",
         say: "On my PC, open Notepad",
-        note: "Pair it in Settings ▸ Devices.",
+        note: "Сопрягите его в настройках ▸ Устройства.",
       },
     ],
   },
   {
-    group: "This screen",
-    items: [{ t: "Restyle the home screen", say: "Make the accent colour amber" }],
+    group: "Этот экран",
+    items: [{ t: "Изменять стиль главного экрана", say: "Make the accent colour amber" }],
   },
 ];
 
 const CAPABILITIES = [
   {
-    group: "Conversation",
+    group: "Разговор",
     items: [
       "Answer questions, explain, advise",
       "Render charts, tables, schedules and flowcharts",
@@ -303,7 +303,7 @@ const CAPABILITIES = [
     ],
   },
   {
-    group: "Memory",
+    group: "Память",
     items: [
       "Remember durable facts about you across sessions",
       "Recall recent conversation context",
@@ -311,76 +311,76 @@ const CAPABILITIES = [
     ],
   },
   {
-    group: "Your computer",
+    group: "Ваш компьютер",
     items: [
-      "Open and close apps and folders",
-      "Search the web and open links",
-      "Volume up and down, exact volume, mute, media keys",
-      "Lock the screen",
-      "Read your clipboard on request",
+      "Открывать и закрывать приложения и папки",
+      "Искать в интернете и открывать ссылки",
+      "Увеличивать и уменьшать громкость, задавать точную громкость, отключать звук, управлять медиа",
+      "Блокировать экран",
+      "Читать буфер обмена по запросу",
     ],
   },
   {
-    group: "Web browser",
+    group: "Веб-браузер",
     items: [
       "Autopilot: give a whole task, like “play lofi on YouTube”, and it clicks and types until it's done",
-      "You hear the outcome, not the steps",
-      "Reads and summarises a page",
+      "Вы слышите результат, а не шаги",
+      "Читать и кратко пересказывать страницу",
     ],
   },
   {
-    group: "Desktop autopilot",
+    group: "Автопилот рабочего стола",
     items: [
       "Drives desktop apps by their named controls (asks once)",
       "Focuses or launches the right window itself",
       "Kill switch: slam the mouse into the top-left corner, press Stop, or say “disarm”",
     ],
   },
-  { group: "Power (asks first)", items: ["Shut down, restart, sleep, hibernate, log off"] },
+  { group: "Питание (спрашивает заранее)", items: ["Shut down, restart, sleep, hibernate, log off"] },
   {
-    group: "Create and capture",
+    group: "Создание и захват",
     items: [
-      "Screenshots and QR codes",
-      "Generate images (needs a Gemini key)",
-      "Record audio, webcam or screen until you stop",
-      "Make PDFs from text, and open files it created",
+      "Снимки экрана и QR-коды",
+      "Создавать изображения (требуется ключ Gemini)",
+      "Записывать аудио, веб-камеру или экран до остановки",
+      "Создавать PDF из текста и открывать созданные файлы",
     ],
   },
   {
-    group: "Read",
+    group: "Чтение",
     items: [
-      "Read and summarise PDFs",
-      "List approved folders and read approved text files (asks first)",
-      "Look at your screen and answer questions about it",
+      "Читать и кратко пересказывать PDF",
+      "Показывать разрешённые папки и читать разрешённые текстовые файлы (спрашивает заранее)",
+      "Просматривать экран и отвечать на вопросы о нём",
     ],
   },
   {
-    group: "Out in the world",
+    group: "Внешний мир",
     items: [
-      "Current weather and a multi-day forecast",
-      "Nearby places: food, cafés, pharmacies, ATMs, fuel",
-      "Directions and travel time",
-      "Latest news headlines by topic",
+      "Текущая погода и прогноз на несколько дней",
+      "Места поблизости: еда, кафе, аптеки, банкоматы, заправки",
+      "Маршруты и время в пути",
+      "Последние заголовки новостей по темам",
     ],
   },
   {
-    group: "Clock, reminders and routines",
+    group: "Часы, напоминания и процедуры",
     items: [
-      "Alarms and timers in your Clock app",
-      "One-off reminders (agenda plus a real alarm)",
-      "Recurring routines and spoken briefings",
-      "Manage your daily agenda",
+      "Будильники и таймеры в приложении «Часы»",
+      "Разовые напоминания (расписание и настоящий будильник)",
+      "Повторяющиеся процедуры и голосовые сводки",
+      "Управлять ежедневным расписанием",
     ],
   },
   {
-    group: "Learns and adapts",
+    group: "Обучается и адаптируется",
     items: [
       "Playbooks: named multi-step recipes you teach it",
       "Restyle the HUD: colour, background, density",
-      "Show, hide or rearrange panels by voice",
+      "Показывать, скрывать и переставлять панели голосом",
     ],
   },
-  { group: "Apps", items: ["Spotify: play, pause, next, previous, play a song"] },
+  { group: "Приложения", items: ["Spotify: play, pause, next, previous, play a song"] },
 ];
 
 // Everything an item says, for the search box.
@@ -404,8 +404,8 @@ export function CapabilitiesOverlay({ open, onClose, onTry, status, runAction, o
   return (
     <Sheet
       open={open}
-      title={IS_MOBILE ? "Ideas" : "Capabilities"}
-      sub="Things you can ask, in plain words, by voice or in chat"
+      title={IS_MOBILE ? "Идеи" : "Возможности"}
+      sub="Что можно попросить простыми словами — голосом или в чате"
       onClose={onClose}
     >
       <div className="sp-sheet">
@@ -415,8 +415,8 @@ export function CapabilitiesOverlay({ open, onClose, onTry, status, runAction, o
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search what JARVIS can do…"
-            aria-label="Search capabilities"
+            placeholder="Поиск возможностей JARVIS…"
+            aria-label="Поиск возможностей"
           />
         </label>
         {!q && IS_MOBILE && runAction && (
@@ -428,15 +428,15 @@ export function CapabilitiesOverlay({ open, onClose, onTry, status, runAction, o
           </div>
         )}
         {!q && onTry && IS_MOBILE && (
-          <p className="sp-lede">Tap an example to put it in the chat box.</p>
+          <p className="sp-lede">Нажмите на пример, чтобы поместить его в поле чата.</p>
         )}
         {caps.length === 0 && (
           <div className="sp-none">
-            <span>Nothing matches “{query}”.</span>
+            <span>Ничего не найдено по запросу «{query}».</span>
             {onTry && (
               <button type="button" className="btn btn--sm" onClick={() => onTry(query.trim())}>
                 <Icon name="send" size={13} />
-                Ask JARVIS anyway
+                Всё равно спросить JARVIS
               </button>
             )}
           </div>
@@ -458,7 +458,7 @@ export function CapabilitiesOverlay({ open, onClose, onTry, status, runAction, o
                   key={item.t}
                   className="sp-field cap-row"
                   onClick={() => onTry(item.say)}
-                  aria-label={`${item.t}. Try: ${item.say}`}
+                  aria-label={`${item.t}. Попробовать: ${item.say}`}
                 >
                   <span className="cap-text">{body}</span>
                   <Icon name="chat" size={18} className="cap-go" />
@@ -483,14 +483,14 @@ const MEM_KINDS = [
   {
     key: "facts",
     kind: "fact",
-    label: "About you",
+    label: "О вас",
     color: "var(--ac)",
     note: "JARVIS reads these before every reply.",
   },
   {
     key: "playbooks",
     kind: "playbook",
-    label: "Playbooks",
+    label: "Сценарии",
     color: "#6ee7a8",
     note: IS_MOBILE
       ? "Tasks you teach JARVIS by doing them once: record it, test-run it three times, then just say “run <name>”. Not your routines: those are on the home screen."
@@ -499,7 +499,7 @@ const MEM_KINDS = [
   {
     key: "conversations",
     kind: "conversation",
-    label: "Saved chats",
+    label: "Сохранённые чаты",
     color: "#8fa9bd",
     note: "Past conversations. Open one to pick up where you left off.",
   },
@@ -509,21 +509,21 @@ const MEM_KINDS = [
         {
           key: "phrasings",
           kind: "phrasing",
-          label: "Learned phrasings",
+          label: "Изученные формулировки",
           color: "#e8b86e",
           note: "Ways you say a quick command that JARVIS learned from its AI model's answers. Once the model has answered one the same way twice, it runs instantly with no model. Forget one if it does the wrong thing.",
         },
         {
           key: "choices",
           kind: "contactChoice",
-          label: "Contact picks",
+          label: "Выбранные контакты",
           color: "#7fd3e0",
           note: "Which person you meant when a name matched several (“message Priya”). JARVIS offers that person first, “as before”, and still shows the card before anything is sent. Forget one to be asked again.",
         },
         {
           key: "approvals",
           kind: "approval",
-          label: "Approvals",
+          label: "Подтверждения",
           color: "#c49bf0",
           note: "What you usually approve: every Send, Call, phone task and PC action you said yes or no to, kept on this phone. Only a record for now. JARVIS still asks every time. Forget a row to clear its count.",
         },
@@ -531,10 +531,10 @@ const MEM_KINDS = [
     : []),
 ];
 const PLAYBOOK_STATUS = {
-  draft: "Reference",
-  candidate: "Learning",
-  promoted: "Verified",
-  disabled: "Disabled",
+  draft: "Справочный",
+  candidate: "Обучение",
+  promoted: "Проверенный",
+  disabled: "Отключён",
 };
 
 const memTitle = (key, x) =>
@@ -550,11 +550,11 @@ const memTitle = (key, x) =>
             ? `${x.said} ${x.name}`
             : x.name;
 
-/** An approvals row's badge: "Always yes (14)", "12 yes in a row", or the plain counts. */
+/** A badge for the approval counts and streak. */
 function approvalBadge(a) {
-  if (!a.no) return `Always yes (${a.yes})`;
-  if (!a.yes) return `Always no (${a.no})`;
-  return a.streak >= 2 ? `${a.streak} yes in a row` : `${a.yes} yes · ${a.no} no`;
+  if (!a.no) return `Всегда разрешать (${a.yes})`;
+  if (!a.yes) return `Всегда запрещать (${a.no})`;
+  return a.streak >= 2 ? `Разрешения подряд: ${a.streak}` : `${a.yes} да · ${a.no} нет`;
 }
 
 function memDate(ts) {
@@ -566,6 +566,11 @@ function memDate(ts) {
     day: "numeric",
     ...(sameYear ? {} : { year: "numeric" }),
   });
+}
+
+function ruMessageCount(count) {
+  const form = new Intl.PluralRules("ru").select(count);
+  return `${count} ${form === "one" ? "сообщение" : form === "few" ? "сообщения" : "сообщений"}`;
 }
 
 export function MemoryOverlay({
@@ -673,13 +678,13 @@ export function MemoryOverlay({
   return (
     <div className={`memx ${open ? "open" : ""}`} aria-hidden={!open}>
       <div className="memx-scrim" onClick={onClose} />
-      <section className="memx-panel" role="dialog" aria-label="Memory">
+      <section className="memx-panel" role="dialog" aria-label="Память">
         <header className="memx-hd">
           <div className="memx-hd-txt">
-            <span className="memx-kicker">MEMORY</span>
-            <h2 className="memx-title">{IS_MOBILE ? "Memory" : "What JARVIS knows"}</h2>
+            <span className="memx-kicker">ПАМЯТЬ</span>
+            <h2 className="memx-title">{IS_MOBILE ? "Память" : "Что знает JARVIS"}</h2>
             <p className="memx-loc">
-              {pcPaired ? "Kept on this phone and your paired PC." : "Kept on this phone."}
+              {pcPaired ? "Хранится на этом телефоне и сопряжённом ПК." : "Хранится на этом телефоне."}
             </p>
           </div>
           <div className="memx-hd-tools">
@@ -689,11 +694,11 @@ export function MemoryOverlay({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search memory…"
-                aria-label="Search memory"
+                placeholder="Поиск по памяти…"
+                aria-label="Поиск по памяти"
               />
             </label>
-            <button className="memx-close" onClick={onClose} aria-label="Close memory">
+            <button className="memx-close" onClick={onClose} aria-label="Закрыть память">
               <Icon name="close" size={18} />
             </button>
           </div>
@@ -720,12 +725,12 @@ export function MemoryOverlay({
             {/* Before the first snapshot `now` is 0 and t0 a day before the epoch,
                 which printed "Dec 31, 1969". */}
             <span>{memDate(now && t0)}</span>
-            <span>Today</span>
+            <span>Сегодня</span>
           </div>
         </div>
 
         <div className="memx-body">
-          <nav className="memx-nav" aria-label="Memory sections">
+          <nav className="memx-nav" aria-label="Разделы памяти">
             {MEM_KINDS.map((k) => (
               <button
                 key={k.key}
@@ -746,7 +751,7 @@ export function MemoryOverlay({
               </button>
             ))}
             <p className="memx-navnote">
-              Forgetting is permanent. You can also say “forget that…”.
+              Удаление необратимо. Можно также сказать: «забудь об этом…».
             </p>
           </nav>
 
@@ -754,8 +759,8 @@ export function MemoryOverlay({
             {IS_MOBILE && (
               <p className="memx-lede">
                 {pcPaired
-                  ? "What JARVIS knows. Facts and routines are shared with your paired PC, and forgetting one there or here is permanent on both."
-                  : "What JARVIS knows, kept on this phone. Forgetting is permanent."}
+                  ? "Что знает JARVIS. Факты и сценарии доступны на сопряжённом ПК; удаление на телефоне или ПК удалит их везде."
+                  : "Что знает JARVIS и хранит на этом телефоне. Удаление необратимо."}
               </p>
             )}
             <div className="memx-sec-hd">
@@ -768,12 +773,12 @@ export function MemoryOverlay({
                 <input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  aria-label="New fact"
-                  placeholder="Something JARVIS should always know — e.g. I'm vegetarian"
+                  aria-label="Новый факт"
+                  placeholder="То, что JARVIS должен всегда знать — например, я вегетарианец"
                   maxLength={300}
                 />
                 <button type="submit" disabled={!draft.trim()}>
-                  Remember
+                  Запомнить
                 </button>
               </form>
             )}
@@ -788,8 +793,7 @@ export function MemoryOverlay({
                   }}
                 />
                 <span>
-                  Each night, keep what&apos;s worth remembering from your chats (your own words
-                  only, up to five facts){IS_MOBILE ? " — while the phone charges" : ""}
+                  Каждую ночь сохранять из ваших бесед важное (только ваши слова, не более пяти фактов){IS_MOBILE ? " — пока телефон заряжается" : ""}
                 </span>
               </label>
             )}
@@ -813,18 +817,18 @@ export function MemoryOverlay({
 
             {tab === "conversations" && currentCount > 0 && !q && (
               <div className="memx-row memx-row--current">
-                <span className="memx-text">This conversation</span>
-                <span className="memx-meta">{currentCount} messages</span>
+                <span className="memx-text">Этот разговор</span>
+                <span className="memx-meta">{ruMessageCount(currentCount)}</span>
                 <button type="button" className="memx-open" onClick={onOpenChat}>
-                  Open
+                  Открыть
                 </button>
               </div>
             )}
 
-            {!memory && <p className="memx-empty">Reading memory…</p>}
+            {!memory && <p className="memx-empty">Чтение памяти…</p>}
             {memory && q && list.length === 0 && (
               <p className="memx-empty">
-                Nothing in {cur.label.toLowerCase()} matches “{query}”.
+                В разделе «{cur.label.toLowerCase()}» нет совпадений по запросу «{query}».
                 {MEM_KINDS.filter((k) => k.key !== tab && hits[k.key]).map((k) => (
                   <button
                     key={k.key}
@@ -832,7 +836,7 @@ export function MemoryOverlay({
                     className="memx-jump"
                     onClick={() => pick(k.key)}
                   >
-                    {hits[k.key]} in {k.label}
+                    {hits[k.key]} в разделе «{k.label}»
                   </button>
                 ))}
               </p>
@@ -878,18 +882,18 @@ export function MemoryOverlay({
                         <span className="memx-name">{p.name}</span>
                         <span className="memx-badge">{PLAYBOOK_STATUS[p.status] || p.status}</span>
                         <span className="memx-meta">{memDate(p.ts)}</span>
-                        {forgetBtn("playbook", p.id, "Remove")}
+                        {forgetBtn("playbook", p.id, "Удалить")}
                       </div>
                       {p.triggers.length > 0 && (
                         <div className="memx-trig">
-                          <span>When you say</span>
+                          <span>Когда вы говорите</span>
                           {p.triggers.map((t) => (
                             <em key={t}>{t}</em>
                           ))}
                         </div>
                       )}
                       {p.steps && <p className="memx-steps">{p.steps}</p>}
-                      {p.app && <span className="memx-meta">in {p.app}</span>}
+                      {p.app && <span className="memx-meta">в приложении {p.app}</span>}
                       {IS_MOBILE && p.runnable && (
                         <PlaybookDetails
                           playbook={p}
@@ -908,7 +912,7 @@ export function MemoryOverlay({
                       <span className="memx-text">
                         “{p.said}” → {p.does}
                       </span>
-                      <span className="memx-badge">{p.learned ? "Learned" : "Seen once"}</span>
+                      <span className="memx-badge">{p.learned ? "Изучено" : "Видели один раз"}</span>
                       <span className="memx-meta">{memDate(p.ts)}</span>
                       {forgetBtn("phrasing", p.id)}
                     </div>
@@ -946,15 +950,15 @@ export function MemoryOverlay({
                     <div className="memx-row">
                       <span className="memx-text">{c.title}</span>
                       <span className="memx-meta">
-                        {c.count} messages · {memDate(c.ts)}
+                        {ruMessageCount(c.count)} · {memDate(c.ts)}
                       </span>
-                      {forgetBtn("conversation", c.id, "Delete")}
+                      {forgetBtn("conversation", c.id, "Удалить")}
                       <button
                         type="button"
                         className="memx-open"
                         onClick={() => onOpenConversation(c.id)}
                       >
-                        Open
+                        Открыть
                       </button>
                     </div>
                   </li>
@@ -971,9 +975,9 @@ export function MemoryOverlay({
 /** "WIFI" / "4G" / "OFFLINE" … from deviceTelemetry → a readout for the Wi-Fi row. */
 function networkReadout(label) {
   if (!label) return null;
-  if (label === "WIFI") return { text: "On Wi-Fi", tone: "on" };
+  if (label === "WIFI") return { text: "По Wi-Fi", tone: "on" };
   if (/^[2-5]G$/.test(label)) return { text: `On ${label}`, tone: "on" };
-  if (label === "OFFLINE") return { text: "Offline", tone: "warn" };
+  if (label === "OFFLINE") return { text: "Не в сети", tone: "warn" };
   return null;
 }
 
@@ -991,22 +995,22 @@ export function PowerOverlay({ open, onClose, runAction, d = {}, appControlOn, o
 
   if (!IS_MOBILE) {
     return (
-      <Sheet open={open} title="Power" sub="Lock, sleep, restart…" onClose={onClose}>
+      <Sheet open={open} title="Питание" sub="Блокировка, сон, перезапуск…" onClose={onClose}>
         <div className="sp-sheet">
-          <Group title="This PC">
-            <ActionRow icon="lock" title="Lock" onClick={() => power("lock")} />
-            <ActionRow icon="moon" title="Sleep" onClick={() => power("sleep")} />
+          <Group title="Этот ПК">
+            <ActionRow icon="lock" title="Заблокировать" onClick={() => power("lock")} />
+            <ActionRow icon="moon" title="Спящий режим" onClick={() => power("sleep")} />
           </Group>
-          <Group title="Asks before it runs">
-            <ActionRow icon="restart" title="Restart" onClick={() => power("restart")} />
+          <Group title="Спрашивает перед выполнением">
+            <ActionRow icon="restart" title="Перезапустить" onClick={() => power("restart")} />
             <ActionRow
               icon="moon"
-              title="Hibernate"
-              desc="Saves your session, then powers off."
+              title="Гибернация"
+              desc="Сохраняет сеанс, затем выключает компьютер."
               onClick={() => power("hibernate")}
             />
-            <ActionRow icon="logout" title="Log off" onClick={() => power("logoff")} />
-            <ActionRow icon="power" title="Shut down" danger onClick={() => power("shutdown")} />
+            <ActionRow icon="logout" title="Выйти из системы" onClick={() => power("logoff")} />
+            <ActionRow icon="power" title="Выключить" danger onClick={() => power("shutdown")} />
           </Group>
         </div>
       </Sheet>
@@ -1024,9 +1028,9 @@ export function PowerOverlay({ open, onClose, runAction, d = {}, appControlOn, o
         };
 
   return (
-    <Sheet open={open} title="Device" sub="Wi-Fi, sound, battery and app control" onClose={onClose}>
+    <Sheet open={open} title="Устройство" sub="Wi-Fi, звук, батарея и управление приложениями" onClose={onClose}>
       <div className="sp-sheet">
-        <Group title="Connections">
+        <Group title="Подключения">
           <ActionRow
             icon="wifi"
             title="Wi-Fi"
@@ -1042,11 +1046,11 @@ export function PowerOverlay({ open, onClose, runAction, d = {}, appControlOn, o
             onClick={() => openSettings("bluetooth")}
           />
         </Group>
-        <Group title="Sound">
+        <Group title="Звук">
           <ActionRow
             icon="volumeOff"
-            title="Mute media"
-            desc="Sets music and video volume to zero. Calls and alarms still ring."
+            title="Отключить звук медиа"
+            desc="Устанавливает нулевую громкость музыки и видео. Звонки и будильники по-прежнему звучат."
             onClick={async () => setNote(await runAction({ type: "power", command: "mute" }))}
           />
           {note?.summary && (
@@ -1058,27 +1062,27 @@ export function PowerOverlay({ open, onClose, runAction, d = {}, appControlOn, o
           )}
           <ActionRow
             icon="volume"
-            title="Sound settings"
+            title="Настройки звука"
             leaves
             onClick={() => openSettings("sound")}
           />
         </Group>
-        <Group title="Battery">
+        <Group title="Батарея">
           <ActionRow
             icon="battery"
-            title="Battery settings"
+            title="Настройки батареи"
             readout={battery?.text}
             tone={battery?.tone}
             leaves
             onClick={() => openSettings("battery")}
           />
         </Group>
-        <Group title="Phone">
+        <Group title="Телефон">
           <ActionRow
             icon="hand"
-            title="App control"
-            desc="Lets JARVIS tap and type in other apps. Turn on JARVIS in Accessibility."
-            readout={appControlOn == null ? undefined : appControlOn ? "On" : "Off"}
+            title="Управление приложениями"
+            desc="Позволяет JARVIS нажимать и вводить текст в других приложениях. Включите JARVIS в разделе специальных возможностей."
+            readout={appControlOn == null ? undefined : appControlOn ? "Вкл." : "Выкл."}
             tone={appControlOn ? "on" : "warn"}
             leaves
             onClick={() => {
@@ -1089,13 +1093,13 @@ export function PowerOverlay({ open, onClose, runAction, d = {}, appControlOn, o
           />
           <ActionRow
             icon="settings"
-            title="All settings"
+            title="Все настройки"
             leaves
             onClick={() => openSettings("settings")}
           />
         </Group>
         <p className="sp-desc sp-sheet-note">
-          Android doesn&apos;t let apps shut down or restart the phone.
+          Android не позволяет приложениям выключать или перезагружать телефон.
         </p>
       </div>
     </Sheet>
@@ -1106,7 +1110,7 @@ export function PowerOverlay({ open, onClose, runAction, d = {}, appControlOn, o
 // One message, memoized: during streaming only the live message's object identity
 // changes (useWebSocket replaces just that entry), so finalized messages skip both
 // re-render and ResponseRenderer's re-parse. runAction is a stable useCallback.
-const AGENT_SAYS = { handover: "hands this to", ask: "asks", answer: "answers" };
+const AGENT_SAYS = { handover: "передаёт это", ask: "спрашивает", answer: "отвечает" };
 
 // One agent talking to another (brain/agents.ts agentMessage): the phone handing work
 // to the PC's agents and what they hand back, in both agents' colours.
@@ -1116,7 +1120,7 @@ function AgentMessage({ m }) {
   const who = (a) => (
     <span className="agentmsg-who" style={{ "--agent": a.color }}>
       <span className="agent-dot" aria-hidden="true" />
-      {a.name} agent{a.pc && a.id !== "research" ? " (PC)" : ""}
+      {a.name} агент{a.pc && a.id !== "research" ? " (ПК)" : ""}
     </span>
   );
   return (
@@ -1167,7 +1171,7 @@ const ChatMessage = memo(function ChatMessage({
       <div className={`cv-bubble${m.streaming ? " cv-bubble--live" : ""}`}>
         {user ? (
           <>
-            {m.image && <img className="cv-photo" src={m.image} alt="Attached photo" />}
+            {m.image && <img className="cv-photo" src={m.image} alt="Прикреплённое фото" />}
             {m.text}
           </>
         ) : (
@@ -1179,7 +1183,7 @@ const ChatMessage = memo(function ChatMessage({
               onStopTask={onStopTask}
             />
             {m.activityUnavailable && (
-              <p className="chat-tools-overview">Saved tool activity is no longer available.</p>
+              <p className="chat-tools-overview">Сохранённая активность инструмента больше недоступна.</p>
             )}
             <ResponseRenderer text={m.text} actions={m.actions} runAction={runAction} />
           </>
@@ -1188,9 +1192,9 @@ const ChatMessage = memo(function ChatMessage({
       {!user && onSetupProvider && (
         <div className="cv-provider-setup">
           <button type="button" className="sp-btn sp-btn--primary" onClick={onSetupProvider}>
-            Set up an AI provider
+            Настроить ИИ-провайдера
           </button>
-          <p>Your conversation stays here. Close Settings to return, then resend your request.</p>
+          <p>Ваш разговор останется здесь. Закройте настройки, чтобы вернуться, затем отправьте запрос повторно.</p>
         </div>
       )}
       {!user && !m.streaming && m.text && onCopy && (
@@ -1198,10 +1202,10 @@ const ChatMessage = memo(function ChatMessage({
           type="button"
           className="cv-copy"
           onClick={() => onCopy(m.text)}
-          aria-label="Copy reply"
+          aria-label="Копировать ответ"
         >
           <Icon name="copy" size={14} />
-          Copy
+          Копировать
         </button>
       )}
     </div>
@@ -1221,23 +1225,27 @@ function chatPos(messages, i) {
 function timeAgo(ts) {
   if (!ts) return "";
   const s = Math.max(0, Math.floor(Date.now() / 1000 - ts));
-  if (s < 60) return "just now";
+  if (s < 60) return "только что";
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return `${m} мин. назад`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} h ago`;
+  if (h < 24) return `${h} ч назад`;
   const d = Math.floor(h / 24);
-  if (d < 7) return d === 1 ? "yesterday" : `${d} days ago`;
-  return `${Math.floor(d / 7)} wk ago`;
+  if (d < 7) {
+    if (d === 1) return "вчера";
+    const form = new Intl.PluralRules("ru").select(d);
+    return `${d} ${form === "few" ? "дня" : "дней"} назад`;
+  }
+  return `${Math.floor(d / 7)} нед. назад`;
 }
 
 // Starters for an empty chat: one tap sends it. The first three run at once with no AI
 // model (directCommands.ts).
 const STARTERS = [
-  "Turn on the flashlight",
-  "Set a timer for 5 minutes",
+  "Включить фонарик",
+  "Установить таймер на 5 минут",
   "Open YouTube",
-  "What can you do?",
+  "Что ты умеешь?",
 ];
 
 /** The agent row (brain/agents.ts): one chip per agent, each in its own colour; the PC's
@@ -1252,7 +1260,7 @@ export function AgentRow({ active = "auto", pcPaired, onPick }) {
       row.scrollLeft = Math.max(0, chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2);
   }, [active]);
   return (
-    <div className="agent-row" role="radiogroup" aria-label="Agent" ref={rowRef}>
+    <div className="agent-row" role="radiogroup" aria-label="Агент" ref={rowRef}>
       {agentsFor(pcPaired).map((a) => (
         <button
           key={a.id}
@@ -1266,7 +1274,7 @@ export function AgentRow({ active = "auto", pcPaired, onPick }) {
         >
           <span className="agent-dot" aria-hidden="true" />
           {a.name}
-          {a.pc && a.id !== "research" && <span className="agent-pc">PC</span>}
+          {a.pc && a.id !== "research" && <span className="agent-pc">ПК</span>}
         </button>
       ))}
     </div>
@@ -1377,7 +1385,7 @@ export function ChatOverlay({
     el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
   }, [draft, open, histOpen]);
 
-  // Follow the newest message — unless you scrolled up to read; then a "Latest" pill
+  // Follow the newest message — unless you scrolled up to read; then a "Последние" pill
   // brings you back instead of yanking the page on every streamed token.
   const stick = useRef(true);
   const [atBottom, setAtBottom] = useState(true);
@@ -1440,16 +1448,16 @@ export function ChatOverlay({
     return (
       <Sheet
         open={open}
-        title="Recent chats"
+        title="Недавние чаты"
         onClose={onClose}
         onBack={() => setHistOpen(false)}
-        backLabel="Conversation"
+        backLabel="Разговор"
       >
         <div className="sp-sheet">
-          <h2 className="sp-page-title">Recent chats</h2>
+          <h2 className="sp-page-title">Недавние чаты</h2>
           <button type="button" className="sp-btn cv-newchat" onClick={startNewChat}>
             <Icon name="plus" size={16} />
-            New chat
+            Новый чат
           </button>
           {conversations.length > 0 && (
             <label className="sp-search">
@@ -1458,26 +1466,26 @@ export function ChatOverlay({
                 type="search"
                 value={histQuery}
                 onChange={(e) => setHistQuery(e.target.value)}
-                placeholder="Search saved chats…"
-                aria-label="Search saved chats"
+                placeholder="Поиск сохранённых чатов…"
+                aria-label="Поиск сохранённых чатов"
               />
             </label>
           )}
           {conversations.length === 0 ? (
-            <StateMessage variant="empty" icon="history" title="No saved chats yet">
-              Start a new chat and the current one is saved here.
+            <StateMessage variant="empty" icon="history" title="Сохранённых чатов пока нет">
+              Начните новый чат — текущий сохранится здесь.
             </StateMessage>
           ) : shownConvs.length === 0 ? (
-            <p className="sp-none">No saved chat matches “{histQuery}”.</p>
+            <p className="sp-none">Нет сохранённого чата, соответствующего «{histQuery}».</p>
           ) : (
-            <Group title="Saved chats">
+            <Group title="Сохранённые чаты">
               {shownConvs.map((c) => (
                 <div key={c.id} className="sp-field cv-hist-row">
                   <button type="button" className="cv-hist-open" onClick={() => openConv(c.id)}>
                     <span className="sp-label">{c.title}</span>
                     <span className="sp-desc">
                       {timeAgo(c.ts)}
-                      {c.count ? `, ${c.count} message${c.count === 1 ? "" : "s"}` : ""}
+                      {c.count ? `, ${c.count} ${new Intl.PluralRules("ru").select(c.count) === "one" ? "сообщение" : new Intl.PluralRules("ru").select(c.count) === "few" ? "сообщения" : "сообщений"}` : ""}
                     </span>
                   </button>
                   {/* Two taps, as on the desktop: a stray one can't lose a chat. */}
@@ -1486,8 +1494,8 @@ export function ChatOverlay({
                     className={`cv-hist-del${confirmDel === c.id ? " is-armed" : ""}`}
                     aria-label={
                       confirmDel === c.id
-                        ? `Tap again to delete “${c.title}”`
-                        : `Delete “${c.title}”`
+                        ? `Нажмите ещё раз, чтобы удалить «${c.title}»`
+                        : `Удалить «${c.title}»`
                     }
                     onClick={() => {
                       if (confirmDel !== c.id) return setConfirmDel(c.id);
@@ -1496,7 +1504,7 @@ export function ChatOverlay({
                     }}
                     onBlur={() => confirmDel === c.id && setConfirmDel(null)}
                   >
-                    {confirmDel === c.id ? "Delete?" : <Icon name="trash" size={17} />}
+                    {confirmDel === c.id ? "Удалить?" : <Icon name="trash" size={17} />}
                   </button>
                 </div>
               ))}
@@ -1509,7 +1517,7 @@ export function ChatOverlay({
               onClick={clearAll}
               onBlur={() => setConfirmClear(false)}
             >
-              {confirmClear ? "Tap again to delete all" : "Delete all saved chats"}
+              {confirmClear ? "Нажмите ещё раз, чтобы удалить всё" : "Удалить все сохранённые чаты"}
             </button>
           )}
         </div>
@@ -1520,7 +1528,7 @@ export function ChatOverlay({
   return (
     <Sheet
       open={open}
-      title="Conversation"
+      title="Разговор"
       sub={
         messages.length
           ? `${messages.length} message${messages.length === 1 ? "" : "s"} in this chat`
@@ -1536,8 +1544,8 @@ export function ChatOverlay({
               icon="talk"
               label={
                 conversationMode
-                  ? "Conversation mode on: short, natural replies"
-                  : "Conversation mode: short, natural replies"
+                  ? "Режим разговора включён: короткие естественные ответы"
+                  : "Режим разговора: короткие естественные ответы"
               }
               pressed={Boolean(conversationMode)}
               onClick={() => onConversationMode(!conversationMode)}
@@ -1546,13 +1554,13 @@ export function ChatOverlay({
           {onToggleAgents && (
             <HeaderButton
               icon="route"
-              label={agentMode ? "Agents on: pick one below" : "Agents: pick who handles a request"}
+              label={agentMode ? "Агенты включены: выберите ниже" : "Агенты: выберите, кто обработает запрос"}
               pressed={agentMode}
               onClick={onToggleAgents}
             />
           )}
-          <HeaderButton icon="history" label="Recent chats" onClick={showHistory} />
-          <HeaderButton icon="plus" label="New chat (saves this one)" onClick={startNewChat} />
+          <HeaderButton icon="history" label="Недавние чаты" onClick={showHistory} />
+          <HeaderButton icon="plus" label="Новый чат (текущий сохранится)" onClick={startNewChat} />
         </>
       }
       footer={
@@ -1561,9 +1569,9 @@ export function ChatOverlay({
               hover), so the mode says itself here while it is on, with a way out. */}
           {conversationMode && onConversationMode && (
             <div className="cv-mode" role="status">
-              <span>Conversation mode on: short, natural replies</span>
+              <span>Режим разговора включён: короткие естественные ответы</span>
               <button type="button" onClick={() => onConversationMode(false)}>
-                Turn off
+                Выключить
               </button>
             </div>
           )}
@@ -1583,8 +1591,8 @@ export function ChatOverlay({
                 <button
                   type="button"
                   className="cv-attach"
-                  aria-label={IS_MOBILE ? "Attach a photo or file" : "Attach an image or document"}
-                  title={IS_MOBILE ? "Attach a photo or file" : "Attach an image or document"}
+                  aria-label={IS_MOBILE ? "Прикрепить фото или файл" : "Прикрепить изображение или документ"}
+                  title={IS_MOBILE ? "Прикрепить фото или файл" : "Прикрепить изображение или документ"}
                   disabled={busy}
                   onClick={() => fileRef.current?.click()}
                 >
@@ -1608,16 +1616,16 @@ export function ChatOverlay({
               placeholder={
                 agentMode && activeAgent !== "auto"
                   ? `Message the ${agentById(activeAgent).name} agent`
-                  : "Message JARVIS (@ for agents)"
+                  : "Сообщение JARVIS (@ для агентов)"
               }
               enterKeyHint="send"
-              aria-label="Message JARVIS"
+              aria-label="Сообщение JARVIS"
             />
             {busy && onStop && (working || !draft.trim()) ? (
               <button
                 type="button"
                 className="cv-send cv-send--stop"
-                aria-label="Stop"
+                aria-label="Остановить"
                 onClick={onStop}
               >
                 <Icon name="stop" size={18} />
@@ -1627,7 +1635,7 @@ export function ChatOverlay({
               <button
                 type="button"
                 className={`cv-send ${status === "listening" ? "cv-send--listening" : ""}`}
-                aria-label={status === "listening" ? "Stop and send" : "Talk"}
+                aria-label={status === "listening" ? "Остановить и отправить" : "Говорить"}
                 onClick={onListen}
               >
                 <Icon name={status === "listening" ? "stop" : "mic"} size={19} />
@@ -1636,7 +1644,7 @@ export function ChatOverlay({
               <button
                 type="button"
                 className="cv-send"
-                aria-label="Send"
+                aria-label="Отправить"
                 disabled={!draft.trim()}
                 onClick={() => send()}
               >
@@ -1674,7 +1682,7 @@ export function ChatOverlay({
                 <span className="cv-hero" aria-hidden="true">
                   <span className="cv-orb cv-orb--hero" />
                 </span>
-                <p className="cv-empty-title">Standing by, sir.</p>
+                <p className="cv-empty-title">Готов к работе, сэр.</p>
               </>
             )}
             <p className="sp-desc">
@@ -1696,10 +1704,10 @@ export function ChatOverlay({
           <div
             className={`cv-msg cv-msg--jarvis ${messages.at(-1)?.role === "jarvis" ? "cv-msg--cont" : "cv-msg--start"}`}
           >
-            <span className="sp-sr">JARVIS is thinking</span>
+            <span className="sp-sr">JARVIS думает</span>
             <div className="cv-typing" aria-hidden="true">
               <span className="cv-orb cv-orb--live" />
-              <span className="cv-typing-label">Thinking</span>
+              <span className="cv-typing-label">Думаю</span>
               <span className="cv-dots">
                 <i />
                 <i />
@@ -1711,7 +1719,7 @@ export function ChatOverlay({
         {!atBottom && (
           <button type="button" className="cv-jump" onClick={jumpToLatest}>
             <Icon name="arrowDown" size={15} />
-            Latest
+            К последнему сообщению
           </button>
         )}
       </div>
