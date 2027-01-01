@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
 /**
- * Built-in knowledge: electronics, radio, audio/video streams, maths/physics,
- * mechanics/auto, construction/repair, home electrics, business/sales.
+ * Built-in knowledge: programming, modelling/simulations, business models,
+ * systems/security principles, electronics, radio, audio/video streams,
+ * maths/physics, mechanics/auto, construction/repair, home electrics,
+ * business/sales.
  * The full notes ship inside the app (no web search for fundamentals);
  * only a short excerpt on the asked topic enters the prompt, because the
  * local brain's context is 4096 tokens and must not be flooded.
@@ -14,8 +16,36 @@ import mehanikaAvto from "./mehanika-avto.md?raw";
 import stroitelstvoRemont from "./stroitelstvo-remont.md?raw";
 import elektrikaDoma from "./elektrika-doma.md?raw";
 import biznesProdazhi from "./biznes-prodazhi.md?raw";
+import programmirovanie from "./programmirovanie.md?raw";
+import modelirovanie from "./modelirovanie.md?raw";
+import biznesModeli from "./biznes-modeli.md?raw";
+import sistemyBezopasnost from "./sistemy-bezopasnost.md?raw";
 
 const TOPICS: { words: RegExp; title: string; text: string }[] = [
+  {
+    words:
+      /программирован|python|javascript|typescript|алгоритм|база данных|sql\b|git\b|скрипт|фронтенд|бэкенд|функци[яюи] в коде|ошибка в программе|написать код|код на/i,
+    title: "Программирование",
+    text: programmirovanie,
+  },
+  {
+    words:
+      /моделирован|симуляц|монте-карло|сценари[йя] развития|обратная связь в систем|анализ чувствительности|агентная модель|модель системы|смоделировать/i,
+    title: "Моделирование и симуляции",
+    text: modelirovanie,
+  },
+  {
+    words:
+      /бизнес-модел|подписк|маркетплейс|франшиз|монетизац|freemium|фримиум|\bltv\b|\bcac\b|churn|отток клиент|юнит-экономик|модель заработка/i,
+    title: "Бизнес-модели",
+    text: biznesModeli,
+  },
+  {
+    words:
+      /безопасност|сигнализац|датчик движени|контроль доступа|модель угроз|уязвимост|шифрован|аутентификац|видеонаблюдени|охранн|периметр|фишинг/i,
+    title: "Системы и безопасность",
+    text: sistemyBezopasnost,
+  },
   {
     words:
       /электрик|розетк|выключател|дифавтомат|узо\b|щиток|электрощит|проводк|заземлени|люстр|230\s*в|трёхфаз|трехфаз/i,
@@ -68,7 +98,7 @@ const TOPICS: { words: RegExp; title: string; text: string }[] = [
 
 /** Prompt excerpt for the topics the question touches, "" when none. */
 export function knowledgePromptHint(question: string): string {
-  // At most two topics: eight excerpts would flood the local brain's context.
+  // At most two topics: twelve excerpts would flood the local brain's context.
   const hit = TOPICS.filter((t) => t.words.test(question)).slice(0, 2);
   if (!hit.length) return "";
   const parts = hit.map((t) => `### ${t.title}\n${excerpt(t.text, question)}`);
