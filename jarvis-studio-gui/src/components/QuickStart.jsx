@@ -6,12 +6,12 @@ import { cleanTopBar } from "../brain/mobile/topBarConfig";
 import "./quick-start.css";
 
 const GUIDE = [
-  { label: "Talk", icon: "mic", detail: "Tap the mic or orb to speak. Type in the message box whenever you prefer." },
-  { label: "Chat", icon: "chat", detail: "Open your conversations, revisit replies or start a new chat." },
-  { label: "Memory", icon: "memory", detail: "Review what JARVIS remembers. Add or remove saved facts here." },
-  { label: "Skills", icon: "skills", detail: "Choose a specialist or open activities like reading and step-by-step guides." },
-  { label: "Ideas", icon: "caps", detail: "See what you can ask and try an example request." },
-  { label: "Shortcuts", icon: "layout", detail: "Your top bar is yours. Next, pick the controls you want within reach." },
+  { label: "Разговор", icon: "mic", detail: "Нажмите на микрофон или сферу, чтобы говорить. Если хотите, вводите текст в поле сообщения." },
+  { label: "Чат", icon: "chat", detail: "Открывайте свои разговоры, просматривайте ответы или начинайте новый чат." },
+  { label: "Память", icon: "memory", detail: "Просматривайте то, что запомнил JARVIS. Здесь можно добавлять и удалять сохранённые факты." },
+  { label: "Навыки", icon: "skills", detail: "Выберите специалиста или откройте такие возможности, как чтение и пошаговые инструкции." },
+  { label: "Идеи", icon: "caps", detail: "Узнайте, о чём можно спросить, и попробуйте пример запроса." },
+  { label: "Быстрые действия", icon: "layout", detail: "Верхняя панель — ваша. Далее выберите элементы управления, которые хотите держать под рукой." },
 ];
 
 export default function QuickStart({ preferences, onFinish }) {
@@ -50,35 +50,35 @@ export default function QuickStart({ preferences, onFinish }) {
   return (
     <Sheet
       open
-      title="Welcome to JARVIS"
+      title="Добро пожаловать в JARVIS"
       onClose={skip}
       onBack={step ? () => setStep(0) : undefined}
-      backLabel="Introduction"
+      backLabel="Введение"
       className="quick-start"
       bodyRef={body}
       footer={
         <div className="quick-start__footer">
-          <button type="button" className="btn btn--ghost" onClick={skip}>Skip for now</button>
+          <button type="button" className="btn btn--ghost" onClick={skip}>Пропустить пока</button>
           <button type="button" className="btn btn--primary" onClick={step ? () => onFinish(draft) : () => setStep(1)}>
-            {step ? "Use these shortcuts" : "Choose shortcuts"}
+            {step ? "Использовать эти быстрые действия" : "Выбрать быстрые действия"}
             <Icon name="chevronRight" size={17} />
           </button>
         </div>
       }
     >
-      <div className="quick-start__progress" aria-label={`Step ${step + 1} of 2`}>
+      <div className="quick-start__progress" aria-label={`Шаг ${step + 1} из 2`}>
         <span className={step === 0 ? "is-current" : ""} />
         <span className={step === 1 ? "is-current" : ""} />
-        <small>{step + 1} of 2</small>
+        <small>{step + 1} из 2</small>
       </div>
       <h1 className="quick-start__title" ref={heading} tabIndex={-1}>
-        {step ? "Your bar. Your shortcuts." : "Know your way around."}
+        {step ? "Ваша панель. Ваши быстрые действия." : "Освойтесь в JARVIS."}
       </h1>
       {step ? (
         <TopBarEditor value={draft} onChange={setDraft} showHeading={false} />
       ) : (
         <>
-          <p className="quick-start__lede">A quick introduction, then make yourself at home.</p>
+          <p className="quick-start__lede">Короткое знакомство — и вы почувствуете себя как дома.</p>
           <ol className="quick-start__guide">
             {GUIDE.map(({ label, icon, detail }) => (
               <li key={label}>

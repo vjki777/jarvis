@@ -33,5 +33,5 @@ it("shows the phone's switch and what the phone answers", async () => {
 it("says so when the phone can't be read", async () => {
   const view = await render(vi.fn().mockResolvedValue(null));
   expect(view.root.findAll((n) => n.props.role === "switch")).toHaveLength(0);
-  expect(text(view.root.findByProps({ role: "status" }))).toMatch(/Couldn.t read/);
+  expect(text(view.root.findByProps({ role: "status" }))).toMatch(/Не удалось прочитать/);
 });

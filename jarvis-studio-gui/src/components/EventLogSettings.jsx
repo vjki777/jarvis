@@ -15,28 +15,28 @@ import { Group, More, Toggle, Warn } from "./Sheet";
 const SOURCES = [
   {
     key: "notifications",
-    label: "Keep a week of notifications",
-    off: "When on, JARVIS keeps the notifications you get (app, chat, sender, text) for 7 days, on this phone only, so you can ask “what did I miss?”.",
+    label: "Хранить уведомления за неделю",
+    off: "При включении JARVIS хранит полученные уведомления (приложение, чат, отправитель, текст) в течение 7 дней только на этом телефоне, чтобы вы могли спросить: «что я пропустил?».",
   },
   {
     key: "calls",
-    label: "Keep calls",
-    off: "When on, calls and missed calls your phone app shows (who, when) are kept too. Read from its notifications: no call-log permission.",
+    label: "Хранить звонки",
+    off: "При включении также сохраняются входящие и пропущенные звонки, которые показывает телефонное приложение (кто и когда). Данные читаются из его уведомлений: разрешение на журнал звонков не требуется.",
   },
   {
     key: "calendar",
-    label: "Include calendar events",
-    off: "When on, events on your phone's calendar that started in the time you ask about are included (title, place).",
+    label: "Включать события календаря",
+    off: "При включении учитываются события в календаре телефона, начавшиеся в период, о котором вы спрашиваете (название, место).",
   },
   {
     key: "arrivals",
-    label: "Keep when I get home",
-    off: "When on, getting home (your home Wi-Fi after being away) is kept.",
+    label: "Хранить информацию о возвращении домой",
+    off: "При включении сохраняется информация о возвращении домой (подключение к домашней сети Wi-Fi после отсутствия).",
   },
   {
     key: "screen",
-    label: "Keep what “this” reads",
-    off: "When on, the words JARVIS reads off a screen when you ask about “this” are kept (password fields are never read).",
+    label: "Хранить прочитанное с экрана",
+    off: "При включении сохраняется текст, который JARVIS считывает с экрана, когда вы спрашиваете об этом (поля с паролями никогда не считываются).",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function EventLogSettings() {
   const shown = SOURCES.filter((s) => switches[s.key]);
   const needsAccess = switches.notifications?.on || switches.calls?.on;
   return (
-    <Group title="What did I miss">
+    <Group title="Что я пропустил">
       {shown.map((s) => {
         const sw = switches[s.key];
         return (
@@ -72,8 +72,8 @@ export default function EventLogSettings() {
             label={s.label}
             hint={
               sw.on
-                ? `On. ${sw.count ?? 0} kept on this phone; each is deleted after 7 days. Turning this off deletes them.`
-                : `Off. ${s.off}`
+                ? `Включено. На этом телефоне хранится: ${sw.count ?? 0}; каждая запись удаляется через 7 дней. При выключении все записи удаляются.`
+                : `Выключено. ${s.off}`
             }
             checked={sw.on}
             onChange={(on) => {
@@ -84,23 +84,23 @@ export default function EventLogSettings() {
       })}
       {needsAccess && state.access === false && (
         <div className="sp-field">
-          <Warn>JARVIS needs notification access to see new notifications and calls.</Warn>
+          <Warn>JARVIS требуется доступ к уведомлениям, чтобы видеть новые уведомления и звонки.</Warn>
           <button type="button" className="sp-btn" onClick={() => void requestNotificationAccess()}>
-            Turn on notification access
+            Включить доступ к уведомлениям
           </button>
         </div>
       )}
       {switches.calendar?.on && state.calendarAccess === false && (
         <div className="sp-field">
-          <Warn>JARVIS needs calendar access to include calendar events.</Warn>
+          <Warn>JARVIS требуется доступ к календарю, чтобы включать события календаря.</Warn>
           <button type="button" className="sp-btn" onClick={() => void requestCalendarPermission()}>
-            Allow calendar access
+            Разрешить доступ к календарю
           </button>
         </div>
       )}
       {switches.arrivals?.on && state.homes === 0 && (
         <div className="sp-field">
-          <Warn>JARVIS doesn&apos;t know your home Wi-Fi yet. At home, mark it:</Warn>
+          <Warn>JARVIS пока не знает вашу домашнюю сеть Wi-Fi. Дома отметьте её:</Warn>
           <button
             type="button"
             className="sp-btn"
@@ -110,19 +110,20 @@ export default function EventLogSettings() {
               if (next) setState(next);
             }}
           >
-            This Wi-Fi is home
+            Эта сеть Wi-Fi — домашняя
           </button>
         </div>
       )}
       <div className="sp-field">
-        <More label="What is kept, and what isn't">
-          Messages are kept one by one with the app and the chat they came in, so a “Mum” in another
-          app is not your Mum. Ongoing notifications (music, downloads) and JARVIS&apos;s own are
-          skipped; codes in messages are hidden before JARVIS reads them. Say “forget what Rahul
-          sent” or “forget the last hour” and those entries are deleted for good, even if the app
-          shows them again. Nothing leaves the phone until you ask, and then only what you asked
-          about goes to the chat model, marked as other people&apos;s words. Nothing in a message
-          can make JARVIS send, call or change anything.
+        <More label="Что хранится, а что нет">
+          Сообщения хранятся по отдельности вместе с приложением и чатом, в котором они появились, поэтому
+          «Мама» в другом приложении — не ваша мама. Текущие уведомления (музыка, загрузки) и собственные
+          уведомления JARVIS пропускаются; коды в сообщениях скрываются до того, как JARVIS их прочитает.
+          Скажите «забудь, что прислал Rahul» или «забудь последний час» — эти записи будут удалены
+          окончательно, даже если приложение покажет их снова. Ничего не покидает телефон, пока вы не
+          попросите об этом, и тогда в чатовую модель отправляется только запрошенная вами информация,
+          помеченная как слова других людей. Ничто в сообщении не может заставить JARVIS отправить сообщение,
+          позвонить или что-либо изменить.
         </More>
       </div>
     </Group>

@@ -93,11 +93,11 @@ it("shows last night's counts beside the button and shares that night's file", a
     nights: [last, nightFile("2026-12-15")],
   });
   const view = await render();
-  expect(status(view)).toBe("Last night: 9 passed, 6 skipped.");
+  expect(status(view)).toBe("Прошлой ночью: 9 пройдено, 6 пропущено.");
   expect(text(view.root.findByProps({ className: "sp-selftest-passed" }))).toContain(
     "Media volume",
   );
-  await act(async () => button(view, "Share that night").props.onClick());
+  await act(async () => button(view, "Поделиться результатами за эту ночь").props.onClick());
   expect(native.artifactAction).toHaveBeenCalledWith(
     "share",
     "jarvis-self-test-2026-12-16.json",
@@ -111,7 +111,7 @@ it("names an older night by its date, and counts a failure", async () => {
     nights: [nightFile("2026-12-14", { passed: 8, failed: 1, skipped: 6 }), { not: "a night" }],
   });
   const view = await render();
-  expect(status(view)).toMatch(/^Night of .*14.*: 8 passed, 1 failed, 6 skipped\.$/);
+  expect(status(view)).toMatch(/^Ночь .*14.*: 8 пройдено, 1 не пройдено, 6 пропущено\.$/);
 });
 
 /** The card's own rows: the first host element under each child of `.sp-well`. */
@@ -144,7 +144,7 @@ it("keeps every row inside the card's padding (device run 2026-12-17)", async ()
       />,
     );
   });
-  await act(async () => button(view, "Run self-test").props.onClick());
+  await act(async () => button(view, "Запустить самопроверку").props.onClick());
   expect(text(view.root.findByProps({ className: "sp-selftest-passed" }))).toContain(
     "Media volume",
   );

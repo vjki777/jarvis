@@ -57,24 +57,24 @@ export default function MobileQuickControls({
   }, [open]);
 
   const items = [
-    { label: "Chat", icon: "chat", run: onChat, state: unread ? "New reply" : undefined },
-    { label: "Memory", icon: "memory", run: onMemory },
-    { label: "Skills", icon: "skills", run: onSkills },
-    { label: "Ideas", detail: "Things you can ask", icon: "caps", run: onIdeas },
-    { label: "Artifacts", detail: "Pages, documents, code", icon: "note", run: onArtifacts },
+    { label: "Чат", icon: "chat", run: onChat, state: unread ? "Новый ответ" : undefined },
+    { label: "Память", icon: "memory", run: onMemory },
+    { label: "Навыки", icon: "skills", run: onSkills },
+    { label: "Идеи", detail: "Что можно спросить", icon: "caps", run: onIdeas },
+    { label: "Артефакты", detail: "Страницы, документы, код", icon: "note", run: onArtifacts },
     {
-      label: "Activities",
-      detail: "Read, steps & gestures",
+      label: "Активности",
+      detail: "Чтение, шаги и жесты",
       icon: "hand",
       run: onGestures,
-      state: cameraActive ? "Camera on" : undefined,
+      state: cameraActive ? "Камера включена" : undefined,
     },
-    { label: "Tasks", icon: "activity", run: onTasks, state: taskActive ? "Running" : undefined },
-    { label: "PC & TV", icon: "monitor", run: onDevices },
-    { label: "Phone controls", icon: "power", run: onPhone },
-    { label: "Appearance", icon: "palette", run: onCustomize },
-    { label: "Settings", icon: "settings", run: onSettings },
-    { label: "Docs", detail: "How to use JARVIS", icon: "help", run: onDocs },
+    { label: "Задачи", icon: "activity", run: onTasks, state: taskActive ? "Выполняется" : undefined },
+    { label: "ПК и ТВ", icon: "monitor", run: onDevices },
+    { label: "Управление телефоном", icon: "power", run: onPhone },
+    { label: "Внешний вид", icon: "palette", run: onCustomize },
+    { label: "Настройки", icon: "settings", run: onSettings },
+    { label: "Документация", detail: "Как пользоваться JARVIS", icon: "help", run: onDocs },
   ];
   const config = cleanTopBar(preferences);
   const handlers = {
@@ -86,7 +86,7 @@ export default function MobileQuickControls({
     appearance: onCustomize,
     phone: onPhone,
   };
-  const shortLabels = { devices: "Devices", appearance: "Look", phone: "Phone" };
+  const shortLabels = { devices: "Устройства", appearance: "Вид", phone: "Телефон" };
   return (
     <>
       <div className="mobile-app-bar">
@@ -94,7 +94,7 @@ export default function MobileQuickControls({
           type="button"
           className="mobile-app-bar__nav"
           ref={trigger}
-          aria-label={unread ? "Open menu, new reply" : "Open menu"}
+          aria-label={unread ? "Открыть меню, новый ответ" : "Открыть меню"}
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen(true)}
@@ -105,7 +105,7 @@ export default function MobileQuickControls({
         <div
           className={`mobile-app-bar__actions${config.showLabels ? " has-labels" : ""}`}
           role="group"
-          aria-label="Quick controls"
+          aria-label="Быстрые элементы управления"
         >
           {config.buttons.map((id) => (
             <button
@@ -115,17 +115,17 @@ export default function MobileQuickControls({
               aria-label={
                 id === "sound"
                   ? muted
-                    ? "Unmute JARVIS"
-                    : "Mute JARVIS"
+                    ? "Включить звук JARVIS"
+                    : "Отключить звук JARVIS"
                   : id === "menu"
-                    ? "Open menu"
+                    ? "Открыть меню"
                     : TOP_BAR_ACTIONS[id].label
               }
               title={
                 id === "sound"
                   ? muted
-                    ? "Unmute JARVIS"
-                    : "Mute JARVIS"
+                    ? "Включить звук JARVIS"
+                    : "Отключить звук JARVIS"
                   : TOP_BAR_ACTIONS[id].label
               }
               aria-pressed={id === "sound" ? Boolean(muted) : undefined}
@@ -140,7 +140,7 @@ export default function MobileQuickControls({
               />
               {config.showLabels && (
                 <span>
-                  {id === "sound" && muted ? "Muted" : shortLabels[id] || TOP_BAR_ACTIONS[id].label}
+                  {id === "sound" && muted ? "Без звука" : shortLabels[id] || TOP_BAR_ACTIONS[id].label}
                 </span>
               )}
             </button>
@@ -149,12 +149,12 @@ export default function MobileQuickControls({
       </div>
       <Sheet
         open={open}
-        title="Menu"
+        title="Меню"
         onClose={closeMenu}
         className="mobile-tools-sheet"
         bodyRef={menuBody}
       >
-        <nav className="mobile-tools-list" aria-label="Tools and preferences">
+        <nav className="mobile-tools-list" aria-label="Инструменты и настройки">
           {items.map(({ label, detail, icon, run, state }) => (
             <button
               type="button"
@@ -186,21 +186,21 @@ export default function MobileQuickControls({
           }}
         >
           <Icon name="edit" size={20} />
-          <span className="mobile-tools-item__text">Edit top bar</span>
+          <span className="mobile-tools-item__text">Изменить верхнюю панель</span>
           <Icon name="chevronRight" size={15} />
         </button>
         <button
           type="button"
           className="mobile-tools-item mobile-tools-sound"
           role="switch"
-          aria-label="Spoken replies"
+          aria-label="Голосовые ответы"
           aria-checked={!muted}
           onClick={onMute}
         >
           <Icon name={muted ? "mute" : "volume"} size={20} />
           <span className="mobile-tools-item__text">
-            <span>Spoken replies</span>
-            <small>{muted ? "Text only" : "Replies play aloud"}</small>
+            <span>Голосовые ответы</span>
+            <small>{muted ? "Только текст" : "Ответы озвучиваются"}</small>
           </span>
           <span className="mobile-tools-switch" aria-hidden="true" />
         </button>

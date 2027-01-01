@@ -27,35 +27,35 @@ export default function VoicePicker({ value, onChange }) {
 
   const missing = Boolean(value) && voices !== null && !voices.some((v) => v.name === value);
   return (
-    <Field label="Voice">
+    <Field label="Голос">
       <select
-        aria-label="Voice"
+        aria-label="Голос"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={voices === null}
       >
-        <option value="">Automatic — the best voice for your language</option>
-        {missing && <option value={value}>{value} (not installed)</option>}
+        <option value="">Автоматически — лучший голос для вашего языка</option>
+        {missing && <option value={value}>{value} (не установлен)</option>}
         {(voices ?? []).map((v) => (
           <option key={v.name} value={v.name}>
             {v.language} · {v.name}
-            {v.network ? " · online" : ""}
+            {v.network ? " · онлайн" : ""}
           </option>
         ))}
       </select>
       <p className="sp-desc">
         {voices === null
-          ? "Loading the phone's voices…"
+          ? "Загрузка голосов телефона…"
           : voices.length
-            ? "Applies when you save changes. More voices come from the phone's speech settings."
-            : "No voices are installed yet. Add one in the phone's speech settings."}
+            ? "Применяется после сохранения изменений. Дополнительные голоса можно добавить в настройках речи телефона."
+            : "Голоса ещё не установлены. Добавьте голос в настройках речи телефона."}
       </p>
       <button
         type="button"
         className="sp-btn"
         onClick={() => void androidPlatform.system.control("speech")}
       >
-        Open speech settings
+        Открыть настройки речи
       </button>
     </Field>
   );

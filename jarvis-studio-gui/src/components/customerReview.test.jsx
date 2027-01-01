@@ -75,12 +75,12 @@ it("defaults to Sound and Settings without Search or branding", async () => {
   expect(view.root.findAllByProps({ role: "status" })).toHaveLength(0);
   expect(button(view.root, "Command palette")).toBeUndefined();
   expect(text(view.root)).not.toContain("JARVIS");
-  await act(async () => button(view.root, "Mute JARVIS").props.onClick());
+  await act(async () => button(view.root, "Отключить звук JARVIS").props.onClick());
   await act(async () => button(view.root, "Settings").props.onClick());
   expect(mute).toHaveBeenCalledOnce();
   expect(settings).toHaveBeenCalledOnce();
   await act(async () => view.update(<MobileQuickControls muted onMute={mute} />));
-  expect(button(view.root, "Unmute JARVIS").props["aria-pressed"]).toBe(true);
+  expect(button(view.root, "Включить звук JARVIS").props["aria-pressed"]).toBe(true);
   await act(async () => view.unmount());
 });
 
@@ -114,17 +114,17 @@ it("keeps every tool reachable through an optional Menu button", async () => {
     />,
   );
   for (const [label, key] of [
-    ["Activities", "onGestures"],
-    ["Tasks", "onTasks"],
-    ["PC & TV", "onDevices"],
-    ["Phone controls", "onPhone"],
-    ["Appearance", "onCustomize"],
-    ["Settings", "onSettings"],
+    ["Активности", "onGestures"],
+    ["Задачи", "onTasks"],
+    ["ПК и ТВ", "onDevices"],
+    ["Управление телефоном", "onPhone"],
+    ["Внешний вид", "onCustomize"],
+    ["Настройки", "onSettings"],
   ]) {
-    await act(async () => button(view.root, "Open menu").props.onClick());
+    await act(async () => button(view.root, "Открыть меню").props.onClick());
     await act(async () => button(view.root, label).props.onClick());
     expect(callbacks[key]).toHaveBeenCalledOnce();
-    expect(button(view.root, "Open menu").props["aria-expanded"]).toBe(false);
+    expect(button(view.root, "Открыть меню").props["aria-expanded"]).toBe(false);
   }
   await act(async () => view.unmount());
 });
@@ -135,18 +135,18 @@ it("always has the ☰, whatever the saved shortcuts, and it leads to Chat, Memo
     <MobileQuickControls {...nav} preferences={{ buttons: ["sound"], showStatus: false }} />,
   );
   for (const [label, key] of [
-    ["Chat", "onChat"],
-    ["Memory", "onMemory"],
-    ["Skills", "onSkills"],
-    ["Ideas", "onIdeas"],
+    ["Чат", "onChat"],
+    ["Память", "onMemory"],
+    ["Навыки", "onSkills"],
+    ["Идеи", "onIdeas"],
   ]) {
-    await act(async () => button(view.root, "Open menu").props.onClick());
+    await act(async () => button(view.root, "Открыть меню").props.onClick());
     await act(async () => button(view.root, label).props.onClick());
     expect(nav[key]).toHaveBeenCalledOnce();
   }
   // a reply that came in with the chat closed shows on the ☰ (the tab bar used to carry it)
   await act(async () => view.update(<MobileQuickControls {...nav} unread />));
-  expect(button(view.root, "Open menu, new reply")).toBeDefined();
+  expect(button(view.root, "Открыть меню, новый ответ")).toBeDefined();
   await act(async () => view.unmount());
 });
 
@@ -163,7 +163,7 @@ it("edits button order, status and labels live and can reset without losing acce
   const view = await render(<Editable />);
   const actions = () =>
     view.root
-      .findByProps({ "aria-label": "Quick controls" })
+      .findByProps({ "aria-label": "Быстрые элементы управления" })
       .findAllByType("button")
       .map((node) => node.props["aria-label"]);
   expect(button(view.root, "Remove Settings").props.disabled).toBe(true);
@@ -171,21 +171,21 @@ it("edits button order, status and labels live and can reset without losing acce
   await act(async () => button(add(), "Tasks").props.onClick());
   expect(button(add(), "Menu").props.disabled).toBeUndefined();
   await act(async () => button(view.root, "Move Tasks left").props.onClick());
-  expect(actions()).toEqual(["Mute JARVIS", "Tasks", "Settings"]);
+  expect(actions()).toEqual(["Отключить звук JARVIS", "Tasks", "Settings"]);
   await act(async () => button(view.root, "Remove Sound").props.onClick());
   await act(async () => button(add(), "Menu").props.onClick());
   expect(button(view.root, "Remove Settings").props.disabled).toBe(false);
   await act(async () => button(view.root, "Remove Settings").props.onClick());
-  expect(actions()).toEqual(["Tasks", "Open menu"]);
+  expect(actions()).toEqual(["Tasks", "Открыть меню"]);
   const toggle = (name) =>
     view.root
       .findAllByProps({ role: "switch" })
       .find((node) => node.type === "input" && node.props["aria-label"] === name);
   await act(async () => toggle("Show button labels").props.onChange({ target: { checked: true } }));
   expect(view.root.findAllByProps({ role: "status" })).toHaveLength(0);
-  expect(text(view.root.findByProps({ "aria-label": "Quick controls" }))).toBe("TasksMenu");
+  expect(text(view.root.findByProps({ "aria-label": "Быстрые элементы управления" }))).toBe("TasksMenu");
   await act(async () => button(view.root, "Reset top bar").props.onClick());
-  expect(actions()).toEqual(["Mute JARVIS", "Settings"]);
+  expect(actions()).toEqual(["Отключить звук JARVIS", "Settings"]);
   // idle says nothing: the status only shows while JARVIS is doing something
   expect(view.root.findAllByProps({ role: "status" })).toHaveLength(0);
   await act(async () => view.unmount());
@@ -201,7 +201,7 @@ it("lets the user add all shortcuts and keeps every selected control reachable",
     const available = view.root.findByProps({ "aria-label": "Add top bar button" });
     await act(async () => button(available, TOP_BAR_ACTIONS[id].label).props.onClick());
   }
-  const selected = view.root.findByProps({ "aria-label": "Quick controls" }).findAllByType("button");
+  const selected = view.root.findByProps({ "aria-label": "Быстрые элементы управления" }).findAllByType("button");
   expect(selected).toHaveLength(Object.keys(TOP_BAR_ACTIONS).length);
   expect(selected.map((item) => item.props["aria-label"])).toContain("Phone controls");
   await act(async () => view.unmount());
@@ -210,15 +210,15 @@ it("lets the user add all shortcuts and keeps every selected control reachable",
 it("introduces the controls before shortcut selection and commits only the chosen draft", async () => {
   const finish = vi.fn();
   const view = await render(<QuickStart preferences={{ buttons: ["settings"] }} onFinish={finish} />);
-  expect(text(view.root)).toContain("Ideas");
+  expect(text(view.root)).toContain("Идеи");
   expect(view.root.findAllByProps({ "aria-label": "Add top bar button" })).toHaveLength(0);
-  await act(async () => button(view.root, "Choose shortcuts").props.onClick());
+  await act(async () => button(view.root, "Выбрать быстрые действия").props.onClick());
   for (const id of ["tasks", "devices", "activities", "phone"]) {
     const available = view.root.findByProps({ "aria-label": "Add top bar button" });
     await act(async () => button(available, TOP_BAR_ACTIONS[id].label).props.onClick());
   }
   expect(finish).not.toHaveBeenCalled();
-  await act(async () => button(view.root, "Use these shortcuts").props.onClick());
+  await act(async () => button(view.root, "Использовать эти быстрые действия").props.onClick());
   expect(finish).toHaveBeenCalledWith({ showStatus: true, showLabels: false, buttons: ["settings", "tasks", "devices", "activities", "phone"] });
   await act(async () => view.unmount());
 });
@@ -227,7 +227,7 @@ it("skips the tour without replacing existing shortcut preferences", async () =>
   const finish = vi.fn();
   const preferences = cleanTopBar({ buttons: ["menu", "devices", "tasks", "phone"], showLabels: true });
   const view = await render(<QuickStart preferences={preferences} onFinish={finish} />);
-  await act(async () => button(view.root, "Skip for now").props.onClick());
+  await act(async () => button(view.root, "Пропустить пока").props.onClick());
   expect(finish).toHaveBeenCalledWith(preferences);
   await act(async () => view.unmount());
 });
@@ -353,18 +353,18 @@ it("offers provider setup inside a pending conversation and preserves its draft"
     providerRequired: true,
   };
   const view = await render(<ChatOverlay {...props} />);
-  const input = view.root.findByProps({ "aria-label": "Message JARVIS" });
+  const input = view.root.findByProps({ "aria-label": "Сообщение JARVIS" });
   await act(async () => input.props.onChange({ target: { value: "Keep this draft" } }));
-  await act(async () => button(view.root, "Set up an AI provider").props.onClick());
+  await act(async () => button(view.root, "Настроить ИИ-провайдера").props.onClick());
   expect(setup).toHaveBeenCalledOnce();
   await act(async () => view.update(<ChatOverlay {...props} open={false} />));
   expect(view.root.findAllByType("input")).toHaveLength(0);
   await act(async () => view.update(<ChatOverlay {...props} providerRequired={false} />));
-  expect(view.root.findByProps({ "aria-label": "Message JARVIS" }).props.value).toBe(
+  expect(view.root.findByProps({ "aria-label": "Сообщение JARVIS" }).props.value).toBe(
     "Keep this draft",
   );
   expect(text(view.root)).toContain("Plan a short walk");
-  expect(button(view.root, "Set up an AI provider")).toBeUndefined();
+  expect(button(view.root, "Настроить ИИ-провайдера")).toBeUndefined();
   await act(async () => view.unmount());
 });
 

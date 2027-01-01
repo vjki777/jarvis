@@ -9,7 +9,7 @@ import { Group } from "./Sheet";
 import Icon from "./Icon";
 
 const LAMP = { fix: "sp-lamp--warn", unknown: "", ok: "sp-lamp--on" };
-const WORD = { fix: "Needs you", unknown: "Not checked", ok: "OK" };
+const WORD = { fix: "Требуется действие", unknown: "Не проверено", ok: "Готово" };
 
 export default function SetupCheck({ sysInfo, pcState, onNavigate, onPair, onTest }) {
   const [report, setReport] = useState(null);
@@ -55,12 +55,12 @@ export default function SetupCheck({ sysInfo, pcState, onNavigate, onPair, onTes
   };
 
   return (
-    <Group title="Check my setup">
+    <Group title="Проверить настройки">
       <div className="sp-field sc-head">
         <p className="sp-desc">
           {report
             ? report.summary
-            : "One tap checks your AI key, the phone's permissions, background running and everything waiting on them, and offers a fix for each."}
+            : "Одно нажатие проверит ключ AI, разрешения телефона, работу в фоне и всё, что от них зависит, а также предложит способ исправить каждую проблему."}
         </p>
         <button
           type="button"
@@ -68,7 +68,7 @@ export default function SetupCheck({ sysInfo, pcState, onNavigate, onPair, onTes
           onClick={() => void run()}
           disabled={running}
         >
-          {running ? "Checking…" : report ? "Check again" : "Check my setup"}
+          {running ? "Проверка…" : report ? "Проверить снова" : "Проверить настройки"}
         </button>
       </div>
       {report?.items.map((it) => (

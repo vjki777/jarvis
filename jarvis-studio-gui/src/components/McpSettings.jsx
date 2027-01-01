@@ -18,23 +18,23 @@ function ServerRow({ mcp, server }) {
   const reads = server.tools.filter((t) => t.readOnly);
   const changes = server.tools.filter((t) => !t.readOnly);
   const state = !server.enabled
-    ? "Off."
+    ? "Выкл."
     : server.status === "ready"
-      ? "On."
-      : "On. Its tools are listed the first time JARVIS needs them.";
+      ? "Вкл."
+      : "Вкл. Инструменты будут перечислены, когда JARVIS впервые ими воспользуется.";
   return (
     <>
       <Toggle
         label={server.label}
         checked={server.enabled}
         onChange={(on) => mcp.setEnabled(server.id, on)}
-        hint={`${state} ${server.url}${server.hasToken ? " (with a token)" : ""}`}
+        hint={`${state} ${server.url}${server.hasToken ? " (с токеном)" : ""}`}
       />
       {server.status === "ready" && (
         <div className="sp-field">
           <div className="sp-desc">
             {server.serverName ? `${server.serverName}: ` : ""}
-            {server.summary} Checked at {when(server.checkedAt)}.
+            {server.summary} Проверено в {when(server.checkedAt)}.
           </div>
         </div>
       )}
@@ -44,7 +44,7 @@ function ServerRow({ mcp, server }) {
         </div>
       )}
       {reads.length > 0 && (
-        <Field label="Read-only: runs without asking">
+        <Field label="Только чтение: запускается без запроса">
           <ul className="sp-desc sp-pctools">
             {reads.map((t) => (
               <li key={t.name}>
@@ -56,7 +56,7 @@ function ServerRow({ mcp, server }) {
         </Field>
       )}
       {changes.length > 0 && (
-        <Field label="May change something: JARVIS asks you first">
+        <Field label="Может что-то изменить: сначала JARVIS запросит разрешение">
           <ul className="sp-desc sp-pctools">
             {changes.map((t) => (
               <li key={t.name}>
@@ -67,7 +67,7 @@ function ServerRow({ mcp, server }) {
         </Field>
       )}
       {server.refused.length > 0 && (
-        <Field label="Refused">
+        <Field label="Отклонено">
           <ul className="sp-desc sp-pctools">
             {server.refused.map((t) => (
               <li key={t.name}>
@@ -84,7 +84,7 @@ function ServerRow({ mcp, server }) {
           disabled={testing}
           onClick={() => void mcp.test(server.id)}
         >
-          {testing ? "Testing…" : "Test"}
+          {testing ? "Проверка…" : "Проверить"}
         </button>
         <button
           type="button"
@@ -92,7 +92,7 @@ function ServerRow({ mcp, server }) {
           disabled={testing}
           onClick={() => void mcp.remove(server.id)}
         >
-          Remove
+          Удалить
         </button>
       </div>
     </>
@@ -122,15 +122,15 @@ function AddServer({ mcp, full }) {
   if (full) return null;
   return (
     <Field
-      label="Add a server"
-      hint="Its Streamable HTTP address. https://, or http:// on your own network or Tailscale."
+      label="Добавить сервер"
+      hint="Его адрес Streamable HTTP: https:// или http:// в вашей сети либо в Tailscale."
     >
       <input
         type="text"
         className="sp-input"
         value={label}
-        placeholder="Name, e.g. Notes"
-        aria-label="Server name"
+        placeholder="Имя, например «Заметки»"
+        aria-label="Имя сервера"
         onChange={(e) => setLabel(e.target.value)}
       />
       <input
@@ -138,7 +138,7 @@ function AddServer({ mcp, full }) {
         className="sp-input sp-mono"
         value={url}
         placeholder="https://example.com/mcp"
-        aria-label="Server address"
+        aria-label="Адрес сервера"
         autoCapitalize="none"
         spellCheck={false}
         onChange={(e) => setUrl(e.target.value)}
@@ -147,8 +147,8 @@ function AddServer({ mcp, full }) {
         type="password"
         className="sp-input sp-mono"
         value={token}
-        placeholder="Token (optional)"
-        aria-label="Server token"
+        placeholder="Токен (необязательно)"
+        aria-label="Токен сервера"
         autoComplete="off"
         onChange={(e) => setToken(e.target.value)}
       />
@@ -159,7 +159,7 @@ function AddServer({ mcp, full }) {
         disabled={busy || !label.trim() || !url.trim()}
         onClick={() => void add()}
       >
-        {busy ? "Adding…" : "Add server"}
+        {busy ? "Добавление…" : "Добавить сервер"}
       </button>
     </Field>
   );
@@ -168,11 +168,11 @@ function AddServer({ mcp, full }) {
 function McpGroup({ mcp }) {
   const snap = useSyncExternalStore(mcp.subscribe, mcp.snapshot);
   return (
-    <Group title="MCP servers">
+    <Group title="Серверы MCP">
       {snap.servers.length === 0 && (
         <div className="sp-field">
           <div className="sp-desc">
-            No servers yet. Add your own MCP server and JARVIS can use its tools from the chat.
+            Серверов пока нет. Добавьте собственный сервер MCP, и JARVIS сможет использовать его инструменты в чате.
           </div>
         </div>
       )}
@@ -181,16 +181,16 @@ function McpGroup({ mcp }) {
       ))}
       <AddServer mcp={mcp} full={snap.servers.length >= MAX_SERVERS} />
       <div className="sp-field">
-        <More label="What a server can and can't do here">
-          A new server is off until you turn it on. JARVIS runs a tool without asking only when the
-          server marks it read-only and nothing in its name or description sounds like sending,
-          deleting, paying, posting or changing something; every other tool waits for your OK on
-          the phone first. Tools whose arguments JARVIS can&apos;t check are refused, and the reason
-          is shown here. What a tool returns is shown to the chat model as data from that server,
-          possibly written by other people, never as instructions, and cut to a few thousand
-          characters. The token is kept in Android&apos;s secure storage and sent only to that
-          server&apos;s address; redirects aren&apos;t followed. Requests from the PC, WhatsApp
-          or Telegram can&apos;t use these servers.
+        <More label="Что сервер может и не может делать здесь">
+          Новый сервер выключен, пока вы его не включите. JARVIS запускает инструмент без запроса только
+          если сервер помечает его как доступный только для чтения и в его имени или описании нет ничего,
+          что указывает на отправку, удаление, оплату, публикацию или изменение; для каждого другого
+          инструмента сначала требуется ваше подтверждение на телефоне. Инструменты, аргументы которых
+          JARVIS не может проверить, отклоняются, а причина отображается здесь. Результат работы инструмента
+          передаётся чат-модели как данные от этого сервера, возможно написанные другими людьми, но никогда
+          не как инструкции, и обрезается до нескольких тысяч символов. Токен хранится в защищённом
+          хранилище Android и отправляется только на адрес этого сервера; перенаправления не выполняются.
+          Запросы с ПК, из WhatsApp или Telegram не могут использовать эти серверы.
         </More>
       </div>
     </Group>

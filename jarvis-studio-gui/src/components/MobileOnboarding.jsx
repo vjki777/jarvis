@@ -132,7 +132,7 @@ function KeyField({ provider, label, purpose, optional, value, onChange, check, 
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
-        aria-label={json ? `${label} JSON key` : `${label} API key`}
+        aria-label={json ? `${label} JSON-ключ` : `${label} API-ключ`}
       />
       {note && (
         <p className="ob-note" role={check.state === "unverified" ? undefined : "alert"}>
@@ -206,7 +206,7 @@ export default function MobileOnboarding({ onSave, onExplore }) {
   const startLabel = saving
     ? "Запускаю…"
     : checking
-      ? "Checking keys…"
+      ? "Проверяю ключи…"
       : blocked
         ? "Исправь ключ выше"
         : !ready
@@ -333,10 +333,10 @@ export default function MobileOnboarding({ onSave, onExplore }) {
             <details className="ob-how">
               <summary>Как взять этот файл?</summary>
               <ol>
-                <li>In Google Cloud, open IAM &amp; Admin → Service accounts.</li>
-                <li>Create a service account and give it the Vertex AI User role.</li>
-                <li>Open it, then Keys → Add key → Create new key → JSON.</li>
-                <li>Pick the downloaded file here with Выбрать файл.</li>
+                <li>В Google Cloud открой IAM &amp; Admin → Service accounts.</li>
+                <li>Создай аккаунт сервиса и назначь ему роль Vertex AI User.</li>
+                <li>Открой его, затем выбери Keys → Add key → Create new key → JSON.</li>
+                <li>Выбери здесь скачанный файл с помощью кнопки «Выбрать файл».</li>
               </ol>
             </details>
             <KeyField
@@ -383,7 +383,7 @@ export default function MobileOnboarding({ onSave, onExplore }) {
         <div className="ob-foot">
           {saveFailed && (
             <p className="ob-error" role="alert">
-              Couldn&apos;t save to this phone&apos;s secure storage. Try again.
+              Не удалось сохранить данные в защищённое хранилище телефона. Попробуй ещё раз.
             </p>
           )}
           <button type="button" className="ob-start" disabled={!canStart} onClick={start}>

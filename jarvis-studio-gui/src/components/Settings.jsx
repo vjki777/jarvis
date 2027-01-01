@@ -40,11 +40,11 @@ import { localBrainStatus, downloadLocalModel, LOCAL_MODELS, selectedLocalModel,
 // can actually serve (Vertex curated / Gemini-key / Groq / local Ollama). Kept
 // deliberately tiny; the live discovered list supersedes it.
 const FALLBACK_GROUPS = [
-  { label: "Auto", opts: [{ value: "auto", label: "Auto — pick the best model per request" }] },
+  { label: "Авто", opts: [{ value: "auto", label: "Авто — выбирать лучшую модель для каждого запроса" }] },
 ];
 
 const MOBILE_FALLBACK_GROUPS = [
-  { label: "Auto", opts: [{ value: "auto", label: "Auto — pick the best free-tier model" }] },
+  { label: "Авто", opts: [{ value: "auto", label: "Авто — выбирать лучшую бесплатную модель" }] },
 ];
 
 // Settings ▸ Voice ▸ Languages I speak: what speech-to-text listens for (stt.ts
@@ -57,47 +57,106 @@ const SPEECH_LANGUAGE_OPTS = [
   },
   {
     value: "en",
-    label: "English",
-    hint: "Speech is written as English, even when a word isn't.",
+    label: "Английский",
+    hint: "Речь распознаётся как английская, даже если отдельные слова произнесены иначе.",
   },
   {
     value: "en-hi",
-    label: "English and Hindi",
-    hint: "Hinglish is written in Roman letters, the way you'd type it: “torch on karo aur volume kam karo”.",
+    label: "Английский и хинди",
+    hint: "Hinglish записывается латинскими буквами — так, как вы бы его напечатали: «torch on karo aur volume kam karo».",
   },
   {
     value: "auto",
-    label: "Any language (detect it)",
-    hint: "Each request is written in the language you spoke. Instant phone commands are English only; anything else is answered by the AI model.",
+    label: "Любой язык (определять автоматически)",
+    hint: "Каждый запрос записывается на языке вашей речи. Мгновенные команды телефона — только на английском; на всё остальное отвечает модель ИИ.",
   },
 ];
 
 const TTS_OPTS = [
-  { value: "piper", label: "Piper — offline neural voice, free", short: "Piper" },
-  { value: "elevenlabs", label: "ElevenLabs — premium cloud, needs a key", short: "ElevenLabs" },
-  { value: "chirp", label: "Google Chirp 3 HD — on your GCP credits", short: "Chirp 3 HD" },
-  { value: "edge-tts", label: "Edge TTS — online", short: "Edge TTS" },
-  { value: "pyttsx3", label: "pyttsx3 — offline, robotic", short: "pyttsx3" },
-  { value: "off", label: "Off", short: "Off" },
+  { value: "piper", label: "Piper — офлайн-нейроголос, бесплатно", short: "Piper" },
+  { value: "elevenlabs", label: "ElevenLabs — премиальный облачный сервис, нужен ключ", short: "ElevenLabs" },
+  { value: "chirp", label: "Google Chirp 3 HD — за счёт кредитов GCP", short: "Chirp 3 HD" },
+  { value: "edge-tts", label: "Edge TTS — онлайн", short: "Edge TTS" },
+  { value: "pyttsx3", label: "pyttsx3 — офлайн, роботизированный", short: "pyttsx3" },
+  { value: "off", label: "Выкл.", short: "Выкл." },
 ];
 
 const PROVIDER_NAME = {
-  auto: "Auto",
+  auto: "Авто",
   vertex: "Vertex AI",
   gemini: "Gemini",
   groq: "Groq",
   openrouter: "OpenRouter",
   nvidia: "NVIDIA NIM",
   mistral: "Mistral",
-  offline: "Offline",
+  offline: "Выкл.",
 };
 
 // The phone's index: the everyday pages, then the rest folded under one Advanced row.
 const MOBILE_SECTIONS = [
   ["", ["voice", "keys", "models", "linked", "interface", "about", "doctor"]],
-  ["Advanced", ["location", "calendar", "files", "skills", "routing", "gestures", "diagnostics"]],
+  ["Дополнительно", ["location", "calendar", "files", "skills", "routing", "gestures", "diagnostics"]],
 ];
 const ADVANCED_IDS = MOBILE_SECTIONS[1][1];
+
+// Local brain (llama.cpp + Qwen3): owner picks the size. 12 GB RAM phone:
+// 1.7B light (1.3 GB) / 4B strong (2.5 GB, recommended) / 8B max (5.0 GB,
+// slower, heats). Model downloads once per size, then plain chat works
+// offline with no keys. Cloud stays backup / tool driver.
+function LocalBrainGroup() {
+  const [st, setSt] = useState(null);
+  const [err, setErr] = useState("");
+  const [sel, setSel] = useState(() => selectedLocalModel());
+  useEffect(() => {
+    let live = true;
+    const tick = async () => {
+      const s = await localBrainStatus(true);
+      if (live) setSt(s);
+    };
+    tick();
+    const id = setInterval(tick, 3000);
+    return () => { live = false; clearInterval(id); };
+  }, [sel]);
+  if (!st?.available) return null;
+  const pct = st.downloadTotal ? Math.round((st.downloadDone / st.downloadTotal) * 100) : 0;
+  const present = (id) => st.models?.find((m) => m.id === id)?.present;
+  return (
+    <Group title="Локальный мозг">
+      <div className="sp-field">
+        <div className="sp-desc">
+          Обычный чат сначала использует эту модель на телефоне. Облачные API остаются резервом; фото и задачи с инструментами могут потребовать облако. Модель скачивается один раз и работает без ключей и интернета.
+        </div>
+        {LOCAL_MODELS.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            disabled={st.downloading}
+            aria-pressed={sel === m.id}
+            onClick={() => { selectLocalModel(m.id); setSel(m.id); }}
+          >
+            {sel === m.id ? "● " : "○ "}{m.title} · {m.sizeGb} · {m.note}{present(m.id) ? " · уже на телефоне" : ""}
+          </button>
+        ))}
+        {st.downloading && <div className="sp-desc">Скачивание: {pct}%</div>}
+        {err && <Warn>{err}</Warn>}
+        {!present(sel) && (
+          <button
+            type="button"
+            disabled={st.downloading}
+            onClick={async () => {
+              setErr("");
+              try { setSt(await downloadLocalModel(sel)); }
+              catch (e) { setErr(String(e?.message ?? e)); }
+            }}
+          >
+            {st.downloading ? "Скачивается…" : "Скачать выбранный мозг"}
+          </button>
+        )}
+        {present(sel) && <div className="sp-desc">Выбранный мозг на телефоне и работает.</div>}
+      </div>
+    </Group>
+  );
+}
 
 const isGemini = (m) => /^(gemini|gemma)/i.test(m || "");
 
@@ -117,9 +176,9 @@ function RemoveKey({ name, configured, onSave }) {
         onSave({ [name]: "" }); // an empty value deletes the stored secret
       }}
       onBlur={() => setArmed(false)}
-      title="Delete this saved key"
+      title="Удалить сохранённый ключ"
     >
-      {armed ? "Confirm remove" : "Remove"}
+      {armed ? "Подтвердить удаление" : "Удалить"}
     </button>
   );
 }
@@ -143,7 +202,7 @@ function KeyField({
       <div className="sp-key-hd">
         <span className="sp-label">{label}</span>
         <span className={`sp-lamp ${configured ? "sp-lamp--on" : ""}`}>
-          {status || (configured ? "Connected" : "Not set")}
+          {status || (configured ? "Подключено" : "Не задано")}
         </span>
         {removeName && <RemoveKey name={removeName} configured={configured} onSave={onSave} />}
       </div>
@@ -154,7 +213,7 @@ function KeyField({
         rows={multiline ? 2 : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={configured ? "Saved. Paste a new key to replace it" : placeholder}
+        placeholder={configured ? "Сохранено. Вставьте новый ключ для замены" : placeholder}
         autoComplete="off"
         spellCheck={false}
       />
@@ -188,21 +247,21 @@ function QuotaPanel() {
     if (s < 60) return `${s}s`;
     if (s < 3600) return `${Math.round(s / 60)} min`;
     if (s < 86400) return `${Math.round(s / 3600)}h`;
-    return "tomorrow";
+    return "завтра";
   };
 
   return (
-    <Group title="Rate limits">
+    <Group title="Ограничения частоты">
       <div className="sp-field">
         {benched.length === 0 ? (
           <div className="sp-status">
-            <span className="sp-lamp sp-lamp--on">All routes available</span>
+            <span className="sp-lamp sp-lamp--on">Все маршруты доступны</span>
           </div>
         ) : (
           <>
             <div className="sp-status">
               <span className="sp-lamp sp-lamp--warn">
-                {benched.length} resting after a rate limit
+                {benched.length} ожидают после ограничения частоты
               </span>
               <button
                 type="button"
@@ -212,14 +271,14 @@ function QuotaPanel() {
                   setSnap(quota.snapshot());
                 }}
               >
-                Clear all
+                Очистить всё
               </button>
             </div>
             <div className="sp-table">
               {benched.map((b) => (
                 <div className="quota-row" key={`${b.route}`}>
                   <span className="quota-route">{b.route.split("\u001f").join(" / ")}</span>
-                  <span className="quota-eta">back in {label(b.secondsLeft)}</span>
+                  <span className="quota-eta">Доступен через {label(b.secondsLeft)}</span>
                 </div>
               ))}
             </div>
@@ -227,13 +286,14 @@ function QuotaPanel() {
         )}
         {remaining.length > 0 && (
           <div className="sp-desc">
-            Reported remaining:{" "}
+            Осталось по данным провайдеров:{" "}
             {remaining.map(([k, v]) => `${k.split("\u001f").pop()} ${v}`).join(", ")}
           </div>
         )}
         <More>
-          A route is one model on one key. After a rate limit JARVIS rests that route and uses the
-          next one instead of failing. Clearing only helps if you&apos;ve fixed the cause.
+          Маршрут — это одна модель с одним ключом. При достижении лимита JARVIS временно
+          приостанавливает этот маршрут и использует следующий. Очистка помогает только после
+          устранения причины.
         </More>
       </div>
     </Group>
@@ -246,23 +306,23 @@ function QuotaPanel() {
  * each request goes to the weakest model that is still good enough, falling through
  * to the next on failure. Re-ranked on its own whenever a key is added or removed.
  */
-const TIER_LABEL = { fast: "Fast", mid: "Everyday", flagship: "Flagship" };
-const SOURCE_LABEL = { benchmark: "Benchmark", llm: "Estimated", guess: "Unscored" };
+const TIER_LABEL = { fast: "Быстрый", mid: "Повседневный", flagship: "Флагманский" };
+const SOURCE_LABEL = { benchmark: "Бенчмарк", llm: "Оценка", guess: "Без оценки" };
 
 function RoutingSection({ routing, onRerank }) {
   const r = routing || {};
   const models = r.models || [];
   const c = r.counts || {};
   return (
-    <Group title="Model ranking">
+    <Group title="Ранжирование моделей">
       <div className="sp-field">
         <div className="sp-status">
           <span className={`sp-lamp ${models.length ? "sp-lamp--on" : ""}`}>
             {r.in_progress
-              ? "Ranking…"
+              ? "Ранжирование…"
               : models.length
-                ? `${models.length} models ranked`
-                : "Not ranked yet"}
+                ? `${models.length} моделей ранжировано`
+                : "Ещё не ранжировано"}
           </span>
           {onRerank && (
             <button
@@ -270,9 +330,9 @@ function RoutingSection({ routing, onRerank }) {
               className="sp-btn sp-btn--quiet"
               disabled={!!r.in_progress}
               onClick={onRerank}
-              title="Re-read every provider's models and look up the ones without benchmark data again"
+              title="Повторно прочитать модели всех провайдеров и снова найти данные бенчмарков для моделей без оценки"
             >
-              {r.in_progress ? "Ranking…" : "Re-rank"}
+              {r.in_progress ? "Ранжирование…" : "Ранжировать заново"}
             </button>
           )}
         </div>
@@ -280,16 +340,16 @@ function RoutingSection({ routing, onRerank }) {
             replaces the computed summary instead of repeating it. */}
         {models.length === 0 && !r.in_progress ? (
           <div className="sp-desc">
-            JARVIS ranks your models once it can see them. Until then it uses its built-in Gemini
-            and Groq tiers.
+            JARVIS ранжирует модели, когда получает их список. До этого используются встроенные
+            уровни Gemini и Groq.
           </div>
         ) : (
           !r.in_progress && (
             <div className="sp-desc">
               {r.last_result ||
-                `${c.benchmark || 0} of ${models.length} scored from benchmarks` +
-                  (c.llm ? `, ${c.llm} estimated` : "") +
-                  (c.guess ? `, ${c.guess} not scored yet` : "") +
+                `${c.benchmark || 0} из ${models.length} оценены по бенчмаркам` +
+                  (c.llm ? `, ${c.llm} оценены` : "") +
+                  (c.guess ? `, ${c.guess} пока без оценки` : "") +
                   "."}
             </div>
           )
@@ -308,7 +368,7 @@ function RoutingSection({ routing, onRerank }) {
               <span className={`route-note route-src--${m.source}`}>
                 {m.provider}, {(SOURCE_LABEL[m.source] || m.source).toLowerCase()}
                 {m.basis ? ` (${m.basis})` : ""}
-                {!m.tools ? ". Chat only, no tool calling" : ""}
+                {!m.tools ? ". Только чат, вызов инструментов недоступен" : ""}
               </span>
             </div>
           ))}
@@ -316,16 +376,15 @@ function RoutingSection({ routing, onRerank }) {
       )}
       <div className="sp-field">
         <More>
-          Each request gets the weakest tier that can handle it: quick chat goes to Fast, everyday
-          commands to Everyday, hard reasoning to Flagship. If that model fails or hits a rate
-          limit, the next one in line takes over, then stronger tiers, then weaker. The ranking
-          refreshes on its own when you add or remove a key.
+          Каждый запрос получает самый слабый подходящий уровень: быстрый чат — «Быстрый», обычные
+          команды — «Повседневный», сложные рассуждения — «Флагманский». Если модель не отвечает
+          или достигает ограничения частоты, её заменяет следующая, затем более сильные и слабые уровни.
+          Ранжирование обновляется автоматически при добавлении или удалении ключа.
           <br />
           <br />
-          Scores come from the Artificial Analysis Intelligence Index ({r.catalog ||
-            "benchmark"}{" "}
-          snapshot). Models it doesn&apos;t cover are estimated by {r.estimated_by || "an LLM"} with
-          Google Search when you press Re-rank.
+          Оценки взяты из снимка Artificial Analysis Intelligence Index ({r.catalog ||
+            "benchmark"}). Модели, которых там нет, оценивает {r.estimated_by || "LLM"} с помощью
+          поиска Google после нажатия «Ранжировать заново».
         </More>
       </div>
     </Group>
@@ -400,7 +459,7 @@ export default function Settings({
   const localOpts = modelGroups.find((g) => g.kind === "local")?.opts ?? [];
   // "" means no override, which the brain treats exactly like "auto".
   const [model, setModel] = useState((sysInfo.model_override ?? sysInfo.model) || "auto");
-  // Provider EDITION: vertex | gemini | groq (| offline on desktop). Keep the
+  // Провайдер EDITION: vertex | gemini | groq (| offline on desktop). Keep the
   // reported mode verbatim — coercing vertex→gemini silently kicked mobile users
   // off their Vertex AI (GCP credit) tier every time they saved Settings.
   const [providerMode, setProviderMode] = useState(
@@ -476,16 +535,16 @@ export default function Settings({
     if (!file) return;
     setImportingSkill(true);
     try {
-      if (file.size > MAX_SKILL_FILE_CHARS * 4) throw new Error("The skill file is too large.");
+      if (file.size > MAX_SKILL_FILE_CHARS * 4) throw new Error("Файл навыка слишком большой.");
       const imported = parseSkillFile(file.name, await file.text());
       const current = loadSkills();
-      if (current.length >= MAX_SKILLS) throw new Error("You have reached the 50-skill limit.");
+      if (current.length >= MAX_SKILLS) throw new Error("Достигнут предел в 50 навыков.");
       const next = [...current, imported];
       saveSkills(next);
       setSkills(next);
-      setSkillMessage(`Imported “${imported.name}”. Review its instructions, then enable it.`);
+      setSkillMessage(`Навык «${imported.name}» импортирован. Проверьте инструкции и включите его при необходимости.`);
     } catch (error) {
-      setSkillMessage(error?.message || "Could not import this skill.");
+      setSkillMessage(error?.message || "Не удалось импортировать этот навык.");
     } finally {
       input.value = "";
       setImportingSkill(false);
@@ -496,9 +555,9 @@ export default function Settings({
     try {
       saveSkills(next);
       setSkills(next);
-      setSkillMessage("Skill library saved.");
+      setSkillMessage("Библиотека навыков сохранена.");
     } catch (error) {
-      setSkillMessage(error?.message || "Could not save the skill library.");
+      setSkillMessage(error?.message || "Не удалось сохранить библиотеку навыков.");
     }
   };
 
@@ -583,13 +642,13 @@ export default function Settings({
     setSaveError("");
     try {
       if ((await onSave(buildCfg())) === false) {
-        setSaveError("Some settings could not be saved. Check the warning and try again.");
+        setSaveError("Не удалось сохранить некоторые настройки. Проверьте предупреждение и повторите попытку.");
         return;
       }
       onRefreshModels && onRefreshModels();
       onClose();
     } catch (error) {
-      setSaveError(error?.message || "Could not save settings. Please try again.");
+      setSaveError(error?.message || "Не удалось сохранить настройки. Повторите попытку.");
     } finally {
       setSaving(false);
     }
@@ -603,47 +662,47 @@ export default function Settings({
 
   const desktopModelsPage = (
     <>
-      <Group title="Provider">
+      <Group title="Провайдер">
         <Field>
           <select
             className="sp-input"
             value={providerMode}
             onChange={(e) => setProviderMode(e.target.value)}
-            aria-label="AI provider"
+            aria-label="Провайдер ИИ"
           >
-            <option value="vertex">Vertex AI — Gemini on your Google Cloud credits</option>
-            <option value="gemini">Gemini API key — with Groq as fallback</option>
-            <option value="offline">Offline — a local Ollama model, no cloud</option>
+            <option value="vertex">Vertex AI — Gemini за счёт кредитов Google Cloud</option>
+            <option value="gemini">Ключ Gemini API — Groq как резерв</option>
+            <option value="offline">Офлайн — локальная модель Ollama, без облака</option>
           </select>
           {providerMode === "vertex" &&
             (sysInfo.has_vertex_sa ? (
               <div className="sp-desc">
-                Billed to your Google Cloud project through your gcloud login. Login detected.
+                Оплата идёт с вашего проекта Google Cloud через вход gcloud. Вход обнаружен.
               </div>
             ) : (
               <Warn>
-                No gcloud login found. Run <code>gcloud auth application-default login</code>.
+                Вход в gcloud не найден. Выполните <code>gcloud auth application-default login</code>.
               </Warn>
             ))}
           {providerMode === "gemini" &&
             (sysInfo.has_gemini_key ? (
-              <div className="sp-desc">Gemini runs on your API key. Vertex stays off.</div>
+              <div className="sp-desc">Gemini работает с вашим ключом API. Vertex отключён.</div>
             ) : (
-              <Warn>Add a Gemini key in API keys.</Warn>
+              <Warn>Добавьте ключ Gemini в разделе ключей API.</Warn>
             ))}
         </Field>
         {providerMode === "offline" && (
           <>
             <Field
-              label="Local model"
-              hint="Slower and less capable than the cloud tiers. Commands still work."
+              label="Локальная модель"
+              hint="Медленнее и менее мощная, чем облачные уровни. Команды по-прежнему работают."
             >
               <select
                 className="sp-input"
                 value={offlineModel}
                 onChange={(e) => setOfflineModel(e.target.value)}
               >
-                <option value="">Auto — first installed model</option>
+                <option value="">Авто — первая установленная модель</option>
                 {localOpts.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -652,12 +711,12 @@ export default function Settings({
               </select>
               {localOpts.length === 0 && (
                 <Warn>
-                  No local models at {ollamaUrl}. Install Ollama, then pull one, e.g.{" "}
+                  Нет локальных моделей по адресу {ollamaUrl}. Установите Ollama и загрузите модель, например{" "}
                   <code>ollama pull llama3.1</code>.
                 </Warn>
               )}
             </Field>
-            <Field label="Ollama address">
+            <Field label="Адрес Ollama">
               <input
                 type="text"
                 className="sp-input sp-mono"
@@ -670,7 +729,7 @@ export default function Settings({
         )}
       </Group>
 
-      <Group title="Chat model">
+      <Group title="Модель чата">
         <Field>
           <select
             className="sp-input"
@@ -678,7 +737,7 @@ export default function Settings({
             onChange={(e) => {
               if (e.target.value !== "__custom") setModel(e.target.value);
             }}
-            aria-label="Chat model"
+            aria-label="Модель чата"
           >
             {modelGroups.map((g) => (
               <optgroup key={g.label} label={g.label}>
@@ -689,55 +748,55 @@ export default function Settings({
                 ))}
               </optgroup>
             ))}
-            {!allValues.includes(model) && <option value="__custom">Custom: {model}</option>}
+            {!allValues.includes(model) && <option value="__custom">Своя: {model}</option>}
           </select>
           {geminiSelected && sysInfo.has_vertex_sa && (
-            <div className="sp-desc">Served through Vertex AI on your Google Cloud credits.</div>
+            <div className="sp-desc">Работает через Vertex AI за счёт кредитов Google Cloud.</div>
           )}
           {geminiSelected && !sysInfo.has_vertex_sa && !sysInfo.has_gemini_key && (
             <Warn>
-              This is a Gemini model. Add a Gemini key in API keys, or sign in to Vertex with
+              Это модель Gemini. Добавьте ключ Gemini в разделе ключей API или войдите в Vertex через
               gcloud.
             </Warn>
           )}
           {imageModelSelected && (
             <Warn>
-              Image models only make images, so saving keeps Auto for chat. Ask JARVIS for an image
-              and it uses this model on its own.
+              Модели изображений создают только изображения, поэтому после сохранения для чата останется «Авто».
+              Попросите JARVIS создать изображение — он сам использует эту модель.
             </Warn>
           )}
           {nativeAudio && (
             <div className="sp-desc">
-              Native-audio models talk through Google&apos;s Live API: full-duplex voice with
-              barge-in, no Whisper or TTS. Typed messages use a Gemini text model. Needs Vertex or a
-              Gemini key.
+              Модели с нативным аудио работают через Google Live API: двусторонний голос с перебиванием,
+              без Whisper и TTS. Для текстовых сообщений используется текстовая модель Gemini. Нужен Vertex или
+              ключ Gemini.
             </div>
           )}
           <details className="sp-more" open={!allValues.includes(model)}>
-            <summary>Use a model ID</summary>
+            <summary>Использовать ID модели</summary>
             <input
               type="text"
               className="sp-input sp-mono"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="exact model id"
+              placeholder="точный ID модели"
               spellCheck={false}
             />
           </details>
           <More>
-            In Auto, each request goes to the weakest ranked model that can handle it, across every
-            provider you have a key for. The order is under Routing. Image requests skip chat and go
-            straight to an image-only Gemini model.
+            В режиме «Авто» каждый запрос отправляется к самой слабой подходящей ранжированной модели
+            среди провайдеров, для которых у вас есть ключ. Порядок указан в разделе «Маршрутизация».
+            Запросы изображений обходят чат и сразу идут к специализированной модели Gemini.
           </More>
         </Field>
         <Toggle
-          label="Fall back when a model is unavailable"
+          label="Использовать резервную модель, если текущая недоступна"
           checked={autoSwitch}
           onChange={setAutoSwitch}
           hint={
             autoSwitch
-              ? "If your model is rate-limited or down, the next one in the routing order answers, and the reply says so."
-              : "Only this model is used. Several keys for it still rotate. When it runs out, the turn fails and says so."
+              ? "Если модель ограничена по частоте или недоступна, отвечает следующая в порядке маршрутизации, и это указано в ответе."
+              : "Используется только эта модель. Несколько её ключей по-прежнему чередуются. Когда они исчерпаны, запрос завершается ошибкой с пояснением."
           }
         />
       </Group>
@@ -778,47 +837,47 @@ export default function Settings({
 
   const mobileModelsPage = (
     <>
-      <Group title="Provider">
+      <Group title="Провайдер">
         <Field
           hint={
             providerMode === "auto"
-              ? "Each request goes to the best model across all your keys."
-              : `Chat and phone tasks use ${providerName}. Voice input isn't affected.`
+              ? "Каждый запрос отправляется к лучшей модели среди всех ваших ключей."
+              : `Для чата и задач телефона используется ${providerName}. Ввод голосом не затрагивается.`
           }
         >
           <select
             className="sp-input"
             value={providerMode}
             onChange={(e) => pickProvider(e.target.value)}
-            aria-label="AI provider"
+            aria-label="Провайдер ИИ"
           >
-            <option value="auto">Auto</option>
+            <option value="auto">Авто</option>
             {keyedProviders.map((p) => (
               <option key={p} value={p}>
                 {PROVIDER_NAME[p]}
               </option>
             ))}
             {providerMode !== "auto" && !keyedProviders.includes(providerMode) && (
-              <option value={providerMode}>{providerName} (no key)</option>
+              <option value={providerMode}>{providerName} (нет ключа)</option>
             )}
           </select>
           {["openrouter", "nvidia", "mistral"].includes(providerMode) && (
             <Warn>
-              {providerName}&apos;s free models run on shared capacity and are often busy, so
-              replies can be slow or fail.
+              Бесплатные модели {providerName} работают на общей мощности и часто заняты, поэтому
+              ответы могут задерживаться или завершаться с ошибкой.
             </Warn>
           )}
         </Field>
       </Group>
 
-      <Group title="Chat model">
+      <Group title="Модель чата">
         <Field
           hint={
             model !== "auto"
-              ? `Every request goes to ${model} on ${providerName}.`
+              ? `Каждый запрос отправляется в ${model} через ${providerName}.`
               : providerMode === "auto"
-                ? "JARVIS picks the model for each request: a quick one for small talk, a stronger one for real work."
-                : `JARVIS picks the best ${providerName} model for each request.`
+                ? "JARVIS выбирает модель для каждого запроса: быструю для короткой беседы и более мощную для настоящей работы."
+                : `JARVIS выбирает лучшую модель ${providerName} для каждого запроса.`
           }
         >
           <select
@@ -832,10 +891,10 @@ export default function Settings({
               setProviderMode(p);
               setModel(rest.join("::"));
             }}
-            aria-label="Chat model"
+            aria-label="Модель чата"
           >
             <option value="auto">
-              {providerMode === "auto" ? "Auto" : `Auto — best ${providerName} model`}
+              {providerMode === "auto" ? "Авто" : `Авто — лучшая модель ${providerName}`}
             </option>
             {reachable.map((g) => (
               <optgroup key={g.provider} label={PROVIDER_NAME[g.provider]}>
@@ -847,19 +906,19 @@ export default function Settings({
               </optgroup>
             ))}
             {!modelListed && model !== "auto" && (
-              <option value="__custom">{model} (not reachable)</option>
+              <option value="__custom">{model} (недоступна)</option>
             )}
           </select>
           {reachable.length === 0 && (
-            <div className="sp-desc">Models appear here once your keys&apos; model lists load.</div>
+            <div className="sp-desc">Модели появятся здесь после загрузки списков моделей ваших ключей.</div>
           )}
           {!modelListed && model !== "auto" && (
-            <Warn>None of your keys list {model} any more. Pick another model or Auto.</Warn>
+            <Warn>Ни один из ваших ключей больше не содержит модель {model} . Выберите другую модель или «Авто».</Warn>
           )}
         </Field>
         {!(providerMode === "auto" && model === "auto") && (
           <Toggle
-            label="Fall back when unavailable"
+            label="Использовать резервную модель при недоступности"
             checked={autoSwitch}
             onChange={setAutoSwitch}
             hint={fallbackHint}
@@ -867,9 +926,9 @@ export default function Settings({
         )}
         <div className="sp-field">
           <More>
-            Auto sends each request to the weakest ranked model that can handle it; the order is
-            under Routing. If that model is rate-limited, the next one takes over. Image requests
-            skip chat and go straight to an image-only Gemini model.
+            «Авто» отправляет каждый запрос к самой слабой подходящей ранжированной модели; порядок
+            указан в разделе «Маршрутизация». При ограничении частоты её заменяет следующая. Запросы
+            изображений обходят чат и сразу идут к специализированной модели Gemini.
           </More>
         </div>
       </Group>
@@ -886,91 +945,32 @@ export default function Settings({
   );
 
 
-// Local brain (llama.cpp + Qwen3): owner picks the size. 12 GB RAM phone:
-// 1.7B light (1.3 GB) / 4B strong (2.5 GB, recommended) / 8B max (5.0 GB,
-// slower, heats). Model downloads once per size, then plain chat works
-// offline with no keys. Cloud stays backup / tool driver.
-function LocalBrainGroup() {
-  const [st, setSt] = useState(null);
-  const [err, setErr] = useState("");
-  const [sel, setSel] = useState(() => selectedLocalModel());
-  useEffect(() => {
-    let live = true;
-    const tick = async () => {
-      const s = await localBrainStatus(true);
-      if (live) setSt(s);
-    };
-    tick();
-    const id = setInterval(tick, 3000);
-    return () => { live = false; clearInterval(id); };
-  }, [sel]);
-  if (!st?.available) return null;
-  const pct = st.downloadTotal ? Math.round((st.downloadDone / st.downloadTotal) * 100) : 0;
-  const present = (id) => st.models?.find((m) => m.id === id)?.present;
-  return (
-    <Group title="Локальный мозг">
-      <div className="sp-field">
-        <div className="sp-desc">
-          Выбери размер мозга, босс. Скачивается один раз по Wi-Fi, потом чат без ключей, лимитов и интернета.
-        </div>
-        {LOCAL_MODELS.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            disabled={st.downloading}
-            aria-pressed={sel === m.id}
-            onClick={() => { selectLocalModel(m.id); setSel(m.id); }}
-          >
-            {sel === m.id ? "● " : "○ "}{m.title} · {m.sizeGb} · {m.note}{present(m.id) ? " · уже на телефоне" : ""}
-          </button>
-        ))}
-        {st.downloading && <div className="sp-desc">Скачивание: {pct}%</div>}
-        {err && <Warn>{err}</Warn>}
-        {!present(sel) && (
-          <button
-            type="button"
-            disabled={st.downloading}
-            onClick={async () => {
-              setErr("");
-              try { setSt(await downloadLocalModel(sel)); }
-              catch (e) { setErr(String(e?.message ?? e)); }
-            }}
-          >
-            {st.downloading ? "Скачивается…" : "Скачать выбранный мозг"}
-          </button>
-        )}
-        {present(sel) && <div className="sp-desc">Выбранный мозг на телефоне и работает.</div>}
-      </div>
-    </Group>
-  );
-}
-
   const multiKeyHint =
-    "Free-tier limits count per key. Paste several, one per line, and JARVIS rotates through them.";
+    "Ограничения бесплатного уровня считаются для каждого ключа. Вставьте несколько ключей, по одному в строке, и JARVIS будет чередовать их.";
   const keysPage = (
     <>
       <p className="sp-lede">
         {IS_MOBILE
-          ? "Keys stay on this device. A saved key is never shown again; paste a new one to replace it."
-          : "Keys are stored in app data, outside the project folder. A saved key is never shown again."}
+          ? "Ключи остаются на этом устройстве. Сохранённый ключ больше никогда не показывается; вставьте новый, чтобы заменить его."
+          : "Ключи хранятся в данных приложения, вне папки проекта. Сохранённый ключ больше никогда не показывается."}
       </p>
       {IS_MOBILE && <LocalBrainGroup />}
       {IS_MOBILE && providerMode === "vertex" ? (
         <Group title="Vertex AI">
           <KeyField
-            label="Service account JSON"
+            label="JSON сервисного аккаунта"
             configured={sysInfo.has_vertex_sa}
-            status={sysInfo.vertex_project ? `Project ${sysInfo.vertex_project}` : undefined}
-            note="Runs Gemini chat on your Google Cloud credits."
+            status={sysInfo.vertex_project ? `Проект ${sysInfo.vertex_project}` : undefined}
+            note="Запускает чат Gemini за счёт кредитов Google Cloud."
             value={vertexSaJson}
             onChange={setVertexSaJson}
-            placeholder="Paste the whole JSON file"
+            placeholder="Вставьте весь JSON-файл"
             multiline
           />
           <KeyField
             label="Groq"
             configured={sysInfo.has_groq_key}
-            note="Optional. Uses Whisper for “Hey Jarvis” and voice input instead of Chirp. Chat stays on Vertex."
+            note="Необязательно. Использует Whisper вместо Chirp для фразы «Hey Jarvis» и голосового ввода. Чат остаётся в Vertex."
             value={groqKey}
             onChange={setGroqKey}
             placeholder="gsk_…"
@@ -979,14 +979,14 @@ function LocalBrainGroup() {
           />
         </Group>
       ) : (
-        <Group title="Chat and voice">
+        <Group title="Чат и голос">
           <KeyField
             label="Groq"
             configured={sysInfo.has_groq_key}
-            note="Voice input and chat."
+            note="Голосовой ввод и чат."
             value={groqKey}
             onChange={setGroqKey}
-            placeholder="gsk_…  one per line"
+            placeholder="gsk_…  по одному в строке"
             multiline
             removeName="groq_api_key"
             onSave={onSave}
@@ -1007,11 +1007,11 @@ function LocalBrainGroup() {
         </Group>
       )}
       {IS_MOBILE && (
-        <Group title="Extra free providers">
+        <Group title="Дополнительные бесплатные провайдеры">
           {[
             ["OpenRouter", "openrouter", openrouterKey, setOpenrouterKey, "sk-or-…"],
             ["NVIDIA NIM", "nvidia", nvidiaKey, setNvidiaKey, "nvapi-…"],
-            ["Mistral", "mistral", mistralKey, setMistralKey, "Mistral API key"],
+            ["Mistral", "mistral", mistralKey, setMistralKey, "Ключ Mistral API"],
           ].map(([label, id, value, set, hint]) => (
             <KeyField
               key={id}
@@ -1026,21 +1026,21 @@ function LocalBrainGroup() {
           ))}
           <div className="sp-field">
             <div className="sp-desc">
-              More free quota. Their free models are found and ranked alongside Gemini and Groq.
+              Больше бесплатной квоты. Их бесплатные модели находятся и ранжируются вместе с Gemini и Groq.
             </div>
             <Warn>
-              Whatever a fallback answers includes what&apos;s on screen during a phone task.
-              Mistral&apos;s free tier trains on the data it&apos;s sent.
+              В ответе резервной модели может учитываться всё, что отображается на экране во время задачи телефона.
+              Бесплатный тариф Mistral обучается на отправленных ему данных.
             </Warn>
           </div>
         </Group>
       )}
       {IS_MOBILE && (
-        <Group title="Web search backup">
+        <Group title="Резерв для веб-поиска">
           <KeyField
             label="Tavily"
             configured={sysInfo.has_tavily_key}
-            note="Used only when Gemini search can't answer — no key, or every key rate-limited."
+            note="Используется только когда поиск Gemini не может ответить — нет ключа или все ключи ограничены по частоте."
             value={tavilyKey}
             onChange={setTavilyKey}
             placeholder="tvly-…"
@@ -1050,37 +1050,39 @@ function LocalBrainGroup() {
           <KeyField
             label="Keenable"
             configured={sysInfo.has_keenable_key}
-            note="Used only when Gemini search can't answer, and after Tavily if a Tavily key is set. Search requests are logged under Keenable's default data policy; only an Enterprise zero-data-retention agreement differs."
+            note="Используется только когда поиск Gemini не может ответить, а при наличии ключа Tavily — после Tavily.
+              Поисковые запросы записываются согласно стандартной политике Keenable; исключение — соглашение
+              Enterprise с нулевым хранением данных."
             value={keenableKey}
             onChange={setKeenableKey}
-            placeholder="Keenable API key"
+            placeholder="Ключ Keenable API"
             removeName="keenable_api_key"
             onSave={onSave}
           />
         </Group>
       )}
       {!IS_MOBILE && (
-        <Group title="Voice and places">
+        <Group title="Голос и места">
           <KeyField
             label="ElevenLabs"
             configured={sysInfo.has_elevenlabs_key}
-            note="Premium text-to-speech."
+            note="Премиальное преобразование текста в речь."
             value={elevenKey}
             onChange={setElevenKey}
-            placeholder="ElevenLabs API key"
+            placeholder="Ключ ElevenLabs API"
           />
           <KeyField
             label="Google Maps"
             configured={sysInfo.has_google_maps_key || sysInfo.places_source === "google"}
             status={
               !sysInfo.has_google_maps_key && sysInfo.places_source === "google"
-                ? "Via Vertex"
+                ? "Через Vertex"
                 : undefined
             }
             note={
               sysInfo.places_source === "google"
-                ? "Accurate nearby places and distances. Active."
-                : "Accurate nearby places and distances, instead of OpenStreetMap. On Vertex, enabling “Places API (New)” in your project is enough."
+                ? "Точные места и расстояния поблизости. Активно."
+                : "Точные места и расстояния поблизости вместо OpenStreetMap. В Vertex достаточно включить «Places API (New)» в вашем проекте."
             }
             value={mapsKey}
             onChange={setMapsKey}
@@ -1097,14 +1099,14 @@ function LocalBrainGroup() {
         {IS_MOBILE ? (
           <>
             <Toggle
-              label="“Hey Jarvis” wake word"
+              label="Ключевая фраза «Hey Jarvis»"
               checked={wakeWordOn}
               onChange={setWakeWordOn}
-              hint="Listens on the phone itself. Nothing is sent until it hears the wake word."
+              hint="Распознавание выполняется на самом телефоне. Ничего не отправляется, пока не услышана ключевая фраза."
             />
-            <Field label={`Wake word sensitivity: ${wakeSensitivity}`}>
+            <Field label={`Чувствительность ключевой фразы: ${wakeSensitivity}`}>
               <input
-                aria-label="Wake word sensitivity"
+                aria-label="Чувствительность ключевой фразы"
                 type="range"
                 min="0"
                 max="100"
@@ -1115,8 +1117,8 @@ function LocalBrainGroup() {
                 style={{ width: "100%" }}
               />
               <p className="sp-desc">
-                Higher catches quieter speech but can trigger more often. Lower is stricter.
-                Default: 60. Applies when you save changes.
+                Более высокая чувствительность распознаёт тихую речь, но может чаще срабатывать. Более низкая строже.
+                По умолчанию: 60. Применяется после сохранения изменений.
               </p>
             </Field>
             <Field label="Язык речи">
@@ -1137,29 +1139,28 @@ function LocalBrainGroup() {
               </p>
             </Field>
             <Toggle
-              label="Hands-free with earbuds"
+              label="Свободные руки с наушниками"
               checked={handsFreeOn}
               onChange={setHandsFreeOn}
-              hint="With earbuds or a headset in, talk over JARVIS to cut it off, and it listens longer after each reply. In the car, replies stay short."
+              hint="В наушниках или гарнитуре перебивайте JARVIS голосом — он будет дольше слушать после каждого ответа. В машине ответы остаются короткими."
             />
             <VoicePicker value={ttsVoice} onChange={setTtsVoice} />
             <div className="sp-field">
-              <More label="Talk from any screen">
-                Swipe down twice from the top of the screen, tap the pencil (Edit) and drag the
-                “Talk to Jarvis” tile into your Quick Settings. One tap on it opens JARVIS over the
-                app you are in, already listening. On a locked phone it asks you to unlock first.
+              <More label="Разговор с любого экрана">
+                Дважды проведите вниз от верхнего края экрана, нажмите на карандаш («Изменить») и перетащите
+                плитку «Поговорить с Jarvis» в быстрые настройки. Одно нажатие откроет JARVIS поверх
+                текущего приложения — он уже будет слушать. На заблокированном телефоне сначала потребуется разблокировка.
               </More>
             </div>
             <div className="sp-field">
               <More>
-                Needs microphone permission. Speech-to-text uses Cloud Speech-to-Text on Vertex, or
-                Groq Whisper on Groq and Gemini. Replies are spoken by the phone&apos;s built-in
-                text-to-speech.
+                Нужно разрешение на микрофон. Распознавание речи использует Cloud Speech-to-Text в Vertex
+                или Groq Whisper в Groq и Gemini. Ответы озвучивает встроенная функция преобразования текста в речь.
               </More>
             </div>
           </>
         ) : (
-          <Field label="Voice">
+          <Field label="Голос">
             <select className="sp-input" value={tts} onChange={(e) => setTts(e.target.value)}>
               {TTS_OPTS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -1169,21 +1170,21 @@ function LocalBrainGroup() {
             </select>
             {tts === "piper" && (
               <div className="sp-desc">
-                Private and unlimited. The 60 MB voice downloads the first time JARVIS speaks.
+                Работает на устройстве без облачного API. Голосовая модель размером 60 МБ скачивается при первом ответе JARVIS.
               </div>
             )}
             {tts === "elevenlabs" &&
               (sysInfo.has_elevenlabs_key ? (
                 <div className="sp-desc">
-                  The most natural voice, but the free tier is about 10k characters a month.
+                  Самый естественный голос, но бесплатный тариф рассчитан примерно на 10 тыс. символов в месяц.
                 </div>
               ) : (
-                <Warn>ElevenLabs needs a key. Add it in API keys.</Warn>
+                <Warn>Для ElevenLabs нужен ключ. Добавьте его в разделе ключей API.</Warn>
               ))}
           </Field>
         )}
         <div className="sp-field sp-row">
-          <span className="sp-label">Wake phrase</span>
+          <span className="sp-label">Ключевая фраза</span>
           <span className="sp-value">“Hey Jarvis”</span>
         </div>
       </Group>
@@ -1191,8 +1192,8 @@ function LocalBrainGroup() {
         <Group>
           <ActionRow
             icon="mic"
-            title="Make JARVIS your phone's assistant"
-            desc="In the screen that opens, set Digital assistant app to JARVIS. Your assistant gesture then pops JARVIS up over the app you're in, already listening, in place of your current assistant."
+            title="Сделать JARVIS помощником телефона"
+            desc="На открывшемся экране выберите JARVIS как приложение цифрового помощника. Жест помощника будет открывать JARVIS поверх текущего приложения, уже в режиме прослушивания."
             onClick={() => void androidPlatform.system.control("assistant")}
           />
         </Group>
@@ -1201,8 +1202,8 @@ function LocalBrainGroup() {
         <Group>
           <ActionRow
             icon="camera"
-            title="Open activities"
-            desc="Read, follow steps and set up gestures in the Activities workspace."
+            title="Открыть активности"
+            desc="Читайте инструкции, выполняйте шаги и настраивайте жесты в рабочем пространстве «Активности»."
             onClick={() => (onOpenHandsFree ? onOpenHandsFree() : setPage("gestures"))}
           />
         </Group>
@@ -1212,13 +1213,13 @@ function LocalBrainGroup() {
 
   const automationPage = (
     <>
-      <Group title="Autopilot">
+      <Group title="Автопилот">
         <Field
-          label="Model"
+          label="Модель"
           hint={
             sysInfo.autopilot_model_active
-              ? `Drives multi-step browser and desktop tasks. Now using ${sysInfo.autopilot_model_active}.`
-              : "Drives multi-step browser and desktop tasks. Leave blank for auto."
+              ? `Управляет многошаговыми задачами в браузере и на компьютере. Сейчас используется ${sysInfo.autopilot_model_active}.`
+              : "Управляет многошаговыми задачами в браузере и на компьютере. Оставьте пустым для режима «Авто»."
           }
         >
           <input
@@ -1226,50 +1227,50 @@ function LocalBrainGroup() {
             className="sp-input sp-mono"
             value={autopilotModel}
             onChange={(e) => setAutopilotModel(e.target.value)}
-            placeholder="auto, a model id, or ollama:llama3.1"
+            placeholder="auto (авто), ID модели или ollama:llama3.1"
             spellCheck={false}
           />
         </Field>
         <Field
-          label="Step reasoning"
-          hint="Dynamic thinks harder on tricky steps. Off is quickest but picks worse moves on hard pages."
+          label="Рассуждение на шагах"
+          hint="«Динамический» глубже рассуждает на сложных шагах. «Выкл.» работает быстрее, но выбирает менее удачные действия на трудных страницах."
         >
           <select
             className="sp-input"
             value={autopilotThinking}
             onChange={(e) => setAutopilotThinking(e.target.value)}
           >
-            <option value="dynamic">Dynamic (recommended)</option>
-            <option value="off">Off</option>
+            <option value="dynamic">Динамический (рекомендуется)</option>
+            <option value="off">Выкл.</option>
           </select>
         </Field>
         <Toggle
-          label="Look at screenshots when stuck"
+          label="Смотреть снимки экрана при затруднении"
           checked={autopilotVision}
           onChange={setAutopilotVision}
         />
       </Group>
-      <Group title="Alerts">
+      <Group title="Оповещения">
         <Toggle
-          label="Speak up about system load"
+          label="Сообщать о нагрузке системы"
           checked={sysAlerts}
           onChange={setSysAlerts}
-          hint="High CPU, full memory or a low battery. Agenda reminders and timers aren't affected."
+          hint="Высокая загрузка ЦП, заполненная память или низкий заряд батареи. Напоминания календаря и таймеры не затрагиваются."
         />
       </Group>
-      <Group title="Status pill">
+      <Group title="Индикатор состояния">
         <Toggle
-          label="Show over other apps"
+          label="Показывать поверх других приложений"
           checked={ovlEnabled}
           onChange={setOvlEnabled}
-          hint="A small pill above the taskbar shows whether JARVIS is listening or working, with a stop button."
+          hint="Небольшой индикатор над панелью задач показывает, слушает ли JARVIS или работает; рядом есть кнопка остановки."
         />
         {ovlEnabled && (
-          <Field label="Hide it in these apps">
+          <Field label="Скрывать в этих приложениях">
             <div className="dirlist">
               {ovlApps.length === 0 && (
-                <StateMessage variant="empty" icon="info" title="Shown in every app">
-                  Add an app&apos;s process name, like chrome or code.
+                <StateMessage variant="empty" icon="info" title="Показывается в каждом приложении">
+                  Добавьте имя процесса приложения, например chrome или code.
                 </StateMessage>
               )}
               {ovlApps.map((a) => (
@@ -1279,7 +1280,7 @@ function LocalBrainGroup() {
                   </span>
                   <button
                     className="dirlist-rm"
-                    aria-label={`Show in ${a} again`}
+                    aria-label={`Снова показывать в ${a}`}
                     onClick={() => removeApp(a)}
                   >
                     <Icon name="close" size={14} />
@@ -1297,7 +1298,7 @@ function LocalBrainGroup() {
                 onKeyDown={(e) => e.key === "Enter" && addApp()}
               />
               <button type="button" className="sp-btn" onClick={addApp}>
-                Hide
+                Скрыть
               </button>
             </div>
           </Field>
@@ -1309,17 +1310,17 @@ function LocalBrainGroup() {
   const locationPage = (
     <Group>
       <div className="sp-field sp-row">
-        <span className="sp-label">Current</span>
+        <span className="sp-label">Текущее</span>
         <span className="sp-value">
-          {pinnedLoc?.label ? pinnedLoc.label.split(",")[0] : "Automatic"}
+          {pinnedLoc?.label ? pinnedLoc.label.split(",")[0] : "Автоматически"}
         </span>
       </div>
       <Field
-        label={pinnedLoc?.label ? "Pin somewhere else" : "Pin a place"}
+        label={pinnedLoc?.label ? "Закрепить другое место" : "Закрепить место"}
         hint={
           IS_MOBILE
-            ? "Uses GPS when allowed, otherwise your IP. Pin your area if weather or distances are off."
-            : "Uses browser GPS or your IP. A pin overrides it everywhere. You can also say “set my location to…”."
+            ? "Использует GPS, если разрешено, иначе — ваш IP. Закрепите свой район, если погода или расстояния определяются неверно."
+            : "Использует GPS браузера или ваш IP. Закреплённое место имеет приоритет везде. Можно также сказать «установи моё местоположение на…»."
         }
       >
         <div className="sp-inline">
@@ -1327,7 +1328,7 @@ function LocalBrainGroup() {
             type="text"
             className="sp-input"
             value={locInput}
-            placeholder="Powai, Mumbai"
+            placeholder="Например, Лион, Франция"
             onChange={(e) => setLocInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && pinLocation()}
           />
@@ -1337,7 +1338,7 @@ function LocalBrainGroup() {
             onClick={pinLocation}
             disabled={!locInput.trim()}
           >
-            Pin
+            Закрепить
           </button>
         </div>
         {pinnedLoc?.label && (
@@ -1346,7 +1347,7 @@ function LocalBrainGroup() {
             className="sp-link"
             onClick={() => onSetLocation && onSetLocation({ clear: true })}
           >
-            Go back to automatic
+            Вернуться к автоматическому определению
           </button>
         )}
       </Field>
@@ -1354,20 +1355,20 @@ function LocalBrainGroup() {
   );
 
   const linkedPage = (
-    <Group title="Your PC">
+    <Group title="Ваш ПК">
       {IS_MOBILE && onPair && (
         <ActionRow
           icon="monitor"
-          title="Pair a PC or set up your TV"
-          desc="Scan your Windows PC's code, or find your Android TV on this Wi-Fi."
+          title="Подключить ПК или настроить ТВ"
+          desc="Сканируйте код ПК с Windows или найдите Android TV в этой сети Wi-Fi."
           onClick={onPair}
         />
       )}
       <Toggle
-        label="Let my PC ask this phone to do things"
+        label="Разрешить моему ПК поручать задачи этому телефону"
         checked={pcCommands}
         onChange={setPcCommands}
-        hint="“Set an alarm on my phone”, said at the PC or sent to it on WhatsApp (also from a number you allowed there): alarms, timers, reminders, the flashlight, ringer, Do Not Disturb, volume and music. Never messages or calls anyone, and never reads the phone. JARVIS needs to be open, or recently used, to answer."
+        hint="«Установи будильник на моём телефоне», сказанные на ПК или отправленные ему через WhatsApp (в том числе с разрешённого вами номера): будильники, таймеры, напоминания, фонарик, звонок, режим «Не беспокоить», громкость и музыка. JARVIS никогда не отправляет сообщения и не звонит, а также не читает телефон. Для ответа JARVIS должен быть открыт или недавно использован."
       />
       {IS_MOBILE && <PcToolsSettings pcTools={pcTools} pcState={pcState} />}
       {IS_MOBILE && deviceLink && <DeviceLinkSettings deviceLink={deviceLink} pcState={pcState} />}
@@ -1377,55 +1378,55 @@ function LocalBrainGroup() {
   // WhatsApp on this phone (WhatsAppInbox.kt): answers listed contacts through
   // WhatsApp's own notifications, e.g. while the PC is off.
   const whatsappGroup = (
-    <Group title="WhatsApp on this phone">
+    <Group title="WhatsApp на этом телефоне">
       <Field
-        label="Answer WhatsApp here"
-        hint="Messages that start with “Jarvis” from the contacts below get an answer through WhatsApp's notification, with nothing opening on screen. With your PC's WhatsApp on too, “when my PC is offline” lets the PC answer while this phone is connected to it."
+        label="Отвечать в WhatsApp здесь"
+        hint="Сообщения от указанных контактов, начинающиеся с «Jarvis», получают ответ через уведомление WhatsApp — ничего не открывается на экране. Если на ПК тоже подключён WhatsApp, режим «когда мой ПК не в сети» позволяет ПК отвечать, пока этот телефон подключён к нему."
       >
         <select className="sp-input" value={waMode} onChange={(e) => setWaMode(e.target.value)}>
-          <option value="off">Off</option>
-          <option value="pc_off">When my PC is offline</option>
-          <option value="always">Always</option>
+          <option value="off">Выкл.</option>
+          <option value="pc_off">Когда мой ПК не в сети</option>
+          <option value="always">Всегда</option>
         </select>
       </Field>
       {waMode !== "off" && (
         <>
           <Field
-            label="Who may command JARVIS"
-            hint="Contact names exactly as saved, or numbers, separated by commas. Groups and everyone else are ignored."
+            label="Кто может управлять JARVIS"
+            hint="Имена контактов в точности как сохранены или номера через запятую. Группы и все остальные игнорируются."
           >
             <textarea
               className="sp-input"
               rows={2}
               value={waAllowed}
-              placeholder="My work number, +91 98765 43210"
+              placeholder="Рабочий номер, +91 98765 43210"
               onChange={(e) => setWaAllowed(e.target.value)}
               spellCheck={false}
             />
           </Field>
           {sysInfo.wa_access === false && (
             <div className="sp-field">
-              <Warn>JARVIS needs notification access to see WhatsApp messages.</Warn>
+              <Warn>JARVIS нужен доступ к уведомлениям, чтобы видеть сообщения WhatsApp.</Warn>
               <button
                 type="button"
                 className="sp-btn"
                 onClick={() => void requestNotificationAccess()}
               >
-                Turn on notification access
+                Включить доступ к уведомлениям
               </button>
             </div>
           )}
           <div className="sp-field">
-            <More label="Talking to JARVIS from your own WhatsApp">
-              WhatsApp never notifies you about your own messages, so your “Message yourself” chat
-              can&apos;t reach JARVIS on this phone (the PC&apos;s linked WhatsApp can). To chat
-              with it here, give JARVIS its own number — WhatsApp Business with a second number on
-              this phone works — and list your main number above. JARVIS answers only while Android
-              lets it run: when it has been in the background a while, a “tap to run” notification
-              appears instead, and opening JARVIS answers it (or, with “Answer with JARVIS closed”
-              on, the phone answers simple requests itself). It can set alarms, timers and
-              reminders, flip the phone&apos;s switches, play music and look things up — it never
-              messages anyone else or reads your phone.
+            <More label="Общение с JARVIS через собственный WhatsApp">
+              WhatsApp не уведомляет вас о собственных сообщениях, поэтому чат «Написать себе» не может
+              связаться с JARVIS на этом телефоне (связанный WhatsApp на ПК может). Чтобы общаться
+              с ним здесь, выделите JARVIS отдельный номер — подойдёт WhatsApp Business со вторым
+              номером на этом телефоне — и укажите свой основной номер выше. JARVIS отвечает, пока
+              Android позволяет ему работать: после долгой работы в фоне вместо этого появляется
+              уведомление «нажмите, чтобы запустить», а открытие JARVIS отвечает на него (или при
+              включённой настройке «Отвечать при закрытом JARVIS» телефон сам отвечает на простые
+              запросы). Он может ставить будильники, таймеры и напоминания, переключать функции
+              телефона, включать музыку и искать информацию — но никогда не пишет другим и не читает телефон.
             </More>
           </div>
         </>
@@ -1438,11 +1439,11 @@ function LocalBrainGroup() {
   // the user's own account is paired without looking its id up.
   const telegramStatus =
     {
-      ok: sysInfo.telegram_bot ? `Connected as @${sysInfo.telegram_bot}` : "Connected",
-      unauthorized: "Token refused",
-      conflict: "In use elsewhere",
-      offline: "Can't reach Telegram",
-      no_token: "Not set",
+      ok: sysInfo.telegram_bot ? `Connected as @${sysInfo.telegram_bot}` : "Подключено",
+      unauthorized: "Токен отклонён",
+      conflict: "Используется в другом месте",
+      offline: "Не удаётся подключиться к Telegram",
+      no_token: "Не задано",
     }[sysInfo.telegram_state] || undefined;
   const telegramIds = telegramAllowed.split(/[^0-9]+/).filter(Boolean);
   const telegramAsked = (sysInfo.telegram_strangers || []).filter(
@@ -1451,18 +1452,18 @@ function LocalBrainGroup() {
   const telegramGroup = IS_MOBILE && (
     <Group title="Telegram">
       <Toggle
-        label="Answer my Telegram bot"
+        label="Отвечать через моего бота Telegram"
         checked={telegramOn}
         onChange={setTelegramOn}
-        hint="Messages to your own Telegram bot from the accounts below get an answer in that chat. JARVIS can set alarms, timers and reminders, flip the phone's switches, play music and look things up — it never messages anyone else or reads your phone."
+        hint="Сообщения от указанных аккаунтов вашему боту Telegram получают ответ в том же чате. JARVIS может ставить будильники, таймеры и напоминания, переключать функции телефона, включать музыку и искать информацию — но никогда не пишет другим и не читает телефон."
       />
       {telegramOn && (
         <>
           <KeyField
-            label="Bot token"
+            label="Токен бота"
             configured={sysInfo.has_telegram_token}
             status={telegramStatus}
-            note="In Telegram, message @BotFather, send /newbot, and paste the token it gives you. It's kept in Android's secure storage."
+            note="В Telegram напишите @BotFather, отправьте /newbot и вставьте выданный им токен. Он хранится в защищённом хранилище Android."
             value={telegramToken}
             onChange={setTelegramToken}
             placeholder="123456789:AA…"
@@ -1470,17 +1471,17 @@ function LocalBrainGroup() {
             onSave={onSave}
           />
           {sysInfo.telegram_state === "unauthorized" && (
-            <Warn>Telegram refused this token. Get a new one from @BotFather (/token).</Warn>
+            <Warn>Telegram отклонил этот токен. Получите новый у @BotFather (/token).</Warn>
           )}
           {sysInfo.telegram_state === "conflict" && (
             <Warn>
-              Another program is reading this bot&apos;s messages. Stop it, or give JARVIS a bot of
-              its own.
+              Другая программа читает сообщения этого бота. Остановите её или создайте для JARVIS
+              отдельного бота.
             </Warn>
           )}
           <Field
-            label="Who may command JARVIS"
-            hint="Telegram user ids, separated by commas. Write to your bot from your own account and it appears below to allow. Groups and everyone else are ignored."
+            label="Кто может управлять JARVIS"
+            hint="Идентификаторы пользователей Telegram через запятую. Напишите своему боту со своего аккаунта — пользователь появится ниже для разрешения. Группы и все остальные игнорируются."
           >
             <textarea
               className="sp-input"
@@ -1493,7 +1494,7 @@ function LocalBrainGroup() {
           </Field>
           {telegramAsked.length > 0 && (
             <div className="sp-field">
-              <div className="sp-label">Asked to use JARVIS</div>
+              <div className="sp-label">Запросили доступ к JARVIS</div>
               {telegramAsked.map((s) => (
                 <div key={s.id} className="sp-asked">
                   <span>
@@ -1504,21 +1505,21 @@ function LocalBrainGroup() {
                     className="sp-btn"
                     onClick={() => setTelegramAllowed([...telegramIds, String(s.id)].join(", "))}
                   >
-                    Allow
+                    Разрешить
                   </button>
                 </div>
               ))}
-              <div className="sp-desc">Allow only accounts you know, then save.</div>
+              <div className="sp-desc">Разрешайте только знакомым аккаунтам, затем сохраните изменения.</div>
             </div>
           )}
           <div className="sp-field">
-            <More label="How the Telegram bot works">
-              JARVIS reads your bot over a secure connection Telegram keeps open, from this phone —
-              no server of ours sits in between. It answers only while Android lets it run: when it
-              has been in the background a while, a “tap to run” notification appears instead, and
-              opening JARVIS answers it. With the wake word on, JARVIS keeps running and notices
-              messages at once; otherwise it looks at least every 15 minutes. A message older than
-              15 minutes when JARVIS sees it isn&apos;t run, and its sender is told so.
+            <More label="Как работает бот Telegram">
+              JARVIS читает сообщения бота с этого телефона через защищённое соединение, которое Telegram
+              поддерживает открытым — наши серверы не участвуют. Он отвечает, пока Android позволяет ему
+              работать: после долгой работы в фоне вместо этого появляется уведомление «нажмите, чтобы
+              запустить», а открытие JARVIS отвечает на него. При включённой ключевой фразе JARVIS
+              работает постоянно и сразу замечает сообщения; иначе проверяет их не реже чем раз в 15 минут.
+              Сообщения старше 15 минут при обнаружении JARVIS не выполняются, и отправитель получает уведомление.
             </More>
           </div>
         </>
@@ -1529,12 +1530,12 @@ function LocalBrainGroup() {
   // Answering with JARVIS closed (BackgroundTurn.kt, MASTERPLAN idea 1): the phone plans
   // simple requests itself, through the Rust core's strict planner. Off by default.
   const closedGroup = IS_MOBILE && (waMode !== "off" || telegramOn) && (
-    <Group title="When JARVIS is closed">
+    <Group title="Когда JARVIS закрыт">
       <Toggle
-        label="Answer with JARVIS closed"
+        label="Отвечать при закрытом JARVIS"
         checked={bgAnswer}
         onChange={setBgAnswer}
-        hint="When Android has paused JARVIS, the phone answers WhatsApp and Telegram requests itself instead of waiting for you to open JARVIS. It can only flip the phone's switches, set the volume, a timer, an alarm or a reminder, and tell the time, the date or the weather; anything else still waits for you. It uses your model keys, the same as a chat. Applies when you save changes."
+        hint="Когда Android приостановил JARVIS, телефон сам отвечает на запросы WhatsApp и Telegram, не дожидаясь открытия JARVIS. Он может только переключать функции телефона, менять громкость, ставить таймер, будильник или напоминание, а также сообщать время, дату и погоду; всё остальное по-прежнему требует вашего участия. Используются те же ключи моделей, что и для чата. Применяется после сохранения изменений."
       />
     </Group>
   );
@@ -1542,7 +1543,7 @@ function LocalBrainGroup() {
   const calendarPage = (
     <Group>
       <Toggle
-        label="Add agenda items to my phone's calendar"
+        label="Добавлять записи в календарь телефона"
         checked={calendarSync}
         onChange={(on) => {
           setCalendarSync(on);
@@ -1551,13 +1552,13 @@ function LocalBrainGroup() {
           // dialog would lose that race.
           if (on) void requestCalendarPermission();
         }}
-        hint="Items show up in Google Calendar and on your other devices. Turn off to keep the agenda inside JARVIS."
+        hint="Записи появятся в Google Календаре и на других ваших устройствах. Выключите настройку, чтобы хранить расписание только в JARVIS."
       />
       {IS_MOBILE && <AlarmClashSetting />}
       <div className="sp-field">
-        <More label="If you decline calendar permission">
-          JARVIS opens the calendar&apos;s own new-event screen instead, so you can still add the
-          item yourself.
+        <More label="Если вы отклоните доступ к календарю">
+          JARVIS откроет собственный экран создания события в календаре — вы сможете добавить его
+          вручную.
         </More>
       </div>
     </Group>
@@ -1566,19 +1567,19 @@ function LocalBrainGroup() {
   const filesPage = IS_MOBILE ? (
     <Group>
       <div className="sp-field sp-row">
-        <span className="sp-label">Folder</span>
-        <span className="sp-value sp-mono">{grantedFolder ? grantedFolder.name : "None"}</span>
+        <span className="sp-label">Папка</span>
+        <span className="sp-value sp-mono">{grantedFolder ? grantedFolder.name : "Нет"}</span>
       </div>
-      <Field hint="JARVIS can list this folder and read the text files in it. It can never write, move or delete anything.">
+      <Field hint="JARVIS может просматривать эту папку и читать находящиеся в ней текстовые файлы. Он никогда не сможет записывать, перемещать или удалять что-либо.">
         <button type="button" className="sp-btn" onClick={chooseFolder}>
-          {grantedFolder ? "Change folder" : "Choose folder"}
+          {grantedFolder ? "Изменить папку" : "Выбрать папку"}
         </button>
       </Field>
     </Group>
   ) : (
     <>
-      <Group title="Where JARVIS saves things">
-        <Field hint="Images, recordings and documents go into subfolders here.">
+      <Group title="Куда JARVIS сохраняет файлы">
+        <Field hint="Изображения, записи и документы сохраняются здесь во вложенных папках.">
           <input
             type="text"
             className="sp-input sp-mono"
@@ -1589,12 +1590,12 @@ function LocalBrainGroup() {
           />
         </Field>
       </Group>
-      <Group title="Folders JARVIS can read">
-        <Field hint="It can list these and read files inside, asking you each time. It can never run, write, move or delete anything.">
+      <Group title="Папки, которые JARVIS может читать">
+        <Field hint="JARVIS может просматривать эти папки и читать файлы внутри, каждый раз спрашивая разрешение. Он никогда не сможет запускать, записывать, перемещать или удалять что-либо.">
           <div className="dirlist">
             {dirs.length === 0 && (
-              <StateMessage variant="empty" icon="folder" title="No folders yet">
-                Add one to let JARVIS read files from it.
+              <StateMessage variant="empty" icon="folder" title="Папок пока нет">
+                Добавьте папку, чтобы JARVIS мог читать файлы из неё.
               </StateMessage>
             )}
             {dirs.map((d) => (
@@ -1604,7 +1605,7 @@ function LocalBrainGroup() {
                 </span>
                 <button
                   className="dirlist-rm"
-                  aria-label={`Remove ${d}`}
+                  aria-label={`Удалить ${d}`}
                   onClick={() => removeDir(d)}
                 >
                   <Icon name="close" size={14} />
@@ -1623,7 +1624,7 @@ function LocalBrainGroup() {
               spellCheck={false}
             />
             <button type="button" className="sp-btn" onClick={addDir}>
-              Add
+              Добавить
             </button>
           </div>
         </Field>
@@ -1633,10 +1634,10 @@ function LocalBrainGroup() {
 
   const skillsPage = (
     <>
-      <Group title="Import a skill">
-        <Field label="Choose skill file">
+      <Group title="Импортировать навык">
+        <Field label="Выберите файл навыка">
           <input
-            aria-label="Choose skill file"
+            aria-label="Выберите файл навыка"
             className="sp-input"
             type="file"
             accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json"
@@ -1644,12 +1645,12 @@ function LocalBrainGroup() {
             disabled={importingSkill}
           />
           <p className="sp-desc">
-            Import English instructions from Markdown, text or JSON. Skills are saved immediately on
-            this device. Review each import before enabling it.
+            Импортируйте инструкции на английском языке из Markdown, текста или JSON. Навыки сразу сохраняются
+            на этом устройстве. Проверьте каждый импорт перед включением.
           </p>
           <p className="sp-desc">
-            Optional keywords limit a skill to matching requests. Without keywords, an enabled skill
-            provides general guidance. Up to three matching skills are used per request.
+            Необязательные ключевые слова ограничивают навык подходящими запросами. Без ключевых слов включённый
+            навык даёт общие рекомендации. Для одного запроса используется не более трёх подходящих навыков.
           </p>
           <a
             className="sp-link"
@@ -1661,7 +1662,7 @@ function LocalBrainGroup() {
             }
             download="jarvis-skill-template.md"
           >
-            Download example skill
+            Скачать пример навыка
           </a>
           {skillMessage && (
             <p className="sp-desc" role="status" aria-live="polite">
@@ -1670,10 +1671,10 @@ function LocalBrainGroup() {
           )}
         </Field>
       </Group>
-      <Group title={`Your skills (${skills.length})`}>
+      <Group title={`Ваши навыки (${skills.length})`}>
         {!skills.length ? (
-          <StateMessage icon="spark" title="No custom skills yet">
-            Import a skill for a reusable writing style, research method or checklist.
+          <StateMessage icon="spark" title="Пользовательских навыков пока нет">
+            Импортируйте навык для повторного использования стиля письма, метода исследования или чек-листа.
           </StateMessage>
         ) : (
           skills.map((skill) => (
@@ -1683,11 +1684,11 @@ function LocalBrainGroup() {
                 <div className="sp-desc">{skill.description || skill.sourceName}</div>
                 <div className="sp-desc">
                   {skill.keywords.length
-                    ? `Keywords: ${skill.keywords.join(", ")}`
-                    : "General guidance"}
+                    ? `Ключевые слова: ${skill.keywords.join(", ")}`
+                    : "Общие рекомендации"}
                 </div>
                 <details>
-                  <summary>Review instructions</summary>
+                  <summary>Проверить инструкции</summary>
                   <pre>{skill.content}</pre>
                 </details>
                 <label className="sp-check">
@@ -1702,13 +1703,13 @@ function LocalBrainGroup() {
                       )
                     }
                   />
-                  Use this skill
+                  Использовать этот навык
                 </label>
               </div>
               <button
                 type="button"
                 className="dirlist-rm"
-                aria-label={`Remove skill ${skill.name}`}
+                aria-label={`Удалить навык ${skill.name}`}
                 onClick={() => changeSkills(skills.filter((item) => item.id !== skill.id))}
               >
                 <Icon name="close" size={14} />
@@ -1717,11 +1718,10 @@ function LocalBrainGroup() {
           ))
         )}
       </Group>
-      <Group title="About skills">
+      <Group title="О навыках">
         <p className="sp-desc">
-          Skills guide replies; they do not add tools or permissions. Imported scripts are never
-          executed. Up to 50 skills are stored locally, with 12,000 instruction characters per
-          skill.
+          Навыки направляют ответы, но не добавляют инструменты или разрешения. Импортированные скрипты
+          никогда не выполняются. Локально хранится до 50 навыков, по 12 000 символов инструкций на каждый.
         </p>
       </Group>
     </>
@@ -1730,23 +1730,23 @@ function LocalBrainGroup() {
   const diagnosticsPage = (
     <>
       {IS_MOBILE && (
-        <Group title="Ecosystem beta">
+        <Group title="Бета-версия экосистемы">
           <Toggle
-            label="Foundation preview"
+            label="Предварительная версия Foundation"
             checked={sysInfo.ecosystem_beta === true}
             onChange={(value) => void onSave({ ecosystem_beta: value })}
-            hint="Enables conversation task cards, Ecosystem Health and private diagnostics. Device acceptance is pending; later milestones remain unavailable."
+            hint="Включает карточки задач беседы, состояние экосистемы и приватную диагностику. Подтверждение устройства ожидается; последующие этапы пока недоступны."
           />
         </Group>
       )}
       {IS_MOBILE && (
-        <Group title="Updates">
+        <Group title="Обновления">
           {updater && <UpdateSettings updater={updater} onCloseSettings={onClose} />}
           <Toggle
-            label="Include beta updates"
+            label="Включать бета-обновления"
             checked={sysInfo.update_channel === "beta"}
             onChange={(value) => void onSave({ update_channel: value ? "beta" : "stable" })}
-            hint="Stable is the default. Beta also checks prereleases; installing remains your choice. Existing installers and app data are retained."
+            hint="По умолчанию используется стабильный канал. Бета также проверяет предварительные версии; устанавливать их или нет — ваш выбор. Существующие установщики и данные приложения сохраняются."
           />
         </Group>
       )}
@@ -1761,9 +1761,9 @@ function LocalBrainGroup() {
           onTest={onRepairSetup}
         />
       )}
-      <Group title="Now">
+      <Group title="Сейчас">
         <div className="sp-field sp-row">
-          <span className="sp-label">Provider</span>
+          <span className="sp-label">Провайдер</span>
           <span className="sp-value">
             {PROVIDER_NAME[sysInfo.provider_mode || sysInfo.provider] ||
               sysInfo.provider_mode ||
@@ -1772,17 +1772,17 @@ function LocalBrainGroup() {
         </div>
         {sysInfo.ram != null && (
           <div className="sp-field sp-row">
-            <span className="sp-label">Memory available</span>
+            <span className="sp-label">Доступная память</span>
             <span className="sp-value sp-mono">{sysInfo.ram} GB</span>
           </div>
         )}
       </Group>
-      <Group title={IS_MOBILE ? "Connection" : "Components"}>
+      <Group title={IS_MOBILE ? "Подключение" : "Компоненты"}>
         <Field
           hint={
             IS_MOBILE
-              ? "Checks the network and whether your keys can reach Groq and Gemini."
-              : "Re-downloads the browser engine, speech model or voice if a feature says it needs setup. Progress shows on the main screen."
+              ? "Проверяет сеть и доступность Groq и Gemini по вашим ключам."
+              : "Повторно скачивает браузерный движок, модель речи или голос, если функции требуется настройка. Прогресс отображается на главном экране."
           }
         >
           <button
@@ -1794,7 +1794,7 @@ function LocalBrainGroup() {
             }}
             disabled={!onRepairSetup}
           >
-            {IS_MOBILE ? "Run connection test" : "Repair components"}
+            {IS_MOBILE ? "Запустить проверку подключения" : "Восстановить компоненты"}
           </button>
         </Field>
       </Group>
@@ -1829,9 +1829,9 @@ function LocalBrainGroup() {
     [
       {
         id: "models",
-        title: "Intelligence",
+        title: "Интеллект",
         icon: "spark",
-        desc: "Where JARVIS thinks, and with which model.",
+        desc: "Где JARVIS думает и какую модель использует.",
         words: "model provider llm vertex gemini groq auto level",
         value: model !== "auto" ? model : PROVIDER_NAME[providerMode] || providerMode,
         tone: "on",
@@ -1839,37 +1839,37 @@ function LocalBrainGroup() {
       },
       IS_MOBILE && {
         id: "skills",
-        title: "Skills",
+        title: "Навыки",
         icon: "spark",
-        desc: "Import, review and enable reusable English guidance.",
+        desc: "Импортируйте, проверяйте и включайте повторно используемые инструкции.",
         words: "skills import upload markdown json instructions",
-        value: `${skills.filter((skill) => skill.enabled).length} enabled`,
+        value: `${skills.filter((skill) => skill.enabled).length} включено`,
         tone: skills.some((skill) => skill.enabled) ? "on" : "off",
         body: skillsPage,
       },
       {
         id: "routing",
-        title: "Routing & Quota",
+        title: "Маршрутизация и квота",
         icon: "route",
-        desc: "How requests are spread across your models and keys.",
+        desc: "Как запросы распределяются между вашими моделями и ключами.",
         words: "rate limit benched rank quota",
         value: restingCount
-          ? `${restingCount} resting`
+          ? `${restingCount} ожидают`
           : rankedCount
             ? `${rankedCount} ranked`
-            : "Not ranked",
+            : "Не ранжировано",
         tone: restingCount ? "warn" : rankedCount ? "on" : "off",
         body: routingPage,
       },
       {
         id: "keys",
-        title: "API Keys",
+        title: "Ключи API",
         icon: "key",
         desc: IS_MOBILE
-          ? "Credentials for model providers. Encrypted on this phone."
-          : "Credentials for model providers and services.",
+          ? "Учётные данные провайдеров моделей. Зашифрованы на этом телефоне."
+          : "Учётные данные провайдеров моделей и сервисов.",
         words: "groq gemini openrouter nvidia mistral tavily keenable credentials",
-        value: keyCount ? `${keyCount} connected` : "None",
+        value: keyCount ? `Подключено: ${keyCount}` : "Нет",
         tone: keyCount ? "on" : "warn",
         body: keysPage,
       },
@@ -1877,36 +1877,36 @@ function LocalBrainGroup() {
     [
       {
         id: "voice",
-        title: "Voice",
+        title: "Голос",
         icon: "volume",
-        desc: "How JARVIS sounds, wakes up and speaks up on its own.",
+        desc: "Как JARVIS звучит, просыпается и говорит без вашего запроса.",
         words:
           "wake word speech tts hey jarvis mic microphone assistant gesture digital assistant earbuds headphones headset bluetooth hands-free car driving",
         value: IS_MOBILE
           ? wakeWordOn
-            ? "Wake word on"
-            : "Wake word off"
+            ? "Ключевая фраза включена"
+            : "Ключевая фраза выключена"
           : TTS_OPTS.find((o) => o.value === tts)?.short || tts,
         tone: (IS_MOBILE ? wakeWordOn : tts !== "off") ? "on" : "off",
         body: voicePage,
       },
       gestureControls && {
         id: "gestures",
-        title: "Activities & gestures",
+        title: "Активности и жесты",
         icon: "camera",
-        desc: "Control JARVIS with your hands. Try a pose, practice and choose its action.",
+        desc: "Управляйте JARVIS жестами. Попробуйте позу, потренируйтесь и выберите действие.",
         words:
           "hand gesture camera practice motion hands free recognition poses read reading steps activities",
-        value: gestureControls.status.running ? "Camera on" : "Camera off",
+        value: gestureControls.status.running ? "Камера включена" : "Камера выключена",
         tone: gestureControls.status.running ? "on" : "off",
         body: <GestureControls controls={gestureControls} onOpen={onOpenHandsFree} />,
       },
       // One tap through everything the phone's setup depends on (brain/setupCheck.ts).
       IS_MOBILE && {
         id: "doctor",
-        title: "Check my setup",
+        title: "Проверить настройку",
         icon: "check",
-        desc: "Find what's stopping JARVIS from working, and fix it.",
+        desc: "Найдите, что мешает JARVIS работать, и исправьте это.",
         words: "doctor check setup problems fix permissions troubleshoot not working broken",
         value: "",
         tone: null,
@@ -1923,9 +1923,9 @@ function LocalBrainGroup() {
       // The phone's brain reads it; the desktop's Python brain has its own memory.
       IS_MOBILE && {
         id: "about",
-        title: "About you",
+        title: "О вас",
         icon: "user",
-        desc: "What JARVIS knows about you, and its personality.",
+        desc: "Что JARVIS знает о вас и каким характером обладает.",
         words: "about me profile personality soul tone name preferences character",
         value: "",
         tone: null,
@@ -1933,25 +1933,25 @@ function LocalBrainGroup() {
       },
       onOpenCustomize && {
         id: "interface",
-        title: "Interface",
+        title: "Интерфейс",
         icon: "layout",
-        desc: "The home screen's look and layout.",
+        desc: "Внешний вид и компоновка главного экрана.",
         words: "home screen customize theme iron man look cards top bar toolbar header buttons",
         value: "",
         tone: null,
         body: (
-          <Group title="Home screen">
+          <Group title="Главный экран">
             <ActionRow
               icon="palette"
-              title="Customize the home screen"
-              desc="Theme, colours, Modern or Iron Man, background, and which cards show."
+              title="Настроить главный экран"
+              desc="Тема, цвета, режим Modern или Iron Man, фон и отображаемые карточки."
               onClick={onOpenCustomize}
             />
             {IS_MOBILE && (
               <ActionRow
                 icon="layout"
-                title="Edit top bar"
-                desc="Choose buttons, their order, status and labels."
+                title="Изменить верхнюю панель"
+                desc="Выберите кнопки, их порядок, состояние и подписи."
                 onClick={onOpenCustomize}
               />
             )}
@@ -1960,51 +1960,51 @@ function LocalBrainGroup() {
       },
       !IS_MOBILE && {
         id: "automation",
-        title: "Autopilot",
+        title: "Автопилот",
         icon: "cursor",
-        desc: "The operator that drives the browser and desktop for multi-step tasks.",
+        desc: "Оператор, который управляет браузером и компьютером для выполнения многошаговых задач.",
         words: "operator browser desktop agent",
-        value: autopilotModel.trim() || "Auto",
+        value: autopilotModel.trim() || "Авто",
         tone: "on",
         body: automationPage,
       },
       {
         id: "location",
-        title: "Location",
+        title: "Местоположение",
         icon: "pin",
-        desc: "Where you are, for the weather and places nearby.",
+        desc: "Где вы находитесь — для погоды и мест поблизости.",
         words: "city gps pin weather",
-        value: pinnedLoc?.label ? pinnedLoc.label.split(",")[0] : "Automatic",
+        value: pinnedLoc?.label ? pinnedLoc.label.split(",")[0] : "Автоматически",
         tone: "on",
         body: locationPage,
       },
       {
         id: "calendar",
-        title: "Calendar",
+        title: "Календарь",
         icon: "calendar",
-        desc: "Your agenda, and whether it syncs with the phone's calendar.",
+        desc: "Ваше расписание и его синхронизация с календарём телефона.",
         words: "agenda events sync",
-        value: calendarSync ? "Syncing" : "In app only",
+        value: calendarSync ? "Синхронизируется" : "Только в приложении",
         tone: calendarSync ? "on" : "off",
         body: calendarPage,
       },
       IS_MOBILE && {
         id: "linked",
-        title: "Devices",
+        title: "Устройства",
         icon: "phone",
-        desc: "Your PC, your TV, WhatsApp, Telegram and what you missed.",
+        desc: "Ваш ПК, телевизор, WhatsApp, Telegram и пропущенные уведомления.",
         words:
           "pc windows whatsapp telegram bot paired remote tv television pair missed notifications log mcp server servers",
         value:
           waMode !== "off" && telegramOn
             ? "WhatsApp, Telegram"
             : waMode !== "off"
-              ? "WhatsApp on"
+              ? "WhatsApp включён"
               : telegramOn
-                ? "Telegram on"
+                ? "Telegram включён"
                 : pcCommands
-                  ? "PC can ask"
-                  : "Off",
+                  ? "ПК может отправлять запросы"
+                  : "Выкл.",
         tone: pcCommands || waMode !== "off" || telegramOn ? "on" : "off",
         body: (
           <>
@@ -2019,13 +2019,13 @@ function LocalBrainGroup() {
       },
       {
         id: "files",
-        title: "Files",
+        title: "Файлы",
         icon: "folder",
-        desc: "Where JARVIS keeps files, and what it may read.",
+        desc: "Где JARVIS хранит файлы и что ему разрешено читать.",
         words: "storage folder documents",
         value: IS_MOBILE
-          ? grantedFolder?.name || "No folder"
-          : `${dirs.length} folder${dirs.length === 1 ? "" : "s"}`,
+          ? grantedFolder?.name || "Нет папки"
+          : `${dirs.length} пап${dirs.length === 1 ? "ка" : "ки"}`,
         tone: (IS_MOBILE ? grantedFolder : dirs.length) ? "on" : "off",
         body: filesPage,
       },
@@ -2033,9 +2033,9 @@ function LocalBrainGroup() {
     [
       {
         id: "diagnostics",
-        title: "Ecosystem Health",
+        title: "Состояние экосистемы",
         icon: "wrench",
-        desc: "Connections, permissions, readiness and private diagnostics.",
+        desc: "Подключения, разрешения, готовность и приватная диагностика.",
         words:
           "health diagnostics permissions background compatibility version debug self-test self test intent log update updates beta logs export report",
         value: "",
@@ -2052,10 +2052,10 @@ function LocalBrainGroup() {
     IS_MOBILE
       ? MOBILE_SECTIONS
       : [
-          ["Intelligence", ["models", "keys", "routing", "automation", "skills"]],
-          ["Experience", ["voice", "gestures", "interface", "files", "location", "calendar"]],
-          ["Connections", ["linked"]],
-          ["System", ["diagnostics"]],
+          ["Интеллект", ["models", "keys", "routing", "automation", "skills"]],
+          ["Возможности", ["voice", "gestures", "interface", "files", "location", "calendar"]],
+          ["Подключения", ["linked"]],
+          ["Система", ["diagnostics"]],
         ]
   )
     .map(([label, ids]) => ({ label, items: ids.map((id) => byId[id]).filter(Boolean) }))
@@ -2079,23 +2079,23 @@ function LocalBrainGroup() {
         className={`sp ${wide ? "sp--wide" : ""}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Settings"
+        aria-label="Настройки"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="sp-hdr">
           {drilled ? (
             <button type="button" className="sp-back" onClick={() => setPage(null)}>
               <Icon name="chevronLeft" size={18} />
-              <span>Settings</span>
+              <span>Настройки</span>
             </button>
           ) : (
-            <h2 className="sp-title">Settings</h2>
+            <h2 className="sp-title">Настройки</h2>
           )}
           <button
             type="button"
             className="sp-close"
             onClick={requestClose}
-            aria-label="Close settings"
+            aria-label="Закрыть настройки"
           >
             <Icon name="close" size={18} />
           </button>
@@ -2104,23 +2104,23 @@ function LocalBrainGroup() {
         {/* On the phone each page starts at the top, not at the index's scroll. */}
         <div className="sp-body" key={wide ? "wide" : page || "index"}>
           {(wide || !current) && (
-            <nav className="sp-nav" aria-label="Settings sections">
+            <nav className="sp-nav" aria-label="Разделы настроек">
               <label className="sp-search sp-nav-search">
                 <Icon name="search" size={16} />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search settings…"
-                  aria-label="Search settings"
+                  placeholder="Поиск по настройкам…"
+                  aria-label="Поиск по настройкам"
                 />
               </label>
               {shownSections.length === 0 && (
-                <p className="sp-none">No setting matches “{query}”.</p>
+                <p className="sp-none">Нет настроек, соответствующих запросу «{query}».</p>
               )}
               {shownSections.map((group) => {
                 // Search shows matching Advanced pages without the fold.
-                const fold = IS_MOBILE && group.label === "Advanced" && !q;
+                const fold = IS_MOBILE && group.label === "Дополнительно" && !q;
                 return (
                   <div className="sp-nav-block" key={group.label || "main"}>
                     {group.label && !fold && <div className="sp-nav-label">{group.label}</div>}
@@ -2133,7 +2133,7 @@ function LocalBrainGroup() {
                           onClick={() => setAdvancedOpen((open) => !open)}
                         >
                           <Icon name="settings" size={18} className="sp-nav-ico" />
-                          <span className="sp-nav-title">Advanced</span>
+                          <span className="sp-nav-title">Дополнительно</span>
                           <Icon
                             name={advancedOpen ? "chevronUp" : "chevronDown"}
                             size={16}
@@ -2189,9 +2189,9 @@ function LocalBrainGroup() {
           <span className="sp-foot-note" aria-live="polite">
             {saveError ||
               (closeArmed && dirty
-                ? "Unsaved changes — close again to discard them, or save"
+                ? "Несохранённые изменения — закройте ещё раз, чтобы отменить их, или сохраните"
                 : dirty
-                  ? "Unsaved changes"
+                  ? "Несохранённые изменения"
                   : "")}
           </span>
           <button
@@ -2200,7 +2200,7 @@ function LocalBrainGroup() {
             onClick={handleSave}
             disabled={saving}
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? "Сохранение…" : "Сохранить изменения"}
           </button>
         </footer>
       </div>

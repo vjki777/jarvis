@@ -28,19 +28,19 @@ export default function Onboarding({ sysInfo, onSave, onExplore }) {
 
   return (
     <div className="onboard-overlay">
-      <div className="onboard-panel" role="dialog" aria-label="Welcome to JARVIS">
+      <div className="onboard-panel" role="dialog" aria-label="Добро пожаловать в JARVIS">
         <div className="onboard-hd">
-          <span className="onboard-kicker">FIRST-RUN SETUP</span>
-          <h2>Welcome to J.A.R.V.I.S</h2>
+          <span className="onboard-kicker">ПЕРВОНАЧАЛЬНАЯ НАСТРОЙКА</span>
+          <h2>Добро пожаловать в J.A.R.V.I.S</h2>
           <p className="onboard-sub">
-            Connect an AI provider and choose where JARVIS should keep the files it
-            creates. You can change all of this later in Settings.
+            Подключите провайдера ИИ и выберите, где JARVIS будет хранить создаваемые
+            файлы. Позже всё это можно изменить в настройках.
           </p>
         </div>
 
         <div className="onboard-sec">
           <label>
-            Groq API keys {sysInfo.has_groq_key && <span className="onboard-ok">✓ set</span>}
+            Ключи API Groq {sysInfo.has_groq_key && <span className="onboard-ok">✓ настроено</span>}
           </label>
           <textarea
             className="onboard-keys"
@@ -53,7 +53,7 @@ export default function Onboarding({ sysInfo, onSave, onExplore }) {
 
         <div className="onboard-sec">
           <label>
-            Gemini API keys {sysInfo.has_gemini_key && <span className="onboard-ok">✓ set</span>}
+            Ключи API Gemini {sysInfo.has_gemini_key && <span className="onboard-ok">✓ настроено</span>}
           </label>
           <textarea
             className="onboard-keys"
@@ -63,13 +63,14 @@ export default function Onboarding({ sysInfo, onSave, onExplore }) {
             placeholder="AIza…  (aistudio.google.com/apikey)"
           />
           <span className="onboard-hint">
-            Free-tier limits are counted per key. Paste as many as you have, one per line,
-            and I'll rotate through them instead of stopping at a rate limit.
+            Ограничения бесплатного тарифа учитываются для каждого ключа отдельно. Вставьте
+            столько ключей, сколько у вас есть, по одному в строке — я буду переключаться
+            между ними вместо остановки при достижении лимита запросов.
           </span>
         </div>
 
         <div className="onboard-sec">
-          <label htmlFor="onboard-storage">Storage folder</label>
+          <label htmlFor="onboard-storage">Папка для хранения</label>
           <input
             type="text"
             value={storageDir}
@@ -77,22 +78,22 @@ export default function Onboarding({ sysInfo, onSave, onExplore }) {
             placeholder="C:\Users\you\Jarvis"
           />
           <span className="onboard-hint">
-            Created if it doesn't exist, with images / recordings / documents subfolders.
+            Если папки нет, она будет создана вместе с подпапками images / recordings / documents.
           </span>
         </div>
 
         {touched && !canFinish && (
           <div className="onboard-warn">
             {!hasAnyKey
-              ? "Add at least one API key to continue."
-              : "Choose a storage folder to continue."}
+              ? "Добавьте хотя бы один ключ API, чтобы продолжить."
+              : "Выберите папку для хранения, чтобы продолжить."}
           </div>
         )}
 
-        <button type="button" className="onboard-go" onClick={onExplore}>Explore without an AI key</button>
-        <p className="onboard-hint">Read text, follow steps and practice gestures now. Connect AI later in Settings.</p>
+        <button type="button" className="onboard-go" onClick={onExplore}>Продолжить без ключа ИИ</button>
+        <p className="onboard-hint">Читайте текст, выполняйте инструкции и практикуйте жесты прямо сейчас. Подключить ИИ можно позже в настройках.</p>
         <button className="onboard-go" disabled={!canFinish} onClick={finish}>
-          Start JARVIS →
+          Запустить JARVIS →
         </button>
       </div>
     </div>

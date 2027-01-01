@@ -312,12 +312,11 @@ export class SttError extends Error {
 }
 
 /** A failed transcription in a few words: never the provider's raw JSON. */
-function sttReason(provider: string, status: number, detail: string): string {
+function sttReason(provider: string, status: number, _detail: string): string {
   if (status === 401 || status === 403)
     return `ключ ${provider} отклонили, проверь его в настройках.`;
   if (status === 429) return `лимит голоса ${provider} кончился, все запасные ключи тоже. Повтори чуть позже или добавь ещё ключ.`;
   if (status >= 500) return `голосовой сервис ${provider} сейчас недоступен.`;
-  const why = detail.match(/"message"\s*:\s*"([^"]{1,80})/)?.[1]?.replace(/\s+/g, " ");
   return `${provider} не разобрал запись, повтори ещё раз.`;
 }
 

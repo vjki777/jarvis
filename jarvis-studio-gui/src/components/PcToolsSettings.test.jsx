@@ -37,7 +37,7 @@ it("is off until turned on, then lists the tools the PC's signed listing offered
   const { tools, pc } = client();
   const view = await render(tools);
   expect(toggle(view).props.checked).toBe(false);
-  expect(words(view.toJSON())).toContain("Let JARVIS use my PC's read-only tools");
+  expect(words(view.toJSON())).toContain("Разрешить JARVIS использовать инструменты моего ПК только для чтения");
   expect(pc.sent).toEqual([]);
 
   await act(async () => {
@@ -62,7 +62,7 @@ it("shows what it refused, and why", async () => {
   await tools.setOn(true);
   const view = await render(tools);
   const text = words(view.toJSON());
-  expect(text).toContain("Refused");
+  expect(text).toContain("Отклонено");
   expect(text).toMatch(/gmail\.send: .+/);
   expect(tools.available().map((t) => t.name)).not.toContain("gmail.send");
   await act(async () => view.unmount());
@@ -73,7 +73,7 @@ it("says so when the listing doesn't verify, and offers no tools", async () => {
   await tools.setOn(true);
   const view = await render(tools);
   expect(view.root.findAllByProps({ className: "sp-warn" }).length).toBeGreaterThan(0);
-  expect(words(view.toJSON())).not.toContain("Tools JARVIS may use");
+  expect(words(view.toJSON())).not.toContain("Инструменты, которые может использовать JARVIS");
   expect(tools.available()).toEqual([]);
   await act(async () => view.unmount());
 });
@@ -83,7 +83,7 @@ it("checks again on request, only while the PC is connected", async () => {
   await tools.setOn(true);
   const button = async (pcState) => {
     const view = await render(tools, pcState);
-    const b = view.root.findAll((n) => n.type === "button" && words(n) === "Check again")[0];
+    const b = view.root.findAll((n) => n.type === "button" && words(n) === "Проверить снова")[0];
     return { view, b };
   };
   const offline = await button("offline");

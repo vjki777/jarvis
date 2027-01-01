@@ -9,18 +9,18 @@ import { Field, More, Toggle } from "./Sheet";
 function DeviceLinkGroup({ deviceLink }) {
   const snap = useSyncExternalStore(deviceLink.subscribe, deviceLink.snapshot);
   const hint = snap.on
-    ? "On. Ask JARVIS to continue something on your PC, send it a file, or bring one of its recent files here. Each time, JARVIS asks you on this phone first. What your PC sends shows as a notification you tap; files go to Download/JARVIS."
-    : "Off. When on, links, text and files can move between this phone and your PC, each one only after you say yes on the phone. Apps, installers and scripts are never taken.";
+    ? "Включено. Попросите JARVIS продолжить что-то на вашем ПК, отправить туда файл или принести сюда один из недавно использованных на нём файлов. Каждый раз JARVIS сначала спрашивает вас на этом телефоне. То, что отправляет ПК, появляется в виде уведомления, на которое можно нажать; файлы сохраняются в Download/JARVIS."
+    : "Выключено. После включения ссылки, текст и файлы смогут передаваться между этим телефоном и вашим ПК только после вашего подтверждения на телефоне. Приложения, установщики и скрипты не передаются.";
   return (
     <>
       <Toggle
-        label="Let my phone and PC work together"
+        label="Разрешить телефону и ПК работать вместе"
         checked={snap.on}
         onChange={(on) => void deviceLink.setOn(on)}
         hint={hint}
       />
       {snap.pc && (
-        <Field label="Your PC">
+        <Field label="Ваш ПК">
           <span className="sp-desc">
             {snap.pc.name ? `“${snap.pc.name}”: ` : ""}
             {snap.pc.words}
@@ -33,12 +33,13 @@ function DeviceLinkGroup({ deviceLink }) {
         </div>
       )}
       <div className="sp-field">
-        <More label="What moves, and how">
-          Everything rides the link you paired, signed both ways. A link your PC hands over is never
-          opened by itself: it waits as a notification until you tap it. Files move by an id the
-          sender made, never by a folder path, at most 50 MB, checked against their SHA-256 before
-          they are kept; apps, installers, scripts and disk images are refused either way. Turning
-          this off stops anything moving at once.
+        <More label="Что передаётся и как">
+          Всё передаётся по сопряжённому каналу с двусторонней проверкой подписи. Ссылка, которую
+          передаёт ПК, никогда не открывается автоматически: она ждёт в виде уведомления, пока вы
+          не нажмёте на него. Файлы передаются по идентификатору, созданному отправителем, а не по
+          пути к папке; их размер не может превышать 50 МБ, и перед сохранением они проверяются по
+          SHA-256. Приложения, установщики, скрипты и образы дисков в любом направлении отклоняются.
+          После выключения эта функция сразу прекращает все передачи.
         </More>
       </div>
     </>

@@ -57,15 +57,15 @@ it("opens on a short menu, one row per page, with Blip in its own group", async 
   const view = await render();
   const titles = view.root.findAll((n) => n.props.className === "sp-nav-title").map((n) => text(n));
   expect(titles).toEqual([
-    "Theme",
-    "Colours & style",
-    "Background",
-    "Home cards",
-    "Shortcut bar",
+    "Тема",
+    "Цвета и стиль",
+    "Фон",
+    "Карточки главного экрана",
+    "Панель быстрого доступа",
     "Blip",
   ]);
   const groups = view.root.findAll((n) => n.props.className === "sp-nav-label").map(text);
-  expect(groups).toEqual(["Look", "Layout", "Companion"]);
+  expect(groups).toEqual(["Внешний вид", "Раскладка", "Помощник"]);
   // Nothing from the pages shows on the menu.
   expect(view.root.findAll((n) => n.props.className === "cz-swatches")).toHaveLength(0);
 });
@@ -76,12 +76,12 @@ it("Blip's page switches it off and back, and Back returns to the menu", async (
   expect(text(view.root.findByProps({ className: "cz-blip-name" }))).toBe("Blip");
   expect(view.root.findAll((n) => n.props.className === "cz-mood")).toHaveLength(8);
 
-  const toggle = view.root.find((n) => n.props.label === "Show Blip" && n.props.onChange);
+  const toggle = view.root.find((n) => n.props.label === "Показать Blip" && n.props.onChange);
   await act(async () => toggle.props.onChange(false));
   expect(JSON.parse(values.get("jarvis.pet.v1")).enabled).toBe(false);
 
   await act(async () => view.root.findByProps({ "aria-label": "Back" }).props.onClick());
-  expect(text(row(view.root, "Blip"))).toContain("Hidden");
+  expect(text(row(view.root, "Blip"))).toContain("Скрыт");
 });
 
 it("shares a saved theme as a file on the phone, and its picker accepts that file back", async () => {
@@ -90,8 +90,8 @@ it("shares a saved theme as a file on the phone, and its picker accepts that fil
   await act(async () => {
     view = create(<Customize screen={{ presets: [theme] }} onClose={vi.fn()} onPatch={vi.fn()} />);
   });
-  await act(async () => row(view.root, "Theme").props.onClick());
-  const share = view.root.findByProps({ "aria-label": "Share Night Ops as a file" });
+  await act(async () => row(view.root, "Тема").props.onClick());
+  const share = view.root.findByProps({ "aria-label": "Поделиться Night Ops как файлом" });
   await act(async () => share.props.onClick());
   expect(artifactAction).toHaveBeenCalledWith(
     "share",

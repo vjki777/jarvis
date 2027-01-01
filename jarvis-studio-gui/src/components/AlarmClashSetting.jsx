@@ -24,7 +24,7 @@ export default function AlarmClashSetting({ read = alarmClashConfig }) {
   if (on === null)
     return (
       <p className="sp-desc" role="status">
-        Couldn&apos;t read the alarm clash warning&apos;s switch from the phone.
+        Не удалось прочитать на телефоне переключатель предупреждений о конфликте будильников.
       </p>
     );
   const set = async (next) => {
@@ -39,13 +39,13 @@ export default function AlarmClashSetting({ read = alarmClashConfig }) {
   };
   return (
     <Toggle
-      label="Warn me when my first alarm is too late"
+      label="Предупреждать, если первый будильник установлен слишком поздно"
       checked={on}
       onChange={(next) => void set(next)}
       hint={
         on
-          ? "On. Each evening JARVIS checks tomorrow's calendar against your first alarm, and if something starts first it offers to add an earlier alarm. It needs calendar permission. Your existing alarm is never changed."
-          : "Off. JARVIS won't compare tomorrow's calendar with your alarms."
+          ? "Включено. Каждый вечер JARVIS сравнивает календарь на завтра с первым будильником и, если какое-либо событие начинается раньше, предлагает добавить более ранний будильник. Требуется разрешение на доступ к календарю. Существующий будильник никогда не изменяется."
+          : "Выключено. JARVIS не будет сравнивать календарь на завтра с вашими будильниками."
       }
     />
   );
