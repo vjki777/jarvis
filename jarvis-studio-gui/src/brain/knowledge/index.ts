@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 /**
- * Built-in knowledge: electronics, radio, audio/video streams.
+ * Built-in knowledge: electronics, radio, audio/video streams, maths/physics,
+ * mechanics/auto, construction/repair, home electrics, business/sales.
  * The full notes ship inside the app (no web search for fundamentals);
  * only a short excerpt on the asked topic enters the prompt, because the
  * local brain's context is 4096 tokens and must not be flooded.
@@ -8,8 +9,19 @@
 import elektronika from "./elektronika.md?raw";
 import radiosvyaz from "./radiosvyaz.md?raw";
 import audioVideo from "./audio-video-potoki.md?raw";
+import matematikaFizika from "./matematika-fizika.md?raw";
+import mehanikaAvto from "./mehanika-avto.md?raw";
+import stroitelstvoRemont from "./stroitelstvo-remont.md?raw";
+import elektrikaDoma from "./elektrika-doma.md?raw";
+import biznesProdazhi from "./biznes-prodazhi.md?raw";
 
 const TOPICS: { words: RegExp; title: string; text: string }[] = [
+  {
+    words:
+      /электрик|розетк|выключател|дифавтомат|узо\b|щиток|электрощит|проводк|заземлени|люстр|230\s*в|трёхфаз|трехфаз/i,
+    title: "Электрика дома",
+    text: elektrikaDoma,
+  },
   {
     words:
       /электроник|схем|резистор|конденсатор|транзистор|mosfet|диод|пайк|паяль|плат|esp32|arduino|напряжени|ток|ом\b|мультиметр|осциллограф|стабилизатор|питани|i2c|spi|uart|pwm|шим|ацп/i,
@@ -28,11 +40,36 @@ const TOPICS: { words: RegExp; title: string; text: string }[] = [
     title: "Аудио/видео потоки",
     text: audioVideo,
   },
+  {
+    words:
+      /математик|уравнени|процент|геометр|площад|объём|объем|физик|скорост|ускорени|энерги|треугольник|пифагор|логарифм|вероятност|давлени|трени|момент силы|кинетическ|потенциальн/i,
+    title: "Математика и физика",
+    text: matematikaFizika,
+  },
+  {
+    words:
+      /автомобил|двигател|мотор|коробк[аи] передач|сцеплени|тормоз|шин[ауы]|подвеск|амортизатор|сварк|подшипник|дизел|бензин|грм|шрус|развал|схождени|генератор|стартер|компресси/i,
+    title: "Механика и авто",
+    text: mehanikaAvto,
+  },
+  {
+    words:
+      /строительств|ремонт|бетон|кирпич|штукатурк|гипсокартон|плитк|стяжк|кровл|крыш|сантехник|смесител|унитаз|ламинат|обои|фундамент|террас|кладк|арматур/i,
+    title: "Строительство и ремонт",
+    text: stroitelstvoRemont,
+  },
+  {
+    words:
+      /бизнес|продаж|клиент|скидк|марж|прибыл|выручк|переговор|договор|предоплат|маркетинг|реклам|конверси|средний чек|юнит/i,
+    title: "Бизнес и продажи",
+    text: biznesProdazhi,
+  },
 ];
 
 /** Prompt excerpt for the topics the question touches, "" when none. */
 export function knowledgePromptHint(question: string): string {
-  const hit = TOPICS.filter((t) => t.words.test(question));
+  // At most two topics: eight excerpts would flood the local brain's context.
+  const hit = TOPICS.filter((t) => t.words.test(question)).slice(0, 2);
   if (!hit.length) return "";
   const parts = hit.map((t) => `### ${t.title}\n${excerpt(t.text, question)}`);
   return (
