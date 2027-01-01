@@ -30,6 +30,7 @@ import { fileNote } from "../attachments";
 import { earlierScreenNote } from "../assistScreen";
 import type { ChatRequestContext } from "../index";
 import { buildSystemPrompt, userContext } from "./systemPrompt";
+import { knowledgePromptHint } from "../knowledge";
 import type { BrainContext, TurnScope } from "./context";
 import { hasTv } from "../remote/cast";
 
@@ -135,6 +136,7 @@ export async function buildTurnRequest(
   // the user's own requests only. Never a scoped turn (WhatsApp, the PC, a helper), whose
   // sender didn't see that screen, nor a routine's steps.
   const earlier = scope || request?.routine ? undefined : recallScreen(text, file);
+  const knowledge = scope ? "" : knowledgePromptHint(text);
   const requestNote = (
     (facts.length ? `\n\n${userContext(facts)}` : "") +
     (reminders ? `\n\n${reminders}` : "") +
@@ -145,6 +147,9 @@ export async function buildTurnRequest(
       : "") +
     taskGuidanceFor(objective) +
     (scope ? "" : skillPromptFor(text)) +
+    // Built-in electronics/radio/audio-video notes, only on-topic, so the
+    // local brain answers fundamentals offline instead of searching the web.
+    (knowledge ? `\n\n${knowledge}` : "") +
     (scope
       ? `\n\n${scope.context}\nTASK PACKAGE\n${JSON.stringify({
           objective,
