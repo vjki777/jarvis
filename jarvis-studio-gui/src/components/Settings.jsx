@@ -33,7 +33,7 @@ import GestureControls from "./GestureControls";
 import VoicePicker from "./VoicePicker";
 import { ActionRow, Field, Group, More, Toggle, WIDE_QUERY, Warn } from "./Sheet";
 import { useAndroidBack } from "../hooks/useAndroidBack";
-import { localBrainStatus, downloadLocalModel } from "../brain/localBrain";
+import { localBrainStatus, downloadLocalModel, LOCAL_MODELS, selectedLocalModel, selectLocalModel } from "../brain/localBrain";
 
 // Fallback model groups — used only until the backend's per-key discovery arrives
 // via sysInfo.available_models (Phase 3), which lists ONLY models the active keys
@@ -886,11 +886,14 @@ export default function Settings({
   );
 
 
-// Local brain (llama.cpp + Qwen3-1.7B): model downloads once, ~1.28 GB, then
-// plain chat works offline with no keys. Cloud stays backup / tool driver.
+// Local brain (llama.cpp + Qwen3): owner picks the size. 12 GB RAM phone:
+// 1.7B light (1.3 GB) / 4B strong (2.5 GB, recommended) / 8B max (5.0 GB,
+// slower, heats). Model downloads once per size, then plain chat works
+// offline with no keys. Cloud stays backup / tool driver.
 function LocalBrainGroup() {
   const [st, setSt] = useState(null);
   const [err, setErr] = useState("");
+  const [sel, setSel] = useState(() => selectedLocalModel());
   useEffect(() => {
     let live = true;
     const tick = async () => {
@@ -900,32 +903,43 @@ function LocalBrainGroup() {
     tick();
     const id = setInterval(tick, 3000);
     return () => { live = false; clearInterval(id); };
-  }, []);
+  }, [sel]);
   if (!st?.available) return null;
   const pct = st.downloadTotal ? Math.round((st.downloadDone / st.downloadTotal) * 100) : 0;
+  const present = (id) => st.models?.find((m) => m.id === id)?.present;
   return (
     <Group title="Локальный мозг">
       <div className="sp-field">
         <div className="sp-desc">
-          {st.modelPresent
-            ? "Модель Qwen3 на телефоне. Обычный чат работает без ключей и интернета, облако — запасное."
-            : "Скачай модель Qwen3 один раз (1,3 ГБ, лучше по Wi-Fi). Потом обычный чат работает без ключей, лимитов и интернета."}
+          Выбери размер мозга, босс. Скачивается один раз по Wi-Fi, потом чат без ключей, лимитов и интернета.
         </div>
+        {LOCAL_MODELS.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            disabled={st.downloading}
+            aria-pressed={sel === m.id}
+            onClick={() => { selectLocalModel(m.id); setSel(m.id); }}
+          >
+            {sel === m.id ? "● " : "○ "}{m.title} · {m.sizeGb} · {m.note}{present(m.id) ? " · уже на телефоне" : ""}
+          </button>
+        ))}
         {st.downloading && <div className="sp-desc">Скачивание: {pct}%</div>}
         {err && <Warn>{err}</Warn>}
-        {!st.modelPresent && (
+        {!present(sel) && (
           <button
             type="button"
             disabled={st.downloading}
             onClick={async () => {
               setErr("");
-              try { setSt(await downloadLocalModel()); }
+              try { setSt(await downloadLocalModel(sel)); }
               catch (e) { setErr(String(e?.message ?? e)); }
             }}
           >
-            {st.downloading ? "Скачивается…" : "Скачать локальный мозг"}
+            {st.downloading ? "Скачивается…" : "Скачать выбранный мозг"}
           </button>
         )}
+        {present(sel) && <div className="sp-desc">Выбранный мозг на телефоне и работает.</div>}
       </div>
     </Group>
   );

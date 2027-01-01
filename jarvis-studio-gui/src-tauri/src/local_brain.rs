@@ -1,4 +1,7 @@
-//! Local brain: llama.cpp + Qwen3-1.7B Q4_K_M running on the phone itself.
+//! Local brain: llama.cpp + Qwen3 Q4_K_M running on the phone itself.
+//! Three owner-selectable sizes (12 GB RAM phone): 1.7B light / 4B strong
+//! (recommended) / 8B max. Default stays 1.7B so existing installs and the
+//! already-downloaded file keep working unchanged.
 //!
 //! Hybrid rule (JS side, `src/brain/localBrain.ts` + `ask.ts`): plain chat
 //! turns go to this local model first — no keys, no quota, no internet — and
@@ -20,16 +23,76 @@ pub const MODEL_URL: &str =
 /// Below this the file is a truncated download, not a model.
 const MODEL_MIN_BYTES: u64 = 900_000_000;
 
+pub struct ModelSpec {
+    pub id: &'static str,
+    pub file: &'static str,
+    pub url: &'static str,
+    pub min_bytes: u64,
+    pub n_ctx: u32,
+    /// Prompt token ceiling (context minus room for the reply).
+    pub max_prompt_tokens: usize,
+}
+
+/// Qwen3 has no 7B: the ladder is 1.7B -> 4B -> 8B. Sizes are the real
+/// bartowski Q4_K_M files: 1.28 GB / 2.50 GB / 5.03 GB. On a 12 GB phone
+/// 4B is the sweet spot (~4.5 GiB at 8k context); 8B fits (~6.8 GiB at 8k,
+/// so it runs at 4k here) but is slower and heats the phone.
+pub const MODELS: &[ModelSpec] = &[
+    ModelSpec {
+        id: "qwen3-1.7b",
+        file: MODEL_FILE,
+        url: MODEL_URL,
+        min_bytes: MODEL_MIN_BYTES,
+        n_ctx: 4096,
+        max_prompt_tokens: 3500,
+    },
+    ModelSpec {
+        id: "qwen3-4b",
+        file: "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        url: "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+        min_bytes: 2_100_000_000,
+        n_ctx: 8192,
+        max_prompt_tokens: 7000,
+    },
+    ModelSpec {
+        id: "qwen3-8b",
+        file: "Qwen_Qwen3-8B-Q4_K_M.gguf",
+        url: "https://huggingface.co/bartowski/Qwen_Qwen3-8B-GGUF/resolve/main/Qwen_Qwen3-8B-Q4_K_M.gguf",
+        min_bytes: 4_400_000_000,
+        n_ctx: 4096,
+        max_prompt_tokens: 3500,
+    },
+];
+
+pub fn model_spec(id: Option<&str>) -> &'static ModelSpec {
+    MODELS
+        .iter()
+        .find(|m| Some(m.id) == id)
+        .unwrap_or(&MODELS[0])
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalModelStatus {
+    pub id: String,
+    pub present: bool,
+    pub bytes: u64,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LocalBrainStatus {
     /// Native llama.cpp is compiled in (Android builds).
     pub available: bool,
+    /// Selected model (the one status/download/chat act on).
+    pub model_id: String,
     pub model_present: bool,
     pub model_bytes: u64,
     pub downloading: bool,
     pub download_done: u64,
     pub download_total: u64,
+    /// Every selectable model and whether its file is already on the phone.
+    pub models: Vec<LocalModelStatus>,
 }
 
 #[derive(serde::Deserialize)]
@@ -38,34 +101,50 @@ pub struct LocalMessage {
     pub content: String,
 }
 
-fn model_path(app: &AppHandle) -> Result<PathBuf, String> {
+fn model_path(app: &AppHandle, spec: &ModelSpec) -> Result<PathBuf, String> {
     let dir = app
         .path()
         .app_data_dir()
         .map_err(|e| format!("app data dir: {e}"))?;
-    Ok(dir.join("models").join(MODEL_FILE))
+    Ok(dir.join("models").join(spec.file))
 }
 
-fn model_bytes(app: &AppHandle) -> u64 {
-    model_path(app)
+fn model_bytes(app: &AppHandle, spec: &ModelSpec) -> u64 {
+    model_path(app, spec)
         .ok()
         .and_then(|p| std::fs::metadata(p).ok())
         .map(|m| m.len())
         .unwrap_or(0)
 }
 
-#[tauri::command]
-pub fn local_brain_status(app: AppHandle) -> LocalBrainStatus {
-    let bytes = model_bytes(&app);
+fn status_for(app: &AppHandle, spec: &ModelSpec) -> LocalBrainStatus {
+    let bytes = model_bytes(app, spec);
     let (downloading, done, total) = download_progress();
     LocalBrainStatus {
         available: cfg!(target_os = "android"),
-        model_present: bytes >= MODEL_MIN_BYTES,
+        model_id: spec.id.to_string(),
+        model_present: bytes >= spec.min_bytes,
         model_bytes: bytes,
         downloading,
         download_done: done,
         download_total: total,
+        models: MODELS
+            .iter()
+            .map(|m| {
+                let b = model_bytes(app, m);
+                LocalModelStatus {
+                    id: m.id.to_string(),
+                    present: b >= m.min_bytes,
+                    bytes: b,
+                }
+            })
+            .collect(),
     }
+}
+
+#[tauri::command]
+pub fn local_brain_status(app: AppHandle, model: Option<String>) -> LocalBrainStatus {
+    status_for(&app, model_spec(model.as_deref()))
 }
 
 #[cfg(target_os = "android")]
@@ -76,7 +155,7 @@ mod imp {
 
     pub static PROGRESS: Mutex<(bool, u64, u64)> = Mutex::new((false, 0, 0));
 
-    pub fn download(app: AppHandle) -> Result<LocalBrainStatus, String> {
+    pub fn download(app: AppHandle, spec: &'static ModelSpec) -> Result<LocalBrainStatus, String> {
         {
             let mut p = PROGRESS.lock().map_err(|_| "progress lock")?;
             if p.0 {
@@ -84,16 +163,16 @@ mod imp {
             }
             *p = (true, 0, 0);
         }
-        let result = download_inner(&app);
+        let result = download_inner(&app, spec);
         if let Ok(mut p) = PROGRESS.lock() {
             p.0 = false;
         }
         result?;
-        Ok(super::local_brain_status(app))
+        Ok(super::status_for(&app, spec))
     }
 
-    fn download_inner(app: &AppHandle) -> Result<(), String> {
-        let path = model_path(app)?;
+    fn download_inner(app: &AppHandle, spec: &ModelSpec) -> Result<(), String> {
+        let path = model_path(app, spec)?;
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| format!("mkdir: {e}"))?;
         }
@@ -103,7 +182,7 @@ mod imp {
             .build()
             .map_err(|e| format!("http client: {e}"))?;
         let mut resp = client
-            .get(MODEL_URL)
+            .get(spec.url)
             .send()
             .map_err(|e| format!("download: {e}"))?;
         if !resp.status().is_success() {
@@ -130,7 +209,7 @@ mod imp {
         }
         file.flush().map_err(|e| format!("flush model: {e}"))?;
         drop(file);
-        if done < MODEL_MIN_BYTES {
+        if done < spec.min_bytes {
             let _ = std::fs::remove_file(&part);
             return Err(format!(
                 "Скачивание оборвалось: {done} байт вместо модели. Попробуй ещё раз на Wi-Fi."
@@ -141,6 +220,7 @@ mod imp {
     }
 
     struct Loaded {
+        id: &'static str,
         backend: llama_cpp_2::llama_backend::LlamaBackend,
         model: llama_cpp_2::model::LlamaModel,
     }
@@ -149,6 +229,7 @@ mod imp {
 
     pub fn chat(
         app: &AppHandle,
+        spec: &'static ModelSpec,
         messages: Vec<LocalMessage>,
         max_tokens: u32,
     ) -> Result<String, String> {
@@ -158,8 +239,8 @@ mod imp {
         use llama_cpp_2::sampling::LlamaSampler;
         use std::num::NonZeroU32;
 
-        let path = model_path(app)?;
-        if model_bytes(app) < MODEL_MIN_BYTES {
+        let path = model_path(app, spec)?;
+        if model_bytes(app, spec) < spec.min_bytes {
             return Err("Локальная модель не скачана.".into());
         }
         // Qwen3 ChatML. /no_think keeps the 1.7B from burning the turn on a
@@ -175,6 +256,11 @@ mod imp {
         prompt.push_str("<|im_start|>assistant\n");
 
         let mut guard = LOADED.lock().map_err(|_| "local brain lock")?;
+        // Switching size unloads the old model first: two big models in RAM
+        // at once is how a 12 GB phone gets the app killed.
+        if guard.as_ref().is_some_and(|l| l.id != spec.id) {
+            *guard = None;
+        }
         if guard.is_none() {
             let mut backend = llama_cpp_2::llama_backend::LlamaBackend::init()
                 .map_err(|e| format!("llama backend: {e}"))?;
@@ -185,12 +271,16 @@ mod imp {
                 &LlamaModelParams::default(),
             )
             .map_err(|e| format!("load model: {e}"))?;
-            *guard = Some(Loaded { backend, model });
+            *guard = Some(Loaded { id: spec.id, backend, model });
         }
         let loaded = guard.as_ref().ok_or("local brain not loaded")?;
         let ctx_params = LlamaContextParams::default()
-            .with_n_ctx(NonZeroU32::new(4096))
-            .with_n_batch(512);
+            .with_n_ctx(NonZeroU32::new(spec.n_ctx))
+            .with_n_batch(512)
+            // 4 threads = the big cores. All 8 cores lets the slow
+            // efficiency cores stretch every step on hybrid ARM.
+            .with_n_threads(4)
+            .with_n_threads_batch(4);
         let mut ctx = loaded
             .model
             .new_context(&loaded.backend, ctx_params)
@@ -199,7 +289,7 @@ mod imp {
             .model
             .str_to_token(&prompt, llama_cpp_2::model::AddBos::Never)
             .map_err(|e| format!("tokenize prompt: {e}"))?;
-        if tokens.is_empty() || tokens.len() > 3500 {
+        if tokens.is_empty() || tokens.len() > spec.max_prompt_tokens {
             return Err("Запрос слишком длинный для локального мозга.".into());
         }
         let mut batch = LlamaBatch::new(512, 1);
@@ -275,16 +365,20 @@ fn download_progress() -> (bool, u64, u64) {
 }
 
 #[tauri::command]
-pub async fn local_brain_download(app: AppHandle) -> Result<LocalBrainStatus, String> {
+pub async fn local_brain_download(
+    app: AppHandle,
+    model: Option<String>,
+) -> Result<LocalBrainStatus, String> {
     #[cfg(target_os = "android")]
     {
-        tauri::async_runtime::spawn_blocking(move || imp::download(app))
+        let spec = model_spec(model.as_deref());
+        tauri::async_runtime::spawn_blocking(move || imp::download(app, spec))
             .await
             .map_err(|e| format!("download task: {e}"))?
     }
     #[cfg(not(target_os = "android"))]
     {
-        let _ = app;
+        let _ = (app, model);
         Err("Локальный мозг работает только в Android-сборке.".into())
     }
 }
@@ -294,18 +388,20 @@ pub async fn local_brain_chat(
     app: AppHandle,
     messages: Vec<LocalMessage>,
     max_tokens: Option<u32>,
+    model: Option<String>,
 ) -> Result<String, String> {
     #[cfg(target_os = "android")]
     {
+        let spec = model_spec(model.as_deref());
         tauri::async_runtime::spawn_blocking(move || {
-            imp::chat(&app, messages, max_tokens.unwrap_or(512))
+            imp::chat(&app, spec, messages, max_tokens.unwrap_or(512))
         })
         .await
         .map_err(|e| format!("local brain task: {e}"))?
     }
     #[cfg(not(target_os = "android"))]
     {
-        let _ = (app, messages, max_tokens);
+        let _ = (app, messages, max_tokens, model);
         Err("Локальный мозг работает только в Android-сборке.".into())
     }
 }
